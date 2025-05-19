@@ -10,7 +10,7 @@ namespace Assets.Scripts.PathFinding
         public Tile nodeTile;
 
         public Node nodePrefab;
-        public List<Node> NodeList { private set; get; }
+        public List<Node> nodeList;
 
         public bool canDrawGizmos = true;
 
@@ -24,15 +24,19 @@ namespace Assets.Scripts.PathFinding
 
         private void Initialize()
         {
-            NodeList = new List<Node>();
+            nodeList = new List<Node>();
             CreateNodes();
             CreateConnections();
         }
 
         void CreateNodes()
         {
+            int i = 0;
+
             foreach (Vector3Int pos in nodeGound.cellBounds.allPositionsWithin)
             {
+                i++;
+
                 TileBase curTile = nodeGound.GetTile(pos);
 
                 if (curTile == nodeTile)
@@ -46,21 +50,23 @@ namespace Assets.Scripts.PathFinding
 
                     // Instantiate node at centered world position
                     Node node = Instantiate(nodePrefab, centeredPos, Quaternion.identity);
-                    NodeList.Add(node);
+                    nodeList.Add(node);
                 }
-            }         
+            }
+
+            //Debug.Log($"NodeGenerator: {nodeList.Count} nodes created.");
         }
 
         void CreateConnections()
         {
-            for (int i = 0; i < NodeList.Count; i++)
+            for (int i = 0; i < nodeList.Count; i++)
             {
-                for (int j = i + 1; j < NodeList.Count; j++)
+                for (int j = i + 1; j < nodeList.Count; j++)
                 {
-                    if (Vector2.Distance(NodeList[i].transform.position, NodeList[j].transform.position) <= 1.0f)
+                    if (Vector2.Distance(nodeList[i].transform.position, nodeList[j].transform.position) <= 1.0f)
                     {
-                        ConnectNodes(NodeList[i], NodeList[j]);
-                        ConnectNodes(NodeList[j], NodeList[i]);
+                        ConnectNodes(nodeList[i], nodeList[j]);
+                        ConnectNodes(nodeList[j], nodeList[i]);
                     }
                 }
             }
@@ -72,16 +78,6 @@ namespace Assets.Scripts.PathFinding
                 return;
 
             from.neighbors.Add(to);
-        }
-
-        public Node GetCurrentNode(Vector3 position)
-        {
-            foreach (Node node in NodeList)
-            {
-                if (Vector2.Distance(node.transform.position, position) < 0.32f)
-                    return node;
-            }
-            return null;
         }
     }
 }

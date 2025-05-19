@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Assets.Scripts.Player
 {
-    public class Player : MonoBehaviour
+    public class PlayerEntity : MonoBehaviour
     {
         public BoxCollider2D myCollider;
         public Rigidbody2D myRigidbody;
@@ -57,7 +57,7 @@ namespace Assets.Scripts.Player
             myRigidbody.linearVelocity = new Vector2(velocity.x, velocity.y) * movingSpeed;
 
             // Update the player's position based on the Rigidbody2D's position
-            curNode = NodeGenerator.Instance.GetCurrentNode(myCollider.bounds.center);
+            curNode = PathFindingManager.GetCurrentNode(myCollider.bounds.center);
         }
 
         // This method is called when the collider attached to this GameObject collides with another collider

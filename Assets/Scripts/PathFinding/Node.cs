@@ -1,5 +1,4 @@
 ﻿using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
 
 namespace Assets.Scripts.PathFinding
@@ -8,26 +7,6 @@ namespace Assets.Scripts.PathFinding
     {
         public Node cameFrom;
         public List<Node> neighbors;
-
-        //public float gCost;
-        //public float hCost;
-        //public float FCost
-        //{
-        //    get { return gCost + hCost; }
-        //}
-
-        // Inspector-visible list version of the dictionary
-        public List<ReservationEntry> reservationList = new();
-
-        // Runtime dictionary (optional, you can generate this from the list)
-        //[HideInInspector]
-        //public Dictionary<int, NodeCost> reservations = new();
-
-        public void AddReservation(int reserverId, NodeCost nodeCost)
-        {
-            //reservations.Add(reserverId, nodeCost);
-            reservationList.Add(new ReservationEntry { key = reserverId, nodeCost = nodeCost });
-        }
 
         private void OnDrawGizmos()
         {
@@ -44,16 +23,16 @@ namespace Assets.Scripts.PathFinding
     }
 
     [System.Serializable]
-    public class ReservationEntry
-    {
-        public int key;
-        public NodeCost nodeCost;
-    }
+    public class NodeData
+    {        
+        public int instanceID;
+        public Vector3 position;
+        public NodeData cameFrom;
 
-    [System.Serializable]
-    public class NodeCost
-    {
-        public float gCost = float.MaxValue;
+        [System.NonSerialized]
+        public List<NodeData> neighbors = new();
+
+        public float gCost;
         public float hCost;
         public float FCost
         {

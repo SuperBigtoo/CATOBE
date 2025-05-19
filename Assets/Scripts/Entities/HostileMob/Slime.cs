@@ -1,66 +1,80 @@
 using Assets.Scripts.PathFinding;
-using System.Collections.Generic;
+using Assets.Scripts.Player;
+using System.Linq;
 using UnityEngine;
 
-public class Slime : MonoBehaviour
+namespace Assets.Scripts.Entities.HostileMob
 {
-    public BoxCollider2D slimeCollider;
-    public Rigidbody2D slimeRigidbody;
-    public Animator slimeAnimator;
-
-    public int panicMultiplier = 1;
-    public float movingSpeed = 2f;
-    public Vector2 velocity;
-    public bool isMoving;
-
-    public Node curNode;
-    public List<Node> curPath = new();
-    public List<Node> prevPath = new();
-    public AStar aStarPathFinding;
-
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    public class Slime : MonoBehaviour
     {
-        aStarPathFinding = gameObject.AddComponent<AStar>();
-        curNode = NodeGenerator.Instance.GetCurrentNode(slimeCollider.bounds.center);
-    }
+        public BoxCollider2D slimeCollider;
+        public Rigidbody2D slimeRigidbody;
+        public Animator slimeAnimator;
 
-    // Update is called once per frame
-    void Update()
-    {
-        //Create a new path if the current path is empty
-        if (curPath.Count == 0)
+        public float movingSpeed = 2f;
+        public Vector2 velocity;
+        public bool isMoving;
+
+        // Pathfinding variables
+        public PathFindingManager pathFinding;
+        public float checkInterval = 0.2f; // 1 check per 12 frames at 60 FPS
+        private float checkTimer;
+
+        // Start is called once before the first execution of Update after the MonoBehaviour is created
+        void Start()
         {
-            aStarPathFinding.ClearReserveredPath(gameObject.GetInstanceID());
-
-            curPath = aStarPathFinding.GeneratePath(
-                gameObject.GetInstanceID(),
-                curNode,
-                aStarPathFinding.AllNodes()[Random.Range(0, aStarPathFinding.AllNodes().Length)]);
+            pathFinding = new PathFindingManager(slimeCollider.bounds.center);
+            checkTimer = checkInterval;
         }
-    }
 
-    void FixedUpdate()
-    {
-        Movement();
-    }
-
-    void Movement()
-    {
-        if (curPath.Count > 0)
+        // Update is called once per frame
+        void Update()
         {
-            int x = 0;
-            slimeRigidbody.MovePosition(
-                Vector2.MoveTowards(
-                    transform.position,
-                    new Vector2(curPath[x].transform.position.x, curPath[x].transform.position.y),
-                    (movingSpeed * panicMultiplier) * Time.fixedDeltaTime));
+            var player = FindObjectsByType<PlayerEntity>(FindObjectsSortMode.None).FirstOrDefault();
+            pathFinding.targetNode = player.curNode;
 
-            if (Vector2.Distance(slimeRigidbody.position, curPath[x].transform.position) < 0.1f)
+            //Create a new path if the current path is empty
+            if (pathFinding.targetNode != null)
             {
-                curNode = curPath[x];
-                curPath.RemoveAt(x);
+                if (Vector2.Distance(slimeCollider.bounds.center, player.myCollider.bounds.center) >= 0.64f && player.isMoving)
+                {                   
+                    checkTimer -= Time.deltaTime;
+                    if (checkTimer > 0f)
+                        return;
+
+                    pathFinding.GeneratePath();
+                }
             }
-        }      
+        }
+
+        void FixedUpdate()
+        {                      
+            MovingThroughPath();
+        }
+
+        void MovingThroughPath()
+        {
+            if (pathFinding.curPath.Count > 1)
+            {
+                isMoving = true;
+
+                int x = 1;
+                slimeRigidbody.MovePosition(
+                    Vector2.MoveTowards(
+                        transform.position,
+                        new Vector2(pathFinding.curPath[x].position.x, pathFinding.curPath[x].position.y),
+                        movingSpeed * Time.fixedDeltaTime));
+
+                if (Vector2.Distance(slimeCollider.bounds.center, pathFinding.curPath[x].position) <= 0.32f)
+                {
+                    pathFinding.curNode = PathFindingManager.GetCurrentNode(pathFinding.curPath[x].position);//pathFinding.curPath[x];
+                    pathFinding.curPath.RemoveAt(x);
+                }
+            }
+            else
+            {
+                isMoving = false;
+            }
+        }
     }
 }

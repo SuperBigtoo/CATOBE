@@ -1,30 +1,35 @@
 ﻿using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
 
 namespace Assets.Scripts.PathFinding
 {
-    public class AStar : MonoBehaviour
+    public class AStar
     {
-        public List<Node> GeneratePath(int reserverId, Node start, Node end)
+        public List<NodeData> GeneratePath(List<NodeData> nodes, Node start, Node end)
         {
-            List<Node> openSet = new();
+            NodeData newStart = null, newEnd = null;
+            List<NodeData> openSet = new(); 
 
-            //foreach (Node n in FindObjectsByType<Node>(FindObjectsSortMode.None))
-            //{
-            //    //n.gCost = float.MaxValue;
+            foreach (NodeData node in nodes)
+            {
+                node.gCost = float.MaxValue;
 
-            //    n.AddReservation(reserverId, new NodeCost() { gCost = float.MaxValue });
-            //}
+                if (node.instanceID.Equals(start.GetInstanceID()))
+                {
+                    newStart = node;
+                }
+                else if (node.instanceID.Equals(end.GetInstanceID()))
+                {
+                    newEnd = node;
+                }
+            }
 
-            start.AddReservation(reserverId, new NodeCost());
-            end.AddReservation(reserverId, new NodeCost());
+            if (newStart == null || newEnd == null)
+                return nodes;
 
-            var startCost = start.reservationList.FirstOrDefault(x => x.key == reserverId).nodeCost;
-            startCost.gCost = 0;
-            startCost.hCost = Vector2.Distance(start.transform.position, end.transform.position);
-
-            openSet.Add(start);
+            newStart.gCost = 0;
+            newStart.hCost = Vector2.Distance(newStart.position, newEnd.position);
+            openSet.Add(newStart);
 
             while (openSet.Count > 0)
             {
@@ -32,25 +37,20 @@ namespace Assets.Scripts.PathFinding
 
                 for (int i = 1; i < openSet.Count; i++)
                 {
-                    var curCost = openSet[i].reservationList.FirstOrDefault(x => x.key == reserverId).nodeCost;
-                    var lowestCost = openSet[lowestF].reservationList.FirstOrDefault(x => x.key == reserverId).nodeCost;
-
-                    if (curCost.FCost < lowestCost.FCost)
-                    {
+                    if (openSet[i].FCost < openSet[lowestF].FCost)
                         lowestF = i;
-                    }
                 }
 
-                Node curNode = openSet[lowestF];
+                NodeData curNode = openSet[lowestF];
                 openSet.Remove(curNode);
 
-                if (curNode == end)
+                if (curNode == newEnd)
                 {
-                    List<Node> path = new List<Node>();
+                    List<NodeData> path = new();
 
-                    path.Insert(0, end);
+                    path.Insert(0, newEnd);
 
-                    while (curNode != start)
+                    while (curNode != newStart)
                     {
                         curNode = curNode.cameFrom;
                         path.Add(curNode);
@@ -60,27 +60,18 @@ namespace Assets.Scripts.PathFinding
                     return path;
                 }
 
-                foreach (Node connectedNode in curNode.neighbors)
-                {
-                    var curCost = curNode.reservationList.FirstOrDefault(x => x.key == reserverId).nodeCost;                   
+                foreach (NodeData connectedNode in curNode.neighbors)
+                {                  
+                    float heldgCost = curNode.gCost + Vector2.Distance(curNode.position, connectedNode.position);
 
-                    float heldgCost = curCost.gCost + Vector2.Distance(curNode.transform.position, connectedNode.transform.position);
-
-                    if (!connectedNode.reservationList.Any(x => x.key == reserverId))
-                        connectedNode.AddReservation(reserverId, new NodeCost());             
-
-                    var connectedNodeCost = connectedNode.reservationList.FirstOrDefault(x => x.key == reserverId).nodeCost;
-
-                    if (heldgCost < connectedNodeCost.gCost)
+                    if (heldgCost < connectedNode.gCost)
                     {
                         connectedNode.cameFrom = curNode;
-                        connectedNodeCost.gCost = heldgCost;
-                        connectedNodeCost.hCost = Vector2.Distance(connectedNode.transform.position, end.transform.position);
+                        connectedNode.gCost = heldgCost;
+                        connectedNode.hCost = Vector2.Distance(connectedNode.position, newEnd.position);
 
                         if (!openSet.Contains(connectedNode))
-                        {
                             openSet.Add(connectedNode);
-                        }
                     }
                 }
             }
@@ -88,54 +79,41 @@ namespace Assets.Scripts.PathFinding
             return null;
         }
 
-        public Node FindNearestNode(Vector2 pos)
+        public Node FindNearestNode(List<NodeData> nodes, Vector2 pos)
         {
             Node foundNode = null;
             float minDistance = float.MaxValue;
 
-            foreach (Node node in FindObjectsByType<Node>(FindObjectsSortMode.None))
+            foreach (NodeData node in nodes)
             {
-                float currentDistance = Vector2.Distance(pos, node.transform.position);
+                float currentDistance = Vector2.Distance(pos, node.position);
 
                 if (currentDistance < minDistance)
                 {
                     minDistance = currentDistance;
-                    foundNode = node;
+                    foundNode = PathFindingManager.GetCurrentNode(node.position);
                 }
             }
 
             return foundNode;
         }
 
-        public Node FindFurthestNode(Vector2 pos)
+        public Node FindFurthestNode(List<NodeData> nodes, Vector2 pos)
         {
             Node foundNode = null;
             float maxDistance = default;
 
-            foreach (Node node in FindObjectsByType<Node>(FindObjectsSortMode.None))
+            foreach (NodeData node in nodes )
             {
-                float currentDistance = Vector2.Distance(pos, node.transform.position);
+                float currentDistance = Vector2.Distance(pos, node.position);
                 if (currentDistance > maxDistance)
                 {
                     maxDistance = currentDistance;
-                    foundNode = node;
+                    foundNode = PathFindingManager.GetCurrentNode(node.position);
                 }
             }
 
             return foundNode;
-        }
-
-        public Node[] AllNodes()
-        {
-            return FindObjectsByType<Node>(FindObjectsSortMode.None);
-        }
-
-        public void ClearReserveredPath(int reserverId)
-        {
-            foreach (Node node in AllNodes())
-            {
-                node.reservationList.RemoveAll(x => x.key == reserverId);
-            }
-        }
+        }      
     }
 }

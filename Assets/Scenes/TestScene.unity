@@ -158,7 +158,7 @@ MonoBehaviour:
   movingSpeed: 2.64
   velocity: {x: 0, y: 0}
   isMoving: 0
-  currNode: {fileID: 0}
+  curNode: {fileID: 0}
 --- !u!95 &10698654
 Animator:
   serializedVersion: 7
@@ -318,7 +318,7 @@ Transform:
   m_GameObject: {fileID: 10698652}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.27, y: -0.32, z: 0}
+  m_LocalPosition: {x: 0.29, y: -0.48, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -4816,6 +4816,7 @@ MonoBehaviour:
   nodeGound: {fileID: 38525125}
   nodeTile: {fileID: 11400000, guid: 18205ddcb230a474687b2a9a3c7ca72b, type: 2}
   nodePrefab: {fileID: 3779983650687534781, guid: cdde994ed131051479fe225abbb78a75, type: 3}
+  nodeList: []
   canDrawGizmos: 1
 --- !u!1 &519420028
 GameObject:
@@ -4949,7 +4950,7 @@ Transform:
   m_GameObject: {fileID: 519420028}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.27, y: 0.32, z: -10}
+  m_LocalPosition: {x: 0.29, y: 0.16, z: -10}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -5229,7 +5230,7 @@ Transform:
   m_GameObject: {fileID: 1154328250}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 1.61, y: -0.66, z: 0}
+  m_LocalPosition: {x: 0.34, y: 3.36, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -5272,13 +5273,15 @@ MonoBehaviour:
   slimeCollider: {fileID: 1154328252}
   slimeRigidbody: {fileID: 1154328251}
   slimeAnimator: {fileID: 1154328255}
-  panicMultiplier: 1
-  movingSpeed: 1
+  movingSpeed: 0.5
   velocity: {x: 0, y: 0}
   isMoving: 0
-  currNode: {fileID: 0}
-  path: []
-  aStarPathFinding: {fileID: 0}
+  pathFinding:
+    curNode: {fileID: 0}
+    targetNode: {fileID: 0}
+    curPath: []
+    nodeDatas: []
+  updateInterval: 2
 --- !u!1 &1185102466
 GameObject:
   m_ObjectHideFlags: 0
@@ -5430,7 +5433,7 @@ Transform:
   m_GameObject: {fileID: 1281106811}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.27, y: 0.32, z: -10}
+  m_LocalPosition: {x: 0.29, y: 0.16, z: -10}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
