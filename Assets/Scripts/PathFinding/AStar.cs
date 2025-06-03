@@ -7,8 +7,10 @@ namespace Assets.Scripts.PathFinding
     {
         public List<NodeData> GeneratePath(List<NodeData> nodes, Node start, Node end)
         {
+            if (start == end)
+                return nodes;
+
             NodeData newStart = null, newEnd = null;
-            List<NodeData> openSet = new(); 
 
             foreach (NodeData node in nodes)
             {
@@ -24,8 +26,11 @@ namespace Assets.Scripts.PathFinding
                 }
             }
 
+            // If start or end NodeData wasn't found, return !!
             if (newStart == null || newEnd == null)
                 return nodes;
+
+            List<NodeData> openSet = new();
 
             newStart.gCost = 0;
             newStart.hCost = Vector2.Distance(newStart.position, newEnd.position);
