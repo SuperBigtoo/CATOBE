@@ -1,4 +1,4 @@
-using Assets.Scripts.PathFinding;
+using Assets.Scripts.PathFinding.ObjectPathFinding;
 using Assets.Scripts.Player;
 using System.Linq;
 using UnityEngine;

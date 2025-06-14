@@ -2,7 +2,7 @@
 using UnityEngine;
 using UnityEngine.Tilemaps;
 
-namespace Assets.Scripts.PathFinding
+namespace Assets.Scripts.PathFinding.ObjectPathFinding
 {
     public class NodeGenerator : MonoBehaviour
     {
@@ -63,7 +63,7 @@ namespace Assets.Scripts.PathFinding
             {
                 for (int j = i + 1; j < nodeList.Count; j++)
                 {
-                    if (Vector2.Distance(nodeList[i].transform.position, nodeList[j].transform.position) <= 1.0f)
+                    if (Vector2.Distance(nodeList[i].transform.position, nodeList[j].transform.position) <= 1.64f)
                     {
                         ConnectNodes(nodeList[i], nodeList[j]);
                         ConnectNodes(nodeList[j], nodeList[i]);
