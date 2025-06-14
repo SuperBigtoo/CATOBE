@@ -1,7 +1,7 @@
 ﻿using System.Collections.Generic;
 using UnityEngine;
 
-namespace Assets.Scripts.PathFinding
+namespace Assets.Scripts.PathFinding.ObjectPathFinding
 {
     public class Node : MonoBehaviour
     {

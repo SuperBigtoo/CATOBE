@@ -1,7 +1,7 @@
 ﻿using System.Collections.Generic;
 using UnityEngine;
 
-namespace Assets.Scripts.PathFinding
+namespace Assets.Scripts.PathFinding.ObjectPathFinding
 {
     [System.Serializable]
     public class PathFindingManager
@@ -132,7 +132,7 @@ namespace Assets.Scripts.PathFinding
             return clonedNodes;
         }
 
-        public List<NodeData> CloneNearbyNodesAtCenter()
+        public List<NodeData> CloneNearbyNodesBetweenCenter()
         {
             List<NodeData> clonedNodes = new();
 
@@ -189,7 +189,7 @@ namespace Assets.Scripts.PathFinding
             {
                 for (int j = i + 1; j < nodes.Count; j++)
                 {
-                    if (Vector2.Distance(nodes[i].position, nodes[j].position) <= 1.0f)
+                    if (Vector2.Distance(nodes[i].position, nodes[j].position) <= 1.64f)
                     {
                         ConnectNodes(nodes[i], nodes[j]);
                         ConnectNodes(nodes[j], nodes[i]);
