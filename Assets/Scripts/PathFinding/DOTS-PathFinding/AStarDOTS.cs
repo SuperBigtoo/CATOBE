@@ -1,3 +1,4 @@
+using UnityEngine;
 using Unity.Burst;
 using Unity.Collections;
 using Unity.Jobs;
@@ -135,7 +136,10 @@ namespace Assets.Scripts.PathFinding.DOTSPathFinding
                 // Found a path
                 //Debug.Log("found a path");
                 NativeList<float2> path = CalculatePath(pathNodeArray, endNode);
-
+                //foreach (var pos in path)
+                //{
+                //    Debug.Log($"x: {pos.x} y: {pos.y}");
+                //}
                 path.Dispose();
                 //return path;
             }
