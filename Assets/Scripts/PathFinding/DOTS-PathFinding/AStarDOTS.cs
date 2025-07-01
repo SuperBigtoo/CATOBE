@@ -102,7 +102,7 @@ namespace Assets.Scripts.PathFinding.DOTSPathFinding
                     }
 
                     Node neighbourNode = pathNodeArray[neighbourNodeIndex];
-                    if (neighbourNode.type == AStarDOTSJobManager.BLOCK)
+                    if (neighbourNode.type == GameGlobals.BLOCK)
                     {
                         // not walkable
                         continue;
@@ -128,13 +128,13 @@ namespace Assets.Scripts.PathFinding.DOTSPathFinding
             if (endNode.cameFromNodeIndex == -1)
             {
                 // Didn't find a path
-                //Debug.Log("Didn't find a path");
+                Debug.Log("Didn't find a path");
                 //return null;
             }
             else
             {
                 // Found a path
-                //Debug.Log("found a path");
+                Debug.Log("found a path");
                 NativeList<float2> path = CalculatePath(pathNodeArray, endNode);
                 //foreach (var pos in path)
                 //{
@@ -151,23 +151,23 @@ namespace Assets.Scripts.PathFinding.DOTSPathFinding
             closedList.Dispose();
         }
 
-        private int CalculateIndex(int x, int y, int gridWidth)
+        private readonly int CalculateIndex(int x, int y, int gridWidth)
         {
             // Calculate the index in a 1D array from 2D coordinates
             return x + y * gridWidth;
         }
 
-        private float CalculateDistanceCost(float2 a, float2 b)
+        private readonly float CalculateDistanceCost(float2 a, float2 b)
         {
             // Calculate the distance between two nodes
             float deltaX = math.abs(a.x - b.x);
             float deltaY = math.abs(a.y - b.y);
             float remaining = math.abs(deltaX - deltaY);
 
-            return AStarDOTSJobManager.MOVE_DIAGONAL_COST * math.min(deltaX, deltaY) + AStarDOTSJobManager.MOVE_STRAIGHT_COST * remaining;
+            return GameGlobals.MOVE_DIAGONAL_COST * math.min(deltaX, deltaY) + GameGlobals.MOVE_STRAIGHT_COST * remaining;
         }
 
-        private NativeList<float2> CalculatePath(NativeArray<Node> pathNodeArray, Node endNode)
+        private readonly NativeList<float2> CalculatePath(NativeArray<Node> pathNodeArray, Node endNode)
         {
             if (endNode.cameFromNodeIndex == -1)
             {
@@ -192,7 +192,7 @@ namespace Assets.Scripts.PathFinding.DOTSPathFinding
             }
         }
 
-        private bool IsPositionInsideGrid(float2 gridPos, float2 gridSize)
+        private readonly bool IsPositionInsideGrid(float2 gridPos, float2 gridSize)
         {
             return
                 gridPos.x >= 0 &&
@@ -201,7 +201,7 @@ namespace Assets.Scripts.PathFinding.DOTSPathFinding
                 gridPos.y < gridSize.y;
         }
 
-        private int GetLowestCostFNodeIndex(NativeList<int> openList, NativeArray<Node> pathNodeArray)
+        private readonly int GetLowestCostFNodeIndex(NativeList<int> openList, NativeArray<Node> pathNodeArray)
         {
             Node lowestCostPathNode = pathNodeArray[openList[0]];
 
