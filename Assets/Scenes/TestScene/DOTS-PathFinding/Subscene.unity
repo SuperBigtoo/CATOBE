@@ -149,13 +149,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dbce3c8681e6e29448993ad64bcd78c4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  unitTag: 2
   startPosition:
     x: 2
     y: 2
   endPosition:
     x: 0
     y: 0
-  unitType: 2
 --- !u!212 &515671195
 SpriteRenderer:
   m_ObjectHideFlags: 0
@@ -326,13 +326,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dbce3c8681e6e29448993ad64bcd78c4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  unitTag: 1
   startPosition:
     x: 0
     y: 0
   endPosition:
     x: 0
     y: 0
-  unitType: 2
 --- !u!1 &1554458660
 GameObject:
   m_ObjectHideFlags: 0
@@ -363,13 +363,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dbce3c8681e6e29448993ad64bcd78c4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  unitTag: 2
   startPosition:
     x: 1
     y: 1
   endPosition:
     x: 0
     y: 0
-  unitType: 2
 --- !u!212 &1554458662
 SpriteRenderer:
   m_ObjectHideFlags: 0

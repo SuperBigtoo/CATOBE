@@ -1,4 +1,6 @@
-﻿using UnityEngine;
+﻿using Assets.Scripts.PathFinding.DOTSPathFinding;
+using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace Assets.Scripts
 {
