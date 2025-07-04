@@ -9,14 +9,10 @@ namespace Assets.Scripts.PathFinding.DOTSPathFinding
         // UnitTag
         public UnitTag unitTag;
 
-        // PathfindingParams
-        public float2 startPosition;
-        public float2 endPosition;
-
         public class Baker : Baker<UnitAuthoring>
         {
             public override void Bake(UnitAuthoring authoring)
-            {
+            {               
                 Entity entity = GetEntity(TransformUsageFlags.Dynamic);
 
                 switch (authoring.unitTag)
@@ -33,11 +29,17 @@ namespace Assets.Scripts.PathFinding.DOTSPathFinding
                 }
 
                 AddComponent(entity, new PathfindingParams() {
-                    startPosition = authoring.startPosition,
-                    endPosition = authoring.endPosition
+                    startPosition = new float2(authoring.transform.position.x, authoring.transform.position.y),
+                    endPosition = new float2(authoring.transform.position.x, authoring.transform.position.y),
+                    isFindingPath = false,
+                    isReachedEnd = true,
                 });
 
-                AddBuffer<PathPosition>(entity);
+                AddComponent(entity, new PathPositionIndex() {
+                    pathIndex = -1  // Initialize with an invalid index
+                });
+
+                AddBuffer<PathPositionBuffer>(entity);
             }
         }
     }
@@ -61,12 +63,20 @@ namespace Assets.Scripts.PathFinding.DOTSPathFinding
 
     public struct PathfindingParams : IComponentData
     {
-        public float2 startPosition; // Start position in world space
+        public float2 startPosition;
         public float2 endPosition;
+
+        public bool isFindingPath;
+        public bool isReachedEnd;
+    }
+
+    public struct PathPositionIndex : IComponentData
+    {
+        public int pathIndex;
     }
 
     [InternalBufferCapacity(20)]
-    public struct PathPosition : IBufferElementData
+    public struct PathPositionBuffer : IBufferElementData
     {
         public float2 position;
     }
