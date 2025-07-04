@@ -1,13 +1,16 @@
-using UnityEngine;
+using Assets.Scripts.PathFinding.DOTS_PathFinding;
 using Unity.Burst;
 using Unity.Collections;
+using Unity.Entities;
 using Unity.Jobs;
 using Unity.Mathematics;
+using UnityEngine;
+using static UnityEngine.EventSystems.EventTrigger;
 
 namespace Assets.Scripts.PathFinding.DOTSPathFinding
 {
     [BurstCompile]
-    public struct AStarDOTS : IJob
+    public struct AStarDOTSJob : IJob
     {       
         public float2 start;
         public float2 end;
@@ -15,6 +18,10 @@ namespace Assets.Scripts.PathFinding.DOTSPathFinding
         public int2 gridSize;
 
         public NativeArray<int> tileIndex;
+
+        [ReadOnly] public Entity entity;
+        public DynamicBuffer<PathPositionBuffer> pathPositionBuffer;
+        public ComponentLookup<PathPositionIndex> pathPositionIndexLookup;
 
         public void Execute()
         {
@@ -31,7 +38,7 @@ namespace Assets.Scripts.PathFinding.DOTSPathFinding
                     pathNode.type = tileIndex[pathNode.index];
                     pathNode.gCost = float.MaxValue;
                     pathNode.hCost = CalculateDistanceCost(new float2(x, y), end);
-                    pathNode.cameFromNodeIndex = -1;
+                    pathNode.cameFromNodeIndex = GameGlobalsSystem.NODE_INVALID;
 
                     pathNodeArray[pathNode.index] = pathNode;
                 }
@@ -102,7 +109,7 @@ namespace Assets.Scripts.PathFinding.DOTSPathFinding
                     }
 
                     Node neighbourNode = pathNodeArray[neighbourNodeIndex];
-                    if (neighbourNode.type == GameGlobals.BLOCK)
+                    if (neighbourNode.type == GameGlobalsSystem.NODE_BLOCK)
                     {
                         // not walkable
                         continue;
@@ -125,23 +132,18 @@ namespace Assets.Scripts.PathFinding.DOTSPathFinding
             }
 
             Node endNode = pathNodeArray[endNodeIndex];
-            if (endNode.cameFromNodeIndex == -1)
+            if (endNode.cameFromNodeIndex == GameGlobalsSystem.NODE_INVALID)
             {
                 // Didn't find a path
-                Debug.Log("Didn't find a path");
-                //return null;
+                //Debug.Log("Didn't find a path");
+                pathPositionIndexLookup[entity] = new PathPositionIndex { pathIndex = -1 };
             }
             else
             {
                 // Found a path
-                Debug.Log("found a path");
-                NativeList<float2> path = CalculatePath(pathNodeArray, endNode);
-                //foreach (var pos in path)
-                //{
-                //    Debug.Log($"x: {pos.x} y: {pos.y}");
-                //}
-                path.Dispose();
-                //return path;
+                //Debug.Log("found a path");
+                CalculatePath(pathNodeArray, endNode, pathPositionBuffer);
+                pathPositionIndexLookup[entity] = new PathPositionIndex { pathIndex = pathPositionBuffer.Length - 1 };
             }
 
             // Dispose Native Array
@@ -164,12 +166,35 @@ namespace Assets.Scripts.PathFinding.DOTSPathFinding
             float deltaY = math.abs(a.y - b.y);
             float remaining = math.abs(deltaX - deltaY);
 
-            return GameGlobals.MOVE_DIAGONAL_COST * math.min(deltaX, deltaY) + GameGlobals.MOVE_STRAIGHT_COST * remaining;
+            return GameGlobalsSystem.MOVE_DIAGONAL_COST * math.min(deltaX, deltaY) + GameGlobalsSystem.MOVE_STRAIGHT_COST * remaining;
+        }
+
+        private readonly void CalculatePath(NativeArray<Node> pathNodeArray, Node endNode, DynamicBuffer<PathPositionBuffer> pathPositionBuffer)
+        {
+            if (endNode.cameFromNodeIndex == GameGlobalsSystem.NODE_INVALID)
+            {
+                // Couldn't find a path!
+            }
+            else
+            {
+                // Found a path
+                pathPositionBuffer.Clear();
+
+                pathPositionBuffer.Add(new PathPositionBuffer { position = new float2(endNode.x, endNode.y) });
+
+                Node currentNode = endNode;
+                while (currentNode.cameFromNodeIndex != GameGlobalsSystem.NODE_INVALID)
+                {
+                    Node cameFromNode = pathNodeArray[currentNode.cameFromNodeIndex];
+                    pathPositionBuffer.Add(new PathPositionBuffer { position = new float2(cameFromNode.x, cameFromNode.y) });
+                    currentNode = cameFromNode;
+                }
+            }
         }
 
         private readonly NativeList<float2> CalculatePath(NativeArray<Node> pathNodeArray, Node endNode)
         {
-            if (endNode.cameFromNodeIndex == -1)
+            if (endNode.cameFromNodeIndex == GameGlobalsSystem.NODE_INVALID)
             {
                 // Couldn't find a path!
                 return new NativeList<float2>(Allocator.Temp);
@@ -181,7 +206,7 @@ namespace Assets.Scripts.PathFinding.DOTSPathFinding
                 path.Add(new float2(endNode.x, endNode.y));
 
                 Node currentNode = endNode;
-                while (currentNode.cameFromNodeIndex != -1)
+                while (currentNode.cameFromNodeIndex != GameGlobalsSystem.NODE_INVALID)
                 {
                     Node cameFromNode = pathNodeArray[currentNode.cameFromNodeIndex];
                     path.Add(new float2(cameFromNode.x, cameFromNode.y));
@@ -213,20 +238,6 @@ namespace Assets.Scripts.PathFinding.DOTSPathFinding
                     lowestCostPathNode = tempPathNode;
             }
             return lowestCostPathNode.index;
-        }
-
-        private struct Node
-        {
-            public float x;
-            public float y;
-            public int index;
-
-            public float gCost;
-            public float hCost;
-            public readonly float FCost => gCost + hCost;
-
-            public int type; // Type of tile (e.g., OPEN, BLOCK)
-            public int cameFromNodeIndex; // Index of the parent node in the pathfinding algorithm
         }
     }
 }
