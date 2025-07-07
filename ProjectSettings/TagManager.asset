@@ -12,12 +12,12 @@ TagManager:
   - Default
   - TransparentFX
   - Ignore Raycast
-  - PlayerEntity
+  - 
   - Water
   - UI
+  - Object
+  - PlayerEntity
   - MobEntity
-  - 
-  - 
   - 
   - 
   - 

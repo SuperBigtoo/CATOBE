@@ -1,10 +1,12 @@
-﻿using Assets.Scripts.PathFinding.DOTSPathFinding;
+﻿using Assets.Scripts.PathFinding.DOTS_PathFinding;
+using Unity.Collections;
+using Unity.Entities;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 namespace Assets.Scripts
 {
-    public class UtilsClass
+    public static class UtilsClass
     {
         public const int sortingOrderDefault = 5000;
 
@@ -18,7 +20,7 @@ namespace Assets.Scripts
         // Create Text in the World
         public static TextMesh CreateWorldText(Transform parent, string text, Vector3 localPosition, int fontSize, float scale, Color color, TextAnchor textAnchor, TextAlignment textAlignment, int sortingOrder)
         {
-            GameObject gameObject = new GameObject("World_Text", typeof(TextMesh));
+            GameObject gameObject = new("World_Text", typeof(TextMesh));
             Transform transform = gameObject.transform;
             transform.SetParent(parent, false);
             transform.localPosition = localPosition;
@@ -55,6 +57,17 @@ namespace Assets.Scripts
         {
             Vector3 worldPosition = worldCamera.ScreenToWorldPoint(screenPosition);
             return worldPosition;
+        }
+
+        // Entity Manager Helper
+        public static NativeArray<T> GetComponentDataArray<T>(AllocatorManager.AllocatorHandle allocator) where T : unmanaged, IComponentData
+        {
+            EntityManager entityManager = World.DefaultGameObjectInjectionWorld.EntityManager;
+            EntityQuery entityQuery = new EntityQueryBuilder(allocator)
+                .WithAll<T>()
+                .Build(entityManager);
+
+            return entityQuery.ToComponentDataArray<T>(allocator);
         }
     }
 }

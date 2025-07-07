@@ -15,7 +15,9 @@ namespace Assets.Scripts
         public const int NODE_INVALID = int.MaxValue; // Represents the start node in the grid
         public const float MOVE_STRAIGHT_COST = 10f; // Cost for horizontal movement
         public const float MOVE_DIAGONAL_COST = 14f; // Cost for vertical movement
-        public const float MOVE_TILE_OFFSET = 0.5f; // Move Tile Offset
+        public const float NODE_TILE_OFFSET = 0.5f; // Move Tile Offset
+        public const int PATH_POSITION_INDEX_OFFSET = 1; // Offset for Path Position Index
+        public const int PATH_POSITION_INDEX_INVALID = -1; // Invalid Path Position Index
 
         public int[] tileNodes = {
                 NODE_OPEN, NODE_OPEN, NODE_BLOCK, NODE_OPEN, NODE_OPEN,
@@ -29,23 +31,23 @@ namespace Assets.Scripts
 
         protected override void OnCreate()
         {
-            RequireForUpdate<IntBlobArraySingleton>();
+            RequireForUpdate<IntBlobArray2DSingleton>();
 
             // Create initial blob
             var builder = new BlobBuilder(Allocator.Temp);
-            ref var root = ref builder.ConstructRoot<IntBlobArray>();
+            ref var root = ref builder.ConstructRoot<IntBlobArray2D>();
             var arrayBuilder = builder.Allocate(ref root.array, tileNodes.Length);
             for (int i = 0; i < tileNodes.Length; i++)
             {
                 arrayBuilder[i] = tileNodes[i];
             }
 
-            root.gridSize = gridSize;
+            root.size = gridSize;
 
-            var blobAssetReference = builder.CreateBlobAssetReference<IntBlobArray>(Allocator.Persistent);
+            var blobAssetReference = builder.CreateBlobAssetReference<IntBlobArray2D>(Allocator.Persistent);
             builder.Dispose();
 
-            EntityManager.CreateSingleton<IntBlobArraySingleton>(new IntBlobArraySingleton { blobReference = blobAssetReference });
+            EntityManager.CreateSingleton<IntBlobArray2DSingleton>(new IntBlobArray2DSingleton { blobReference = blobAssetReference });
             //Entity singletonEntity = EntityManager.CreateEntity(typeof(IntBlobArraySingleton));
             //EntityManager.SetComponentData(singletonEntity, new IntBlobArraySingleton
             //{
