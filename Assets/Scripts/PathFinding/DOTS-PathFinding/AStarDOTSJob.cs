@@ -5,15 +5,14 @@ using Unity.Entities;
 using Unity.Jobs;
 using Unity.Mathematics;
 using UnityEngine;
-using static UnityEngine.EventSystems.EventTrigger;
 
-namespace Assets.Scripts.PathFinding.DOTSPathFinding
+namespace Assets.Scripts.PathFinding.DOTS_PathFinding
 {
     [BurstCompile]
     public struct AStarDOTSJob : IJob
     {       
-        public float2 start;
-        public float2 end;
+        public float2 startPos;
+        public float2 endPos;
 
         public int2 gridSize;
 
@@ -32,12 +31,12 @@ namespace Assets.Scripts.PathFinding.DOTSPathFinding
                 for (int x = 0; x < gridSize.x; x++)
                 {
                     Node pathNode = new();
-                    pathNode.x = x;
-                    pathNode.y = y;
-                    pathNode.index = CalculateIndex(x, y, gridSize.x);
+                    pathNode.x = x + GameGlobalsSystem.NODE_TILE_OFFSET;
+                    pathNode.y = y + GameGlobalsSystem.NODE_TILE_OFFSET;
+                    pathNode.index = AStarDOTSJobSystem.CalculateIndex(x, y, gridSize.x);
                     pathNode.type = tileIndex[pathNode.index];
                     pathNode.gCost = float.MaxValue;
-                    pathNode.hCost = CalculateDistanceCost(new float2(x, y), end);
+                    pathNode.hCost = CalculateDistanceCost(new float2(x, y), endPos);
                     pathNode.cameFromNodeIndex = GameGlobalsSystem.NODE_INVALID;
 
                     pathNodeArray[pathNode.index] = pathNode;
@@ -55,10 +54,15 @@ namespace Assets.Scripts.PathFinding.DOTSPathFinding
             neighbourOffsetArray[6] = new int2(+1, -1);  // Right Down
             neighbourOffsetArray[7] = new int2(+1, +1);  // Right Up
 
-            int endNodeIndex = CalculateIndex((int)end.x, (int)end.y, gridSize.x);
-            Node startNode = pathNodeArray[CalculateIndex((int)start.x, (int)start.y, gridSize.x)];
+            int endNodeIndex = AStarDOTSJobSystem.CalculateIndex((int)endPos.x, (int)endPos.y, gridSize.x);
+                  
+            Node startNode = pathNodeArray[AStarDOTSJobSystem.GetNearestNodeIndex(pathNodeArray, startPos, gridSize)];
             startNode.gCost = 0;
             pathNodeArray[startNode.index] = startNode;
+
+            //Debug.Log($"In Job");
+            //Debug.Log($"CalculateIndex: {CalculateIndex((int)startPos.x, (int)startPos.y, gridSize.x)}");
+            //Debug.Log($"GetNearestNodeIndex: {GetNearestNodeIndex(pathNodeArray, startPos, gridSize)}");
 
             //Debug.Log("Start Node Index: " + startNode.index);
             //Debug.Log("End Node Index: " + endNodeIndex);
@@ -101,7 +105,7 @@ namespace Assets.Scripts.PathFinding.DOTSPathFinding
                         continue;
                     }
 
-                    int neighbourNodeIndex = CalculateIndex((int)neighbourPos.x, (int)neighbourPos.y, gridSize.x);
+                    int neighbourNodeIndex = AStarDOTSJobSystem.CalculateIndex((int)neighbourPos.x, (int)neighbourPos.y, gridSize.x);
                     if (closedList.Contains(neighbourNodeIndex))
                     {
                         // already searched this node
@@ -136,14 +140,14 @@ namespace Assets.Scripts.PathFinding.DOTSPathFinding
             {
                 // Didn't find a path
                 //Debug.Log("Didn't find a path");
-                pathPositionIndexLookup[entity] = new PathPositionIndex { pathIndex = -1 };
+                pathPositionIndexLookup[entity] = new PathPositionIndex { Value = -1 };
             }
             else
             {
                 // Found a path
                 //Debug.Log("found a path");
                 CalculatePath(pathNodeArray, endNode, pathPositionBuffer);
-                pathPositionIndexLookup[entity] = new PathPositionIndex { pathIndex = pathPositionBuffer.Length - 1 };
+                pathPositionIndexLookup[entity] = new PathPositionIndex { Value = pathPositionBuffer.Length - (1 + GameGlobalsSystem.PATH_POSITION_INDEX_OFFSET) };
             }
 
             // Dispose Native Array
@@ -151,13 +155,7 @@ namespace Assets.Scripts.PathFinding.DOTSPathFinding
             neighbourOffsetArray.Dispose();
             openList.Dispose();
             closedList.Dispose();
-        }
-
-        private readonly int CalculateIndex(int x, int y, int gridWidth)
-        {
-            // Calculate the index in a 1D array from 2D coordinates
-            return x + y * gridWidth;
-        }
+        }    
 
         private readonly float CalculateDistanceCost(float2 a, float2 b)
         {
@@ -178,15 +176,13 @@ namespace Assets.Scripts.PathFinding.DOTSPathFinding
             else
             {
                 // Found a path
-                pathPositionBuffer.Clear();
-
-                pathPositionBuffer.Add(new PathPositionBuffer { position = new float2(endNode.x, endNode.y) });
+                pathPositionBuffer.Add(new PathPositionBuffer { Value = new float2(endNode.x, endNode.y) });
 
                 Node currentNode = endNode;
                 while (currentNode.cameFromNodeIndex != GameGlobalsSystem.NODE_INVALID)
                 {
                     Node cameFromNode = pathNodeArray[currentNode.cameFromNodeIndex];
-                    pathPositionBuffer.Add(new PathPositionBuffer { position = new float2(cameFromNode.x, cameFromNode.y) });
+                    pathPositionBuffer.Add(new PathPositionBuffer { Value = new float2(cameFromNode.x, cameFromNode.y) });
                     currentNode = cameFromNode;
                 }
             }

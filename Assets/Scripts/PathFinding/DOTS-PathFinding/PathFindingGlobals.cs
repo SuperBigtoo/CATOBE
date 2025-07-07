@@ -3,9 +3,9 @@ using UnityEngine;
 
 namespace Assets.Scripts.PathFinding.DOTS_PathFinding
 {
-    public class SceneGlobals : MonoBehaviour
+    public class PathFindingGlobals : MonoBehaviour
     {
-        public static SceneGlobals Instance { get; private set; }
+        public static PathFindingGlobals Instance { get; private set; }
 
         private const int NODE_OPEN = GameGlobalsSystem.NODE_OPEN;
         private const int NODE_BLOCK = GameGlobalsSystem.NODE_BLOCK;

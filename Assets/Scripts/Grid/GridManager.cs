@@ -17,18 +17,19 @@ public class GridManager : MonoBehaviour
 
     private Grid grid;
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
     private void Start()
     {
-        EntityManager entityManager = World.DefaultGameObjectInjectionWorld.EntityManager;
-        EntityQuery entityQuery = new EntityQueryBuilder(Allocator.Temp)
-            .WithAll<IntBlobArraySingleton>()
-            .Build(entityManager);
+        //EntityManager entityManager = World.DefaultGameObjectInjectionWorld.EntityManager;
+        //EntityQuery entityQuery = new EntityQueryBuilder(Allocator.Temp)
+        //    .WithAll<IntBlobArraySingleton>()
+        //    .Build(entityManager);
 
-        NativeArray<IntBlobArraySingleton> query = entityQuery.ToComponentDataArray<IntBlobArraySingleton>(Allocator.Temp);
+        //NativeArray<IntBlobArraySingleton> query = entityQuery.ToComponentDataArray<IntBlobArraySingleton>(Allocator.Temp);
 
-        gridWidth = query[0].blobReference.Value.gridSize.x;
-        gridHeight = query[0].blobReference.Value.gridSize.y;
+        NativeArray<IntBlobArray2DSingleton> query = UtilsClass.GetComponentDataArray<IntBlobArray2DSingleton>(Allocator.Temp);
+
+        gridWidth = query[0].blobReference.Value.size.x;
+        gridHeight = query[0].blobReference.Value.size.y;
         grid = new(
             GridSO.CreateInstance(gridWidth, gridHeight, gridCellSize),
             new Vector3(originPosX, originPosY),
