@@ -3428,7 +3428,7 @@ Transform:
   m_GameObject: {fileID: 624185134}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -1.93, y: 1.14, z: -5}
+  m_LocalPosition: {x: -4.27, y: 1.56, z: -5}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -3442,9 +3442,21 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 526743005180565462, guid: 4c2bcbe9a046cf347906bc2282dad5d7, type: 3}
+      propertyPath: TrackerSettings.BindingMode
+      value: 4
+      objectReference: {fileID: 0}
     - target: {fileID: 880076326120733493, guid: 4c2bcbe9a046cf347906bc2282dad5d7, type: 3}
       propertyPath: m_Name
       value: CinemachineCamera
+      objectReference: {fileID: 0}
+    - target: {fileID: 880076326120733493, guid: 4c2bcbe9a046cf347906bc2282dad5d7, type: 3}
+      propertyPath: m_TagString
+      value: MainCamera
+      objectReference: {fileID: 0}
+    - target: {fileID: 880076326120733493, guid: 4c2bcbe9a046cf347906bc2282dad5d7, type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4001753308117213215, guid: 4c2bcbe9a046cf347906bc2282dad5d7, type: 3}
       propertyPath: m_LocalPosition.x
@@ -3553,8 +3565,9 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1365690123}
+  - component: {fileID: 1365690124}
   m_Layer: 0
-  m_Name: TargetLook
+  m_Name: CameraTarget
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3575,6 +3588,18 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1365690124
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1365690122}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 94688658c3ac6464a8e5b69638791e34, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &1882498573
 GameObject:
   m_ObjectHideFlags: 0

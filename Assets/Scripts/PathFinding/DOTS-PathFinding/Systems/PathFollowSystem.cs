@@ -1,10 +1,9 @@
-﻿using Assets.Scripts.PathFinding.DOTS_PathFinding;
-using Unity.Entities;
+﻿using Unity.Entities;
 using Unity.Burst;
 using Unity.Transforms;
 using Unity.Physics;
 using Unity.Mathematics;
-using UnityEngine;
+using Assets.Scripts.ComponentDatas;
 
 namespace Assets.Scripts.PathFinding.DOTS_PathFinding
 {
@@ -14,17 +13,34 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
         private BufferLookup<PathPositionBuffer> _pathPositionBufferLookUp;      
 
         [BurstCompile]
-        void OnCreate(ref SystemState state)
+        public void OnCreate(ref SystemState state)
         {
             _pathPositionBufferLookUp = state.GetBufferLookup<PathPositionBuffer>(true);          
         }
 
         [BurstCompile]
-        void OnUpdate(ref SystemState state)
+        public void OnUpdate(ref SystemState state)
         {
             // Update the PathPositionBuffer for the entity
             _pathPositionBufferLookUp.Update(ref state);
 
+            //// Pre-check if there are any entities would like to using PathFollowSystem
+            //bool shouldContinue = false;
+            //foreach (var
+            //    pathParams
+            //    in SystemAPI.Query<
+            //        RefRW<PathfindingParams>>().WithAny<HostileUnitTag, FriendlyUnitTag>())
+            //{
+            //    if (pathParams.ValueRO.isFollowPath)
+            //    {
+            //        shouldContinue = true;
+            //        break;
+            //    }
+            //}
+
+            //if (!shouldContinue) return; // No entities are finding paths, skip the update
+
+            // Follow the path
             foreach ( var(
                 localTransform,
                 pathIndex,
@@ -37,9 +53,9 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
                     RefRW<LocalTransform>,
                     RefRW<PathPositionIndex>,
                     RefRW<PathfindingParams>,
-                    RefRW<CharacterMoveDirection>,
-                    RefRW<CharacterMoveSpeed>,
-                    RefRW<PhysicsVelocity>>().WithEntityAccess().WithAny<EnemyUnitTag, FriendlyUnitTag>())
+                    RefRW<MoveDirection>,
+                    RefRW<MoveSpeed>,
+                    RefRW<PhysicsVelocity>>().WithEntityAccess().WithAny<HostileUnitTag, FriendlyUnitTag>())
             {
                 if (pathIndex.ValueRO.Value >= 0)
                 {
@@ -65,8 +81,9 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
                 }
                 else
                 {
-                    pathParams.ValueRW.isReachedEnd = true;
+                    pathParams.ValueRW.isFollowPath = false;
                     velocity.ValueRW.Linear = float3.zero;
+                    moveDir.ValueRW.Value = float3.zero;
                 }
             }
         }

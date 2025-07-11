@@ -1,13 +1,13 @@
 ﻿using Unity.Entities;
 
-namespace Assets.Scripts.PathFinding.DOTS_PathFinding
+namespace Assets.Scripts.ComponentDatas
 {
     // Component data for character tags
     public enum CharacterTag
     {
         Player = 0,
         Friendly = 1,
-        Enemy = 2,
+        Hostile = 2,
         Companion = 3
     }
 
@@ -17,7 +17,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
 
     public struct FriendlyUnitTag : ICharacterTag { }
 
-    public struct EnemyUnitTag : ICharacterTag { }
+    public struct HostileUnitTag : ICharacterTag { }
 
     public struct CompanionUnitTag : ICharacterTag { }
 }

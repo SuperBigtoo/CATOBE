@@ -2,7 +2,6 @@ using Assets.Scripts.PathFinding.DOTS_PathFinding;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
-using UnityEngine;
 
 namespace Assets.Scripts
 {
@@ -31,23 +30,27 @@ namespace Assets.Scripts
 
         protected override void OnCreate()
         {
-            RequireForUpdate<IntBlobArray2DSingleton>();
+            RequireForUpdate<TilemapBoundsSingleton>();
 
             // Create initial blob
             var builder = new BlobBuilder(Allocator.Temp);
-            ref var root = ref builder.ConstructRoot<IntBlobArray2D>();
+            ref var root = ref builder.ConstructRoot<FlatArray2D>();
             var arrayBuilder = builder.Allocate(ref root.array, tileNodes.Length);
+
             for (int i = 0; i < tileNodes.Length; i++)
             {
                 arrayBuilder[i] = tileNodes[i];
             }
-
             root.size = gridSize;
 
-            var blobAssetReference = builder.CreateBlobAssetReference<IntBlobArray2D>(Allocator.Persistent);
+            var blobAssetReference = builder.CreateBlobAssetReference<FlatArray2D>(Allocator.Persistent);
             builder.Dispose();
 
-            EntityManager.CreateSingleton<IntBlobArray2DSingleton>(new IntBlobArray2DSingleton { blobReference = blobAssetReference });
+            var entity = EntityManager.CreateSingleton<TilemapBoundsSingleton>(new TilemapBoundsSingleton
+            {
+                blobReference = blobAssetReference
+            });
+
             //Entity singletonEntity = EntityManager.CreateEntity(typeof(IntBlobArraySingleton));
             //EntityManager.SetComponentData(singletonEntity, new IntBlobArraySingleton
             //{

@@ -1,14 +1,14 @@
-using Assets.Scripts.PathFinding.DOTS_PathFinding;
+using Assets.Scripts.ComponentDatas;
 using Unity.Burst;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Jobs;
 using Unity.Mathematics;
-using Unity.Physics;
-using UnityEngine;
+using Unity.Transforms;
 
 namespace Assets.Scripts.PathFinding.DOTS_PathFinding
 {
+    [UpdateBefore(typeof(TransformSystemGroup))]
     public partial struct AStarDOTSJobSystem : ISystem
     {
         private BufferLookup<PathPositionBuffer> _pathPositionBufferLookup;
@@ -18,14 +18,14 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
         private float _timer;
 
         [BurstCompile]
-        void OnCreate(ref SystemState state)
+        public void OnCreate(ref SystemState state)
         {
             _pathPositionBufferLookup = state.GetBufferLookup<PathPositionBuffer>();
             _pathPositionIndexLookup = state.GetComponentLookup<PathPositionIndex>();
         }
 
         [BurstCompile]
-        void OnUpdate(ref SystemState state)
+        public void OnUpdate(ref SystemState state)
         {          
             _timer -= SystemAPI.Time.DeltaTime;
             if (_timer > 0f)
@@ -37,18 +37,17 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
             _pathPositionBufferLookup.Update(ref state);
             _pathPositionIndexLookup.Update(ref state);
 
-            var intBlobArraySingleton = SystemAPI.GetSingleton<IntBlobArray2DSingleton>();
-            ref IntBlobArray2D intBlobArray = ref intBlobArraySingleton.blobReference.Value;
-            //int2 gridSize = new(GameGlobalsSystem.gridSize.x, GameGlobalsSystem.gridSize.y);
+            var intBlobArraySingleton = SystemAPI.GetSingleton<TilemapBoundsSingleton>();
+            ref FlatArray2D intBlobArray = ref intBlobArraySingleton.blobReference.Value;
 
             foreach ( var(
                 pathParams,
                 entity)
                 in SystemAPI.Query<
-                    RefRW<PathfindingParams>>().WithEntityAccess().WithAny<EnemyUnitTag, FriendlyUnitTag>())
+                    RefRW<PathfindingParams>>().WithEntityAccess().WithAny<HostileUnitTag, FriendlyUnitTag>())
             {
                 // Skip if not finding path
-                if (!pathParams.ValueRO.isFindingPath)
+                if (!pathParams.ValueRO.isFindPath)
                 {
                     //Debug.Log("Skip finding path");
                     continue;
@@ -91,7 +90,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
                 tileIndexArray.Dispose();
 
                 // set the component after processing
-                pathParams.ValueRW.isFindingPath = false;
+                pathParams.ValueRW.isFindPath = false;
             }
         }
 
