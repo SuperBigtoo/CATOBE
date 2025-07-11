@@ -1,4 +1,4 @@
-using Assets.Scripts.PathFinding.DOTS_PathFinding;
+using Assets.Scripts.ComponentDatas;
 using Unity.Burst;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -13,7 +13,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
         private float _timer;
 
         [BurstCompile]
-        void OnUpdate(ref SystemState state)
+        public void OnUpdate(ref SystemState state)
         {
             //_timer -= SystemAPI.Time.DeltaTime;
             //if (_timer > 0f)
@@ -41,12 +41,12 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
                     pathParams)
                     in SystemAPI.Query<
                         RefRO<LocalTransform>,
-                        RefRW<PathfindingParams>>().WithAny<EnemyUnitTag, FriendlyUnitTag>())
+                        RefRW<PathfindingParams>>().WithAny<HostileUnitTag, FriendlyUnitTag>())
                 {
                     pathParams.ValueRW.startPosition = new float2(localTransform.ValueRO.Position.x, localTransform.ValueRO.Position.y);
                     pathParams.ValueRW.endPosition = new float2(4.5f, 0.5f);
-                    pathParams.ValueRW.isFindingPath = true;
-                    pathParams.ValueRW.isReachedEnd = false;
+                    pathParams.ValueRW.isFindPath = true;
+                    pathParams.ValueRW.isFollowPath = true;
                 }
             }
         }

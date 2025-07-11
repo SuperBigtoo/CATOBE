@@ -26,7 +26,7 @@ public class GridManager : MonoBehaviour
 
         //NativeArray<IntBlobArraySingleton> query = entityQuery.ToComponentDataArray<IntBlobArraySingleton>(Allocator.Temp);
 
-        NativeArray<IntBlobArray2DSingleton> query = UtilsClass.GetComponentDataArray<IntBlobArray2DSingleton>(Allocator.Temp);
+        NativeArray<TilemapBoundsSingleton> query = UtilsClass.GetComponentDataArray<TilemapBoundsSingleton>(Allocator.Temp);
 
         gridWidth = query[0].blobReference.Value.size.x;
         gridHeight = query[0].blobReference.Value.size.y;

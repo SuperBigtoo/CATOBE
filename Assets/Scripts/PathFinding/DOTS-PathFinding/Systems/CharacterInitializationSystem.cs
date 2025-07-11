@@ -1,9 +1,8 @@
-﻿using Assets.Scripts.PathFinding.DOTS_PathFinding;
+﻿using Assets.Scripts.ComponentDatas;
 using Unity.Burst;
 using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Physics;
-using UnityEngine;
 
 namespace Assets.Scripts.PathFinding.DOTS_PathFinding
 {
@@ -24,7 +23,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
             {
                 //Debug.Log($"Character mass initialized");
                 mass.ValueRW.InverseInertia = float3.zero;
-                mass.ValueRW.InverseMass = randomizer.ValueRO.random.NextFloat(0.1f, 1f);
+                mass.ValueRW.InverseMass = randomizer.ValueRO.randomizer.NextFloat(0.1f, 10f);
                 initializeFlag.ValueRW = false;
             }
         }
