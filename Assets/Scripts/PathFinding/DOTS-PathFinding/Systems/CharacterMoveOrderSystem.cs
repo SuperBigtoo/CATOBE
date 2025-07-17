@@ -1,5 +1,6 @@
 using Assets.Scripts.ComponentDatas;
 using Unity.Burst;
+using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Transforms;
@@ -21,33 +22,58 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
 
             //_timer = _timeInterval;
 
-            //foreach (var (
-            //        localTransform,
-            //        pathParams)
-            //        in SystemAPI.Query<
-            //            RefRO<LocalTransform>,
-            //            RefRW<PathfindingParams>>())
-            //{
-            //    pathParams.ValueRW.startPosition = new float2(localTransform.ValueRO.Position.x, localTransform.ValueRO.Position.y);
-            //    pathParams.ValueRW.endPosition = new float2(4.5f, 0.5f);
-            //    pathParams.ValueRW.isFindingPath = true;
-            //    pathParams.ValueRW.isReachedEnd = false;
-            //}
-
             if (Input.GetMouseButtonDown(0))
             {
+                var ecb = new EntityCommandBuffer(Allocator.Temp);
+
                 foreach (var (
                     localTransform,
-                    pathParams)
+                    pathParams,
+                    entity)
                     in SystemAPI.Query<
-                        RefRO<LocalTransform>,
-                        RefRW<PathfindingParams>>().WithAny<HostileUnitTag, FriendlyUnitTag>())
+                        LocalTransform,
+                        RefRW<PathfindingParams>>().WithEntityAccess().WithAny<HostileUnitTag, FriendlyUnitTag>())
                 {
-                    pathParams.ValueRW.startPosition = new float2(localTransform.ValueRO.Position.x, localTransform.ValueRO.Position.y);
+                    if (!SystemAPI.HasComponent<PathFindingTag>(entity))
+                    {
+                        ecb.AddComponent<PathFindingTag>(entity);
+                    }
+                    
+                    pathParams.ValueRW.startPosition = new float2(localTransform.Position.x, localTransform.Position.y);
                     pathParams.ValueRW.endPosition = new float2(4.5f, 0.5f);
                     pathParams.ValueRW.isFindPath = true;
                     pathParams.ValueRW.isFollowPath = true;
                 }
+
+                ecb.Playback(state.EntityManager);
+                ecb.Dispose();
+            }
+
+            if (Input.GetMouseButtonDown(1))
+            {
+                var ecb = new EntityCommandBuffer(Allocator.Temp);
+
+                foreach (var (
+                    localTransform,
+                    pathParams,
+                    entity)
+                    in SystemAPI.Query<
+                        LocalTransform,
+                        RefRW<PathfindingParams>>().WithEntityAccess().WithAny<HostileUnitTag, FriendlyUnitTag>())
+                {
+                    if (!SystemAPI.HasComponent<PathFindingTag>(entity))
+                    {
+                        ecb.AddComponent<PathFindingTag>(entity);
+                    }
+
+                    pathParams.ValueRW.startPosition = new float2(localTransform.Position.x, localTransform.Position.y);
+                    pathParams.ValueRW.endPosition = new float2(0, 0);
+                    pathParams.ValueRW.isFindPath = true;
+                    pathParams.ValueRW.isFollowPath = true;
+                }
+
+                ecb.Playback(state.EntityManager);
+                ecb.Dispose();
             }
         }
     }

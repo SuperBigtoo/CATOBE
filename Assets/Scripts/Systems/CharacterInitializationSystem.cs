@@ -21,9 +21,13 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
                     RefRO<Randomizer>,
                     EnabledRefRW<InitializeCharacterFlag>>())
             {
-                //Debug.Log($"Character mass initialized");
+                // Set the InverseInertia for the character, so that the character won't rotate when colliding with other entities
                 mass.ValueRW.InverseInertia = float3.zero;
+
+                // Random InverseMass for the character
                 mass.ValueRW.InverseMass = randomizer.ValueRO.randomizer.NextFloat(0.1f, 10f);
+
+                // Disable the initialization flag
                 initializeFlag.ValueRW = false;
             }
         }

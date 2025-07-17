@@ -27,28 +27,6 @@ namespace Assets.Scripts.Entities
                     Value = authoring.moveSpeed
                 });
             }
-
-            //private void AddCharacterTag(Entity entity, CharacterTag characterTag)
-            //{
-            //    switch (characterTag)
-            //    {
-            //        case CharacterTag.Player:
-            //            AddComponent<PlayerUnitTag>(entity);
-            //            break;
-            //        case CharacterTag.Friendly:
-            //            AddComponent<FriendlyUnitTag>(entity);
-            //            break;
-            //        case CharacterTag.Hostile:
-            //            AddComponent<HostileUnitTag>(entity);
-            //            break;
-            //        case CharacterTag.Companion:
-            //            AddComponent<CompanionUnitTag>(entity);
-            //            break;
-            //        default:
-            //            Debug.LogWarning("Unit tag not recognized: " + characterTag);
-            //            break;
-            //    }
-            //}
         }
     }
 }

@@ -1,6 +1,7 @@
 ﻿using Assets.Scripts.ComponentDatas;
 using Assets.Scripts.Singletons;
 using Unity.Burst;
+using Unity.Collections;
 using Unity.Entities;
 using Unity.Transforms;
 
@@ -21,7 +22,7 @@ namespace Assets.Scripts.Systems
             var cameraTargetTransform = CameraTargetSingleton.Instance.transform;
 
             // Ensure the camera target is initialized only once
-            var ecb = new EntityCommandBuffer(state.WorldUpdateAllocator);
+            var ecb = new EntityCommandBuffer(Allocator.Temp);
 
             foreach (var (
                 cameraTarget,
@@ -36,6 +37,7 @@ namespace Assets.Scripts.Systems
 
             // remove the InitializeCameraTargetTag from the player
             ecb.Playback(state.EntityManager);
+            ecb.Dispose();
         }
     }
 

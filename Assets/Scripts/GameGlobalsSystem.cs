@@ -2,6 +2,7 @@ using Assets.Scripts.PathFinding.DOTS_PathFinding;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
+using UnityEngine;
 
 namespace Assets.Scripts
 {
@@ -46,10 +47,11 @@ namespace Assets.Scripts
             var blobAssetReference = builder.CreateBlobAssetReference<FlatArray2D>(Allocator.Persistent);
             builder.Dispose();
 
-            var entity = EntityManager.CreateSingleton<TilemapBoundsSingleton>(new TilemapBoundsSingleton
+            EntityManager.CreateSingleton<TilemapBoundsSingleton>(new TilemapBoundsSingleton
             {
                 blobReference = blobAssetReference
             });
+            //Debug.Log("Blob asset reference created and singleton component added.");
 
             //Entity singletonEntity = EntityManager.CreateEntity(typeof(IntBlobArraySingleton));
             //EntityManager.SetComponentData(singletonEntity, new IntBlobArraySingleton
@@ -58,13 +60,19 @@ namespace Assets.Scripts
             //});
         }
 
-        protected override void OnUpdate() {    }
+        protected override void OnUpdate() { }
 
-        public void FlatingTileIndex()
+        protected override void OnDestroy()
         {
-            for (int i = 0; i < tileNodes.Length; i++)
+            var tilemapBounds = SystemAPI.GetSingleton<TilemapBoundsSingleton>();
+
+            // Clean up the blob asset reference when the system is destroyed
+            if (tilemapBounds.blobReference.IsCreated)
             {
-                tileNodes[i] = 1;
+                // Dispose of the blob asset reference and remove the singleton component
+                tilemapBounds.blobReference.Dispose();
+                EntityManager.RemoveComponent<TilemapBoundsSingleton>(SystemAPI.GetSingletonEntity<TilemapBoundsSingleton>());
+                //Debug.Log("Blob asset reference disposed and singleton component removed.");
             }
         }
     }
