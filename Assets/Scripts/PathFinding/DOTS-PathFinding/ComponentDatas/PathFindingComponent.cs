@@ -4,6 +4,11 @@ using Unity.Mathematics;
 namespace Assets.Scripts.PathFinding.DOTS_PathFinding
 {
     // Path finding components
+    public struct PathFindingTag : IComponentData
+    {
+        // This tag is used to identify entities that are involved in pathfinding.
+    }
+
     public struct PathfindingParams : IComponentData
     {
         public float2 startPosition;

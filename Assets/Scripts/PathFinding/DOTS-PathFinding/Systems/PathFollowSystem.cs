@@ -1,89 +1,137 @@
-﻿using Unity.Entities;
+﻿using Assets.Scripts.ComponentDatas;
 using Unity.Burst;
-using Unity.Transforms;
-using Unity.Physics;
+using Unity.Collections;
+using Unity.Entities;
 using Unity.Mathematics;
-using Assets.Scripts.ComponentDatas;
+using Unity.Physics;
+using Unity.Transforms;
 
 namespace Assets.Scripts.PathFinding.DOTS_PathFinding
 {
-    [UpdateInGroup(typeof(LateSimulationSystemGroup))]
+    [UpdateAfter(typeof(CharacterMoveOrderSystem))]
+    [UpdateAfter(typeof(AStarDOTSJobSystem))]
     public partial struct PathFollowSystem : ISystem
-    {
-        private BufferLookup<PathPositionBuffer> _pathPositionBufferLookUp;      
-
-        [BurstCompile]
+    {    
         public void OnCreate(ref SystemState state)
         {
-            _pathPositionBufferLookUp = state.GetBufferLookup<PathPositionBuffer>(true);          
+            // Initialize the system
+            state.RequireForUpdate<PathFindingTag>();
         }
 
         [BurstCompile]
         public void OnUpdate(ref SystemState state)
         {
-            // Update the PathPositionBuffer for the entity
-            _pathPositionBufferLookUp.Update(ref state);
+            //var ecb = new EntityCommandBuffer(Allocator.Temp);
 
-            //// Pre-check if there are any entities would like to using PathFollowSystem
-            //bool shouldContinue = false;
-            //foreach (var
-            //    pathParams
+            //// Follow the path
+            //foreach ( var(
+            //    localTransform,
+            //    pathIndex,
+            //    pathParams,
+            //    moveDir,
+            //    moveSpeed,
+            //    velocity,
+            //    pathPositionBuffer,
+            //    entity)
             //    in SystemAPI.Query<
-            //        RefRW<PathfindingParams>>().WithAny<HostileUnitTag, FriendlyUnitTag>())
+            //        RefRW<LocalTransform>,
+            //        RefRW<PathPositionIndex>,
+            //        RefRW<PathfindingParams>,
+            //        RefRW<MoveDirection>,
+            //        RefRW<MoveSpeed>,
+            //        RefRW<PhysicsVelocity>,
+            //        DynamicBuffer<PathPositionBuffer>>().WithEntityAccess().WithAll<PathFindingTag>())
             //{
-            //    if (pathParams.ValueRO.isFollowPath)
+            //    if (pathIndex.ValueRO.Value > GameGlobalsSystem.PATH_POSITION_INDEX_INVALID)
             //    {
-            //        shouldContinue = true;
-            //        break;
-            //    }
+            //        velocity.ValueRW.Linear = float3.zero;
+            //        pathParams.ValueRW.startPosition = new float2(localTransform.ValueRO.Position.x, localTransform.ValueRO.Position.y);
+
+            //        float2 pathPos = pathPositionBuffer[pathIndex.ValueRO.Value].Value;
+            //        float3 targetPos = new(pathPos.x, pathPos.y, 0);
+            //        float3 targetDir = targetPos - localTransform.ValueRO.Position;
+            //        targetDir = math.normalize(targetDir);
+
+            //        moveDir.ValueRW.Value = targetDir;
+
+            //        if (math.distance(localTransform.ValueRO.Position, targetPos) <= 0.001f)
+            //        {                                         
+            //            pathIndex.ValueRW.Value--;
+
+            //            if (pathIndex.ValueRO.Value <= GameGlobalsSystem.PATH_POSITION_INDEX_INVALID)
+            //            {
+            //                // If the path is finished, remove the PathFindingTag
+            //                pathParams.ValueRW.isFollowPath = false;
+            //                velocity.ValueRW.Linear = float3.zero;
+            //                moveDir.ValueRW.Value = float3.zero;
+            //                ecb.RemoveComponent<PathFindingTag>(entity);
+            //                continue;
+            //            }
+            //        }
+            //        else
+            //        {
+            //            velocity.ValueRW.Linear = moveDir.ValueRO.Value * moveSpeed.ValueRO.Value;
+            //        }
+            //    }              
             //}
 
-            //if (!shouldContinue) return; // No entities are finding paths, skip the update
+            //ecb.Playback(state.EntityManager);
+            //ecb.Dispose();
 
-            // Follow the path
-            foreach ( var(
-                localTransform,
-                pathIndex,
-                pathParams,
-                moveDir,
-                moveSpeed,
-                velocity,
-                entity)
-                in SystemAPI.Query<
-                    RefRW<LocalTransform>,
-                    RefRW<PathPositionIndex>,
-                    RefRW<PathfindingParams>,
-                    RefRW<MoveDirection>,
-                    RefRW<MoveSpeed>,
-                    RefRW<PhysicsVelocity>>().WithEntityAccess().WithAny<HostileUnitTag, FriendlyUnitTag>())
+            var ecbSingleton = SystemAPI.GetSingleton<EndSimulationEntityCommandBufferSystem.Singleton>();
+            var ecb = ecbSingleton.CreateCommandBuffer(state.WorldUnmanaged).AsParallelWriter();
+
+            PathFollowMoverJob pathFollowMoverJob = new()
             {
-                if (pathIndex.ValueRO.Value >= 0)
+                ecb = ecb
+            };
+            pathFollowMoverJob.ScheduleParallel();
+        }
+    }
+
+    [BurstCompile]
+    public partial struct PathFollowMoverJob : IJobEntity
+    {
+        public EntityCommandBuffer.ParallelWriter ecb;
+       
+        public void Execute(
+            Entity entity,
+            ref LocalTransform localTransform,
+            ref PathPositionIndex pathIndex,
+            ref PathfindingParams pathParams,
+            ref MoveDirection moveDir,
+            ref MoveSpeed moveSpeed,
+            ref PhysicsVelocity velocity,
+            DynamicBuffer<PathPositionBuffer> pathPositionBuffer,
+            [EntityIndexInQuery] int entityInQueryIndex, in PathFindingTag tag)
+        {
+            if (pathIndex.Value > GameGlobalsSystem.PATH_POSITION_INDEX_INVALID)
+            {
+                velocity.Linear = float3.zero;
+                pathParams.startPosition = new float2(localTransform.Position.x, localTransform.Position.y);
+
+                float2 pathPos = pathPositionBuffer[pathIndex.Value].Value;
+                float3 targetPos = new(pathPos.x, pathPos.y, 0);
+                float3 targetDir = targetPos - localTransform.Position;
+                targetDir = math.normalize(targetDir);
+
+                moveDir.Value = targetDir;
+
+                if (math.distance(localTransform.Position, targetPos) <= 0.001f)
                 {
-                    velocity.ValueRW.Linear = float3.zero;
-                    pathParams.ValueRW.startPosition = new float2(localTransform.ValueRO.Position.x, localTransform.ValueRO.Position.y);
-
-                    DynamicBuffer<PathPositionBuffer> pathPositionBuffer = _pathPositionBufferLookUp[entity];
-                    float2 pathPos = pathPositionBuffer[pathIndex.ValueRO.Value].Value;
-                    float3 targetPos = new(pathPos.x, pathPos.y, 0);
-                    float3 targetDir = targetPos - localTransform.ValueRO.Position;
-                    targetDir = math.normalizesafe(targetDir);
-
-                    moveDir.ValueRW.Value = targetDir;
-
-                    if (math.distance(localTransform.ValueRO.Position, targetPos) <= 0.1f)
-                    {                                         
-                        pathIndex.ValueRW.Value--;
-                    }
-                    else
+                    pathIndex.Value--;
+                    if (pathIndex.Value <= GameGlobalsSystem.PATH_POSITION_INDEX_INVALID)
                     {
-                        velocity.ValueRW.Linear = moveDir.ValueRO.Value * moveSpeed.ValueRO.Value;
+                        // If the path is finished, remove the PathFindingTag
+                        pathParams.isFollowPath = false;
+                        velocity.Linear = float3.zero;
+                        moveDir.Value = float3.zero;
+                        ecb.RemoveComponent<PathFindingTag>(entityInQueryIndex, entity);
                     }
                 }
                 else
                 {
-                    pathParams.ValueRW.isFollowPath = false;
-                    velocity.ValueRW.Linear = float3.zero;
-                    moveDir.ValueRW.Value = float3.zero;
+                    velocity.Linear = moveDir.Value * moveSpeed.Value;
                 }
             }
         }
