@@ -25,6 +25,8 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
             if (Input.GetMouseButtonDown(0))
             {
                 var ecb = new EntityCommandBuffer(Allocator.Temp);
+                var intBlobArraySingleton = SystemAPI.GetSingleton<TilemapBoundsSingleton>();
+                ref FlatArray2D intBlobArray = ref intBlobArraySingleton.blobReference.Value;
 
                 foreach (var (
                     localTransform,
@@ -34,13 +36,24 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
                         LocalTransform,
                         RefRW<PathfindingParams>>().WithEntityAccess().WithAny<HostileUnitTag, FriendlyUnitTag>())
                 {
+                    var newStartPosition = new float2(localTransform.Position.x, localTransform.Position.y);
+                    var newEndPosition = new float2(4.5f, 0.5f);
+
+                    var startNodeIndex = AStarDOTSJobSystem.GetNearestNodeIndex(newStartPosition, intBlobArray.size);
+                    var endNodeIndex = AStarDOTSJobSystem.GetNearestNodeIndex(newEndPosition, intBlobArray.size);
+                    if (startNodeIndex.Equals(endNodeIndex))
+                    {
+                        pathParams.ValueRW.isFindPath = false;
+                        pathParams.ValueRW.isFollowPath = false;
+                        continue;
+                    }
+
                     if (!SystemAPI.HasComponent<PathFindingTag>(entity))
                     {
                         ecb.AddComponent<PathFindingTag>(entity);
                     }
-                    
-                    pathParams.ValueRW.startPosition = new float2(localTransform.Position.x, localTransform.Position.y);
-                    pathParams.ValueRW.endPosition = new float2(4.5f, 0.5f);
+                    pathParams.ValueRW.startPosition = newStartPosition;
+                    pathParams.ValueRW.endPosition = newEndPosition;
                     pathParams.ValueRW.isFindPath = true;
                     pathParams.ValueRW.isFollowPath = true;
                 }
@@ -52,6 +65,8 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
             if (Input.GetMouseButtonDown(1))
             {
                 var ecb = new EntityCommandBuffer(Allocator.Temp);
+                var intBlobArraySingleton = SystemAPI.GetSingleton<TilemapBoundsSingleton>();
+                ref FlatArray2D intBlobArray = ref intBlobArraySingleton.blobReference.Value;
 
                 foreach (var (
                     localTransform,
@@ -61,13 +76,24 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
                         LocalTransform,
                         RefRW<PathfindingParams>>().WithEntityAccess().WithAny<HostileUnitTag, FriendlyUnitTag>())
                 {
+                    var newStartPosition = new float2(localTransform.Position.x, localTransform.Position.y);
+                    var newEndPosition = new float2(0, 0);
+
+                    var startNodeIndex = AStarDOTSJobSystem.GetNearestNodeIndex(newStartPosition, intBlobArray.size);
+                    var endNodeIndex = AStarDOTSJobSystem.GetNearestNodeIndex(newEndPosition, intBlobArray.size);
+                    if (startNodeIndex.Equals(endNodeIndex))
+                    {
+                        pathParams.ValueRW.isFindPath = false;
+                        pathParams.ValueRW.isFollowPath = false;
+                        continue;
+                    }
+
                     if (!SystemAPI.HasComponent<PathFindingTag>(entity))
                     {
                         ecb.AddComponent<PathFindingTag>(entity);
                     }
-
-                    pathParams.ValueRW.startPosition = new float2(localTransform.Position.x, localTransform.Position.y);
-                    pathParams.ValueRW.endPosition = new float2(0, 0);
+                    pathParams.ValueRW.startPosition = newStartPosition;
+                    pathParams.ValueRW.endPosition = newEndPosition;
                     pathParams.ValueRW.isFindPath = true;
                     pathParams.ValueRW.isFollowPath = true;
                 }

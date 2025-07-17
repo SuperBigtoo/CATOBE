@@ -40,7 +40,6 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
 
             var intBlobArraySingleton = SystemAPI.GetSingleton<TilemapBoundsSingleton>();
             ref FlatArray2D intBlobArray = ref intBlobArraySingleton.blobReference.Value;
-            var ecb = new EntityCommandBuffer(Allocator.Temp);
 
             NativeList<JobHandle> jobHandleList = new(Allocator.Temp);
             NativeList<AStarDOTSJob> aStarDOTSJobs = new(Allocator.Temp);
@@ -57,18 +56,6 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
                 //    //Debug.Log("Skip finding path");
                 //    continue;
                 //}
-
-                // Start and End are the same, no pathfinding needed
-                var startNodeIndex = GetNearestNodeIndex(pathParams.ValueRO.startPosition, intBlobArray.size);
-                var endNodeIndex = GetNearestNodeIndex(pathParams.ValueRO.endPosition, intBlobArray.size);
-                if (startNodeIndex.Equals(endNodeIndex))
-                {
-                    //Debug.Log("Start and End are the same, no pathfinding needed.");
-                    pathParams.ValueRW.isFindPath = false;
-                    pathParams.ValueRW.isFollowPath = false;
-                    ecb.RemoveComponent<PathFindingTag>(entity);
-                    continue;
-                }
 
                 //Debug.Log($"Find Path!");                
                 //NativeArray<int> tileIndexArray = CalculateTileIndex(Allocator.TempJob, ref intBlobArray.array);
@@ -110,12 +97,9 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
                     pathPositionBufferLookup = _pathPositionBufferLookup
                 }.Run();
             }
-
-            ecb.Playback(state.EntityManager);
-            ecb.Dispose();
         }
 
-        private NativeArray<Node> GetPathNodeArray(int2 gridSize, ref BlobArray<int> blobArray)
+        private readonly NativeArray<Node> GetPathNodeArray(int2 gridSize, ref BlobArray<int> blobArray)
         {
             NativeArray<Node> pathNodeArray = new(gridSize.x * gridSize.y, Allocator.TempJob);
 
@@ -366,22 +350,6 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
                         }
                     }
                 }
-
-                //Node endNode = pathNodeArray[endNodeIndex];
-                //if (endNode.cameFromNodeIndex == GameGlobalsSystem.NODE_INVALID)
-                //{
-                //    // Didn't find a path
-                //    //Debug.Log("Didn't find a path");
-                //    pathPositionIndexLookup[entity] = new PathPositionIndex { Value = -1 };
-                //}
-                //else
-                //{
-                //    // Found a path
-                //    //Debug.Log("found a path");
-                //    var pathPositionBuffer = pathPositionBufferLookup[entity];
-                //    CalculatePath(pathNodeArray, endNode, pathPositionBuffer);
-                //    pathPositionIndexLookup[entity] = new PathPositionIndex { Value = pathPositionBuffer.Length - (1 + GameGlobalsSystem.PATH_POSITION_INDEX_OFFSET) };
-                //}
 
                 // Dispose Native Array
                 neighbourOffsetArray.Dispose();
