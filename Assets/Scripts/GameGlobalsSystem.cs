@@ -47,10 +47,11 @@ namespace Assets.Scripts
             var blobAssetReference = builder.CreateBlobAssetReference<FlatArray2D>(Allocator.Persistent);
             builder.Dispose();
 
-            EntityManager.CreateSingleton<TilemapBoundsSingleton>(new TilemapBoundsSingleton
+            EntityManager.CreateSingleton(new TilemapBoundsSingleton
             {
                 blobReference = blobAssetReference
             });
+
             //Debug.Log("Blob asset reference created and singleton component added.");
 
             //Entity singletonEntity = EntityManager.CreateEntity(typeof(IntBlobArraySingleton));
