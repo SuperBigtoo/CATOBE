@@ -73,8 +73,6 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
                 //aStarJob.Run();
                 JobHandle handle = aStarJob.Schedule(state.Dependency);
                 jobHandleList.Add(handle);
-                state.Dependency = handle;
-
                 aStarDOTSJobs.Add(aStarJob);
 
                 // set the component after processing
@@ -83,6 +81,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
 
             // Combine dependencies and ensure safety before using the lookups again
             var combinedHandle = JobHandle.CombineDependencies(jobHandleList.AsArray());
+            state.Dependency = combinedHandle;
             combinedHandle.Complete();
 
             foreach (var astarJob in aStarDOTSJobs)
@@ -386,31 +385,6 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
                         pathPositionBuffer.Add(new PathPositionBuffer { Value = new float2(cameFromNode.x, cameFromNode.y) });
                         currentNode = cameFromNode;
                     }
-                }
-            }
-
-            private readonly NativeList<float2> CalculatePath(NativeArray<Node> pathNodeArray, Node endNode)
-            {
-                if (endNode.cameFromNodeIndex == GameGlobalsSystem.NODE_INVALID)
-                {
-                    // Couldn't find a path!
-                    return new NativeList<float2>(Allocator.Temp);
-                }
-                else
-                {
-                    // Found a path
-                    NativeList<float2> path = new(Allocator.Temp);
-                    path.Add(new float2(endNode.x, endNode.y));
-
-                    Node currentNode = endNode;
-                    while (currentNode.cameFromNodeIndex != GameGlobalsSystem.NODE_INVALID)
-                    {
-                        Node cameFromNode = pathNodeArray[currentNode.cameFromNodeIndex];
-                        path.Add(new float2(cameFromNode.x, cameFromNode.y));
-                        currentNode = cameFromNode;
-                    }
-
-                    return path;
                 }
             }
 
