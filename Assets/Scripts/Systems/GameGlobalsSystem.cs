@@ -2,11 +2,12 @@ using Assets.Scripts.PathFinding.DOTS_PathFinding;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
+using UnityEngine;
 
 namespace Assets.Scripts
 {
     [UpdateInGroup(typeof(InitializationSystemGroup))]
-    public partial class GameGlobalsSystem : SystemBase, ISystemStartStop
+    public partial class GameGlobalsSystem : SystemBase
     {
         // AStar Pathfinding Constants
         public const int NODE_OPEN = 1; // Represents an open node in the grid
@@ -18,35 +19,32 @@ namespace Assets.Scripts
         public const int PATH_POSITION_INDEX_OFFSET = 1; // Offset for Path Position Index
         public const int PATH_POSITION_INDEX_INVALID = -1; // Invalid Path Position Index
 
-        public int[] tileNodes = {
-                NODE_OPEN, NODE_OPEN, NODE_BLOCK, NODE_OPEN, NODE_OPEN,
-                NODE_OPEN, NODE_OPEN, NODE_BLOCK, NODE_OPEN, NODE_OPEN,
-                NODE_OPEN, NODE_OPEN, NODE_BLOCK, NODE_OPEN, NODE_OPEN,
-                NODE_OPEN, NODE_OPEN, NODE_BLOCK, NODE_OPEN, NODE_OPEN,
-                NODE_OPEN, NODE_OPEN, NODE_OPEN, NODE_OPEN, NODE_OPEN,
-            };
+        protected override void OnCreate() { }
 
-        public int2 gridSize = new(5, 5); // Example grid size, can be adjusted as needed
-
-        protected override void OnCreate()
+        protected override void OnStartRunning()
         {
-            RequireForUpdate<TilemapBoundsSingleton>();
+            var tilemapSingleton = TilemapSingleton.Instance;
+            var originPosition = tilemapSingleton.originPosition;
+            var gridSize = tilemapSingleton.gridSize;
+            var tileNodes = tilemapSingleton.tileNodes;         
 
             // Create initial blob
             var builder = new BlobBuilder(Allocator.Temp);
-            ref var root = ref builder.ConstructRoot<FlatArray2D>();
-            var arrayBuilder = builder.Allocate(ref root.array, tileNodes.Length);
+            ref var root = ref builder.ConstructRoot<TilemapCellBounds>();
+            var arrayBuilder = builder.Allocate(ref root.tileArray, tileNodes.Length);
 
+            // Fill the blob array with tile nodes
+            root.originPosition = new int2(originPosition.x, originPosition.y);
+            root.size = gridSize;
             for (int i = 0; i < tileNodes.Length; i++)
             {
                 arrayBuilder[i] = tileNodes[i];
-            }
-            root.size = gridSize;
+            }         
 
-            var blobAssetReference = builder.CreateBlobAssetReference<FlatArray2D>(Allocator.Persistent);
+            var blobAssetReference = builder.CreateBlobAssetReference<TilemapCellBounds>(Allocator.Persistent);
             builder.Dispose();
 
-            EntityManager.CreateSingleton(new TilemapBoundsSingleton
+            EntityManager.CreateSingleton(new TilemapBlobAssetReference
             {
                 blobReference = blobAssetReference
             });
@@ -60,28 +58,20 @@ namespace Assets.Scripts
 
         protected override void OnUpdate() { }
 
-        protected override void OnDestroy()
+        protected override void OnStopRunning()
         {
-            var tilemapBounds = SystemAPI.GetSingleton<TilemapBoundsSingleton>();
+            SystemAPI.TryGetSingleton(out TilemapBlobAssetReference tilemapBounds);
 
             // Clean up the blob asset reference when the system is destroyed
             if (tilemapBounds.blobReference.IsCreated)
             {
                 // Dispose of the blob asset reference and remove the singleton component
                 tilemapBounds.blobReference.Dispose();
-                EntityManager.RemoveComponent<TilemapBoundsSingleton>(SystemAPI.GetSingletonEntity<TilemapBoundsSingleton>());
+                EntityManager.RemoveComponent<TilemapBlobAssetReference>(SystemAPI.GetSingletonEntity<TilemapBlobAssetReference>());
                 //Debug.Log("Blob asset reference disposed and singleton component removed.");
             }
         }
 
-        public void OnStartRunning(ref SystemState state)
-        {
-            throw new System.NotImplementedException();
-        }
-
-        public void OnStopRunning(ref SystemState state)
-        {
-            throw new System.NotImplementedException();
-        }
+        protected override void OnDestroy() { }
     }
 }

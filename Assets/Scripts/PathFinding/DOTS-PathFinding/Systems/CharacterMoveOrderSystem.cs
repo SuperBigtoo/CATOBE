@@ -25,8 +25,8 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
             if (Input.GetMouseButtonDown(0))
             {
                 var ecb = new EntityCommandBuffer(Allocator.Temp);
-                var intBlobArraySingleton = SystemAPI.GetSingleton<TilemapBoundsSingleton>();
-                ref FlatArray2D intBlobArray = ref intBlobArraySingleton.blobReference.Value;
+                var intBlobArraySingleton = SystemAPI.GetSingleton<TilemapBlobAssetReference>();
+                ref TilemapCellBounds intBlobArray = ref intBlobArraySingleton.blobReference.Value;
 
                 foreach (var (
                     localTransform,
@@ -65,8 +65,8 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
             if (Input.GetMouseButtonDown(1))
             {
                 var ecb = new EntityCommandBuffer(Allocator.Temp);
-                var intBlobArraySingleton = SystemAPI.GetSingleton<TilemapBoundsSingleton>();
-                ref FlatArray2D intBlobArray = ref intBlobArraySingleton.blobReference.Value;
+                var intBlobArraySingleton = SystemAPI.GetSingleton<TilemapBlobAssetReference>();
+                ref TilemapCellBounds intBlobArray = ref intBlobArraySingleton.blobReference.Value;
 
                 foreach (var (
                     localTransform,

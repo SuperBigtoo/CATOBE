@@ -13,7 +13,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
         //private ComponentLookup<PathfindingParams> _pathfindingParamsLookup;
         //private BufferLookup<PathPositionBuffer> _pathPositionBufferLookup;
 
-        private readonly BlobAssetReference<FlatArray2D> BlobRef => SystemAPI.GetSingleton<TilemapBoundsSingleton>().blobReference;
+        private readonly BlobAssetReference<TilemapCellBounds> BlobRef => SystemAPI.GetSingleton<TilemapBlobAssetReference>().blobReference;
 
         private const float _timeInterval = 0.2f; // 0.2f: 1 check per 12 frames at 60 FPS;
         private float _timer;
@@ -99,7 +99,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
         [BurstCompile]
         public partial struct AStarDOTSJob : IJobEntity
         {
-            [ReadOnly] public BlobAssetReference<FlatArray2D> blobRef;
+            [ReadOnly] public BlobAssetReference<TilemapCellBounds> blobRef;
 
             public void Execute(
                 ref PathPositionIndex pathIndex,
@@ -107,8 +107,10 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
                 ref DynamicBuffer<PathPositionBuffer> pathPositionBuffer,
                 in PathFindingTag tag)
             {
-                ref BlobArray<int> blobArray = ref blobRef.Value.array;
+                ref BlobArray<int> tileArray = ref blobRef.Value.tileArray;
+                var originPosition = blobRef.Value.originPosition;
                 var gridSize = blobRef.Value.size;
+
                 var startPos = pathParams.startPosition;
                 var endPos = pathParams.endPosition;
 
@@ -122,7 +124,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
                         pathNode.x = x + GameGlobalsSystem.NODE_TILE_OFFSET;
                         pathNode.y = y + GameGlobalsSystem.NODE_TILE_OFFSET;
                         pathNode.index = CalculateIndex(x, y, gridSize.x);
-                        pathNode.type = blobArray[pathNode.index];
+                        pathNode.type = tileArray[pathNode.index];
                         pathNode.gCost = float.MaxValue;
                         pathNode.hCost = CalculateDistanceCost(new float2(pathNode.x, pathNode.y), endPos);
                         pathNode.cameFromNodeIndex = GameGlobalsSystem.NODE_INVALID;
@@ -180,7 +182,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
                         int2 neighbourOffset = neighbourOffsetArray[i];
                         float2 neighbourPos = new(curNode.x + neighbourOffset.x, curNode.y + neighbourOffset.y);
 
-                        if (!IsPositionInsideGrid(neighbourPos, gridSize))
+                        if (!IsPositionInsideGrid(neighbourPos, gridSize, originPosition))
                         {
                             // neighbour not valid
                             continue;
@@ -216,7 +218,6 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
                     }
                 }
 
-                //int endNodeIndex = CalculateIndex((int)pathParams.endPosition.x, (int)pathParams.endPosition.y, gridSize.x);
                 var endNode = pathNodeArray[endNodeIndex];
 
                 if (endNode.cameFromNodeIndex == GameGlobalsSystem.NODE_INVALID)
@@ -272,11 +273,11 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
                 }
             }
 
-            private readonly bool IsPositionInsideGrid(float2 gridPos, float2 gridSize)
+            private readonly bool IsPositionInsideGrid(float2 gridPos, float2 gridSize, int2 originPosition)
             {
                 return
-                    gridPos.x >= 0 &&
-                    gridPos.y >= 0 &&
+                    gridPos.x >= originPosition.x &&
+                    gridPos.y >= originPosition.y &&
                     gridPos.x < gridSize.x &&
                     gridPos.y < gridSize.y;
             }

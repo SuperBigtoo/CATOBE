@@ -25,28 +25,26 @@ namespace Assets.Scripts.Grid
             height = gridData.GridHeight;
             cellSize = gridData.GridCellSize;     
 
-            gridArray = new int[width, height];
-            textMeshes = new TextMesh[width, height];
+            gridArray = new int[height, width];
+            textMeshes = new TextMesh[height, width];
 
             int count = 0;
-            for (int y = 0; y < gridArray.GetLength(0); y++)
+            for (int y = 0; y < height; y++)
             {
-                for (int x = 0; x < gridArray.GetLength(1); x++)
+                for (int x = 0; x < width; x++)
                 {
                     gridArray[y, x] = count;
                     textMeshes[y, x] = UtilsClass.CreateWorldText(
-                        $"{x},{y}:{tileNodes[count]}",//gridArray[y, x].ToString(),
+                        $"{x},{y}:{tileNodes[count]}",
                         null, GetWorldPosition(x, y) + new Vector3(cellSize, cellSize) * 0.5f, 30, 0.1f, Color.white, TextAnchor.MiddleCenter);
 
                     Debug.DrawLine(GetWorldPosition(x, y), GetWorldPosition(x + 1, y), Color.white, drawLineDuration);
                     Debug.DrawLine(GetWorldPosition(x, y), GetWorldPosition(x, y + 1), Color.white, drawLineDuration);
-
                     count++;
                 }
             }
             Debug.DrawLine(GetWorldPosition(width, 0), GetWorldPosition(width, height), Color.white, drawLineDuration);
             Debug.DrawLine(GetWorldPosition(0, height), GetWorldPosition(width, height), Color.white, drawLineDuration);
-            this.originPosition = originPosition;
         }
 
         private Vector3 GetWorldPosition(int x, int y)
