@@ -46,6 +46,12 @@ namespace Assets.Scripts.Entities
     [UpdateInGroup(typeof(PresentationSystemGroup), OrderFirst = true)]
     public partial struct AnimatedSystem : ISystem
     {
+        public void OnCreate(ref SystemState state)
+        {
+            // Ensure the system is created only once
+            state.RequireForUpdate<GameObjectPrefab>();
+        }
+
         public void OnUpdate(ref SystemState state)
         {
             var ecb = new EntityCommandBuffer(Allocator.Temp);
@@ -54,8 +60,7 @@ namespace Assets.Scripts.Entities
             foreach (var (
                 gameObjectPrefab,
                 entity)
-                in SystemAPI.Query<
-                    GameObjectPrefab>().WithEntityAccess().WithNone<AnimatorReference>())
+                in SystemAPI.Query<GameObjectPrefab>().WithEntityAccess().WithNone<AnimatorReference>())
             {
                 var newCompanionGameObject = Object.Instantiate(gameObjectPrefab.Value);
                 newCompanionGameObject.name = $"{entity}";
@@ -81,8 +86,7 @@ namespace Assets.Scripts.Entities
             foreach (var (
                 animatorReference,
                 entity)
-                in SystemAPI.Query<
-                    AnimatorReference>().WithEntityAccess().WithNone<GameObjectPrefab, LocalTransform>())
+                in SystemAPI.Query<AnimatorReference>().WithEntityAccess().WithNone<GameObjectPrefab, LocalTransform>())
             {
                 Object.Destroy(animatorReference.Value.gameObject);
                 ecb.RemoveComponent<AnimatorReference>(entity);

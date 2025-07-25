@@ -2,12 +2,11 @@ using Assets.Scripts.PathFinding.DOTS_PathFinding;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
-using UnityEngine;
 
 namespace Assets.Scripts
 {
     [UpdateInGroup(typeof(InitializationSystemGroup))]
-    public partial class GameGlobalsSystem : SystemBase
+    public partial class GameGlobalsSystem : SystemBase, ISystemStartStop
     {
         // AStar Pathfinding Constants
         public const int NODE_OPEN = 1; // Represents an open node in the grid
@@ -52,8 +51,6 @@ namespace Assets.Scripts
                 blobReference = blobAssetReference
             });
 
-            //Debug.Log("Blob asset reference created and singleton component added.");
-
             //Entity singletonEntity = EntityManager.CreateEntity(typeof(IntBlobArraySingleton));
             //EntityManager.SetComponentData(singletonEntity, new IntBlobArraySingleton
             //{
@@ -75,6 +72,16 @@ namespace Assets.Scripts
                 EntityManager.RemoveComponent<TilemapBoundsSingleton>(SystemAPI.GetSingletonEntity<TilemapBoundsSingleton>());
                 //Debug.Log("Blob asset reference disposed and singleton component removed.");
             }
+        }
+
+        public void OnStartRunning(ref SystemState state)
+        {
+            throw new System.NotImplementedException();
+        }
+
+        public void OnStopRunning(ref SystemState state)
+        {
+            throw new System.NotImplementedException();
         }
     }
 }

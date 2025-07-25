@@ -1,5 +1,6 @@
 ﻿using Assets.Scripts.ComponentDatas;
 using Unity.Entities;
+using Unity.Physics;
 using UnityEngine;
 
 namespace Assets.Scripts.Entities

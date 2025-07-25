@@ -8,7 +8,7 @@ using Unity.Transforms;
 namespace Assets.Scripts.PathFinding.DOTS_PathFinding
 {
     [UpdateAfter(typeof(CharacterMoveOrderSystem))]
-    [UpdateAfter(typeof(AStarDOTSJobSystem))]
+    [UpdateBefore(typeof(AStarDOTSJobSystem))]
     public partial struct PathFollowSystem : ISystem
     {    
         public void OnCreate(ref SystemState state)
@@ -43,7 +43,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
             ref MoveDirection moveDir,
             ref MoveSpeed moveSpeed,
             ref PhysicsVelocity velocity,
-            DynamicBuffer<PathPositionBuffer> pathPositionBuffer,
+            ref DynamicBuffer<PathPositionBuffer> pathPositionBuffer,
             [EntityIndexInQuery] int entityInQueryIndex, in PathFindingTag tag)
         {
             if (pathIndex.Value >= GameGlobalsSystem.PATH_POSITION_INDEX_INVALID)
@@ -55,22 +55,24 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
                 int index = pathIndex.Value > GameGlobalsSystem.PATH_POSITION_INDEX_INVALID ? pathIndex.Value : 0;
                 if (index >= pathPositionBuffer.Length || pathPositionBuffer.Length == 0)
                 {
+                    //Debug.Log($"index >= pathPositionBuffer.Length || pathPositionBuffer.Length == 0");
                     return;
                 }
 
                 float2 pathPos = pathPositionBuffer[index].Value;
                 float3 targetPos = new(pathPos.x, pathPos.y, 0);
                 float3 targetDir = targetPos - localTransform.Position;
-                targetDir = math.normalizesafe(targetDir);
+                // better to use normalize than normalizesafe. ortherwise it might not reach the condition to remove the PathFindingTag, still dunno why
+                targetDir = math.normalize(targetDir);
 
-                moveDir.Value = targetDir;
+                moveDir.Value = new float3(targetDir.x, targetDir.y, 0);
 
-                if (math.distance(localTransform.Position, targetPos) <= 0.001f)
+                if (math.distance(localTransform.Position, targetPos) <= 0.01f)
                 {
                     if (pathIndex.Value > GameGlobalsSystem.PATH_POSITION_INDEX_INVALID)
                         pathIndex.Value--;
 
-                    if (pathIndex.Value <= GameGlobalsSystem.PATH_POSITION_INDEX_INVALID)
+                    if (pathIndex.Value == GameGlobalsSystem.PATH_POSITION_INDEX_INVALID)
                     {
                         // If the path is finished, remove the PathFindingTag
                         pathPositionBuffer.Clear();
@@ -82,7 +84,8 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
                 }
                 else
                 {
-                    velocity.Linear = moveDir.Value * moveSpeed.Value;
+                    var newLinearVelocity = moveDir.Value * moveSpeed.Value;
+                    velocity.Linear = new float3(newLinearVelocity.x, newLinearVelocity.y, 0);
                 }
             }
         }

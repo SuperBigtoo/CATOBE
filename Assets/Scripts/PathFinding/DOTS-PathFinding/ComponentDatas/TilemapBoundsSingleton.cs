@@ -3,7 +3,7 @@ using Unity.Mathematics;
 
 namespace Assets.Scripts.PathFinding.DOTS_PathFinding
 {
-    public struct TilemapBoundsSingleton : IComponentData
+    public struct TilemapBoundsSingleton : ICleanupComponentData
     {
         public BlobAssetReference<FlatArray2D> blobReference;
     }

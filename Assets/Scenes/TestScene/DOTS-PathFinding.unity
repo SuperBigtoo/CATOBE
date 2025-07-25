@@ -130,7 +130,7 @@ GameObject:
   - component: {fileID: 38443549}
   - component: {fileID: 38443548}
   m_Layer: 0
-  m_Name: Subscene
+  m_Name: ECS_Scene
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
