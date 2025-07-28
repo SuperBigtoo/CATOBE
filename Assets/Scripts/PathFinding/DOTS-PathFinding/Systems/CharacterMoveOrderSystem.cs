@@ -20,13 +20,17 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
             //if (_timer > 0f)
             //    return;
 
-            //_timer = _timeInterval;
+            //_timer = _timeInterval; 
 
             if (Input.GetMouseButtonDown(0))
             {
+                var playerQuery = SystemAPI.QueryBuilder().WithAll<LocalTransform, PlayerUnitTag>().Build();
+                var playerTransform = playerQuery.ToComponentDataArray<LocalTransform>(Allocator.Temp)[0];
+                //Debug.Log($"Player Position: {playerTransform.Position}");
+
                 var ecb = new EntityCommandBuffer(Allocator.Temp);
                 var intBlobArraySingleton = SystemAPI.GetSingleton<TilemapBlobAssetReference>();
-                ref TilemapCellBounds intBlobArray = ref intBlobArraySingleton.blobReference.Value;
+                ref TilemapCellBounds intBlobArray = ref intBlobArraySingleton.tilemapCellBounds.Value;
 
                 foreach (var (
                     localTransform,
@@ -37,7 +41,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
                         RefRW<PathfindingParams>>().WithEntityAccess().WithAny<HostileUnitTag, FriendlyUnitTag>())
                 {
                     var newStartPosition = new float2(localTransform.Position.x, localTransform.Position.y);
-                    var newEndPosition = new float2(4.5f, 0.5f);
+                    var newEndPosition = new float2(playerTransform.Position.x, playerTransform.Position.y);
 
                     var startNodeIndex = AStarDOTSJobSystem.GetNearestNodeIndex(newStartPosition, intBlobArray.size);
                     var endNodeIndex = AStarDOTSJobSystem.GetNearestNodeIndex(newEndPosition, intBlobArray.size);
@@ -66,7 +70,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
             {
                 var ecb = new EntityCommandBuffer(Allocator.Temp);
                 var intBlobArraySingleton = SystemAPI.GetSingleton<TilemapBlobAssetReference>();
-                ref TilemapCellBounds intBlobArray = ref intBlobArraySingleton.blobReference.Value;
+                ref TilemapCellBounds intBlobArray = ref intBlobArraySingleton.tilemapCellBounds.Value;
 
                 foreach (var (
                     localTransform,

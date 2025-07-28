@@ -24,29 +24,34 @@ namespace Assets.Scripts
         protected override void OnStartRunning()
         {
             var tilemapSingleton = TilemapSingleton.Instance;
-            var originPosition = tilemapSingleton.originPosition;
-            var gridSize = tilemapSingleton.gridSize;
-            var tileNodes = tilemapSingleton.tileNodes;         
+            var originPosition = tilemapSingleton.OriginPosition;
+            var gridSize = tilemapSingleton.GridSize;
+            var tileNodes = tilemapSingleton.TileNodes;         
 
             // Create initial blob
             var builder = new BlobBuilder(Allocator.Temp);
             ref var root = ref builder.ConstructRoot<TilemapCellBounds>();
-            var arrayBuilder = builder.Allocate(ref root.tileArray, tileNodes.Length);
+            var tileTypeArrayBuilder = builder.Allocate(ref root.tileTypeArray, tileNodes.Length);
+            //var tileNodeArrayBuilder = builder.Allocate(ref root.tileNodeArray, tileNodes.Length);
 
-            // Fill the blob array with tile nodes
-            root.originPosition = new int2(originPosition.x, originPosition.y);
+            root.originPosition = new int2((int)originPosition.x, (int)originPosition.y);
             root.size = gridSize;
+
+            // Fill the blob arrays with tile data
             for (int i = 0; i < tileNodes.Length; i++)
             {
-                arrayBuilder[i] = tileNodes[i];
-            }         
+                tileTypeArrayBuilder[i] = tileNodes[i];
+            }
 
-            var blobAssetReference = builder.CreateBlobAssetReference<TilemapCellBounds>(Allocator.Persistent);
+            // Initialize the tileNodeArrayBuilder with Node data
+            //InitializeTileNodes(tileNodeArrayBuilder, tileTypeArrayBuilder, gridSize);
+
+            var tilemapCellBounds = builder.CreateBlobAssetReference<TilemapCellBounds>(Allocator.Persistent);
             builder.Dispose();
 
             EntityManager.CreateSingleton(new TilemapBlobAssetReference
             {
-                blobReference = blobAssetReference
+                tilemapCellBounds = tilemapCellBounds
             });
 
             //Entity singletonEntity = EntityManager.CreateEntity(typeof(IntBlobArraySingleton));
@@ -56,6 +61,26 @@ namespace Assets.Scripts
             //});
         }
 
+        private void InitializeTileNodes(BlobBuilderArray<Node> tileNodeArrayBuilder, BlobBuilderArray<int> tileTypeArrayBuilder, int2 gridSize)
+        {
+            for (int y = 0; y < gridSize.y; y++)
+            {
+                for (int x = 0; x < gridSize.x; x++)
+                {
+                    Node pathNode = new()
+                    {
+                        x = x + NODE_TILE_OFFSET,
+                        y = y + NODE_TILE_OFFSET,
+                        cameFromNodeIndex = NODE_INVALID,
+                        index = AStarDOTSJobSystem.CalculateIndex(x, y, gridSize.x)
+                    };
+
+                    pathNode.type = tileTypeArrayBuilder[pathNode.index];
+                    tileNodeArrayBuilder[pathNode.index] = pathNode;
+                }
+            }
+        }
+
         protected override void OnUpdate() { }
 
         protected override void OnStopRunning()
@@ -63,10 +88,10 @@ namespace Assets.Scripts
             SystemAPI.TryGetSingleton(out TilemapBlobAssetReference tilemapBounds);
 
             // Clean up the blob asset reference when the system is destroyed
-            if (tilemapBounds.blobReference.IsCreated)
+            if (tilemapBounds.tilemapCellBounds.IsCreated)
             {
                 // Dispose of the blob asset reference and remove the singleton component
-                tilemapBounds.blobReference.Dispose();
+                tilemapBounds.tilemapCellBounds.Dispose();
                 EntityManager.RemoveComponent<TilemapBlobAssetReference>(SystemAPI.GetSingletonEntity<TilemapBlobAssetReference>());
                 //Debug.Log("Blob asset reference disposed and singleton component removed.");
             }

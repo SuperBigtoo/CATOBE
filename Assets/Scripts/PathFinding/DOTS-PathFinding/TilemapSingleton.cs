@@ -6,17 +6,17 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
 {
     public class TilemapSingleton : MonoBehaviour
     {
-        public Tilemap nodeGound;
-        public Tile nodeTile;
-
-        public static TilemapSingleton Instance { get; private set; }
-
         private const int NODE_OPEN = GameGlobalsSystem.NODE_OPEN;
         private const int NODE_BLOCK = GameGlobalsSystem.NODE_BLOCK;
 
-        public Vector3Int originPosition = new(0, 0, 0);
-        public int2 gridSize = new(5, 5);
-        public int[] tileNodes = {
+        [SerializeField] private GridLayout gridLayout;
+        [SerializeField] private Tilemap nodeGound;
+        [SerializeField] private Tile openTile;
+        [SerializeField] private Tile blockTile;
+
+        public Vector3 OriginPosition { get; private set; } = new(0, 0, 0);
+        public int2 GridSize { get; private set; } = new(5, 5);
+        public int[] TileNodes { get; private set; } = {
                 NODE_OPEN, NODE_OPEN, NODE_BLOCK, NODE_OPEN, NODE_OPEN,
                 NODE_OPEN, NODE_OPEN, NODE_BLOCK, NODE_OPEN, NODE_OPEN,
                 NODE_OPEN, NODE_OPEN, NODE_BLOCK, NODE_OPEN, NODE_OPEN,
@@ -24,29 +24,28 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
                 NODE_OPEN, NODE_OPEN, NODE_OPEN, NODE_OPEN, NODE_OPEN,
             };
 
+        public static TilemapSingleton Instance { get; private set; }
+
         private void Awake()
         {
             Instance = this;
 
-            Debug.Log($"nodeGound.cellBounds.position: {nodeGound.cellBounds.position}");
-            Debug.Log($"nodeGound.cellBounds.size: {nodeGound.cellBounds.size}");
-            InitializeTileNodes();
+            InitializeTileNodes();           
         }
 
         private void InitializeTileNodes()
         {
-            //originPosition = nodeGound.cellBounds.position;
-            gridSize = new int2(nodeGound.cellBounds.size.x, nodeGound.cellBounds.size.y);
-            tileNodes = new int[gridSize.x * gridSize.y];
+            GridSize = new int2(nodeGound.cellBounds.size.x, nodeGound.cellBounds.size.y);
+            TileNodes = new int[GridSize.x * GridSize.y];
 
             int index = 0;
             foreach (Vector3Int pos in nodeGound.cellBounds.allPositionsWithin)
             {
                 TileBase curTile = nodeGound.GetTile(pos);
 
-                if (curTile == nodeTile)
+                if (curTile == openTile)
                 {
-                    tileNodes[index++] = NODE_OPEN; // Open node
+                    TileNodes[index++] = NODE_OPEN; // Open node
 
                     // Get world position of the tile
                     //Vector3 worldPos = nodeGound.CellToWorld(pos);
@@ -59,6 +58,21 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
                     //Node node = Instantiate(nodePrefab, centeredPos, Quaternion.identity);
                     //nodeList.Add(node);
                 }
+                else if (curTile == blockTile)
+                {
+                    TileNodes[index++] = NODE_BLOCK; // Blocked node
+                }
+            }
+        }
+
+        private void TestInitializeTileNodes()
+        {
+            GridSize = new(300, 300);
+            TileNodes = new int[GridSize.x * GridSize.y];
+
+            for (int i = 0; i < TileNodes.Length; i++)
+            {
+                TileNodes[i] = NODE_OPEN; // Initialize all nodes as open
             }
         }
     }

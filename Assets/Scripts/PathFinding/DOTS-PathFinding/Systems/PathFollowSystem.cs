@@ -11,7 +11,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
     [UpdateBefore(typeof(AStarDOTSJobSystem))]
     public partial struct PathFollowSystem : ISystem
     {    
-        public void OnCreate(ref SystemState state)
+        public readonly void OnCreate(ref SystemState state)
         {
             state.RequireForUpdate<PathFindingTag>();
         }
@@ -26,7 +26,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
             {
                 ecb = ecb
             };
-            pathFollowMoverJob.ScheduleParallel();
+            state.Dependency = pathFollowMoverJob.ScheduleParallel(state.Dependency);
         }
     }
 
@@ -41,7 +41,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
             ref PathPositionIndex pathIndex,
             ref PathfindingParams pathParams,
             ref MoveDirection moveDir,
-            ref MoveSpeed moveSpeed,
+            in MoveSpeed moveSpeed,
             ref PhysicsVelocity velocity,
             ref DynamicBuffer<PathPositionBuffer> pathPositionBuffer,
             [EntityIndexInQuery] int entityInQueryIndex, in PathFindingTag tag)
@@ -65,7 +65,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
                 // better to use normalize than normalizesafe. ortherwise it might not reach the condition to remove the PathFindingTag, still dunno why
                 targetDir = math.normalize(targetDir);
 
-                moveDir.Value = new float3(targetDir.x, targetDir.y, 0);
+                moveDir.Value = targetDir;
 
                 if (math.distance(localTransform.Position, targetPos) <= 0.01f)
                 {
@@ -84,8 +84,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
                 }
                 else
                 {
-                    var newLinearVelocity = moveDir.Value * moveSpeed.Value;
-                    velocity.Linear = new float3(newLinearVelocity.x, newLinearVelocity.y, 0);
+                    velocity.Linear = moveDir.Value * moveSpeed.Value;
                 }
             }
         }
