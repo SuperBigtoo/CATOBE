@@ -52,10 +52,14 @@ namespace Assets.Scripts.Systems
 
         public void OnUpdate(ref SystemState state)
         {
-            foreach (var (localToWorld, cameraTarget)
-                in SystemAPI.Query<LocalToWorld, CameraTarget>().WithAll<PlayerUnitTag>().WithNone<InitializeCameraTargetTag>())
+            foreach (var (
+                localToWorld,
+                cameraTarget)
+                in SystemAPI.Query<
+                    RefRO<LocalToWorld>,
+                    RefRW<CameraTarget>>().WithAll<PlayerUnitTag>().WithNone<InitializeCameraTargetTag>())
             {
-                cameraTarget.CameraTransform.Value.position = localToWorld.Position;
+                cameraTarget.ValueRW.CameraTransform.Value.position = localToWorld.ValueRO.Position;
             }
         }
     }
