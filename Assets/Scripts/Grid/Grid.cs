@@ -35,7 +35,7 @@ namespace Assets.Scripts.Grid
                 {
                     gridArray[y, x] = count;
                     textMeshes[y, x] = UtilsClass.CreateWorldText(
-                        $"{x},{y}:{tileNodes[count]}",
+                        $"{gridArray[y, x]}",
                         null, GetWorldPosition(x, y) + new Vector3(cellSize, cellSize) * 0.5f, 30, 0.1f, Color.white, TextAnchor.MiddleCenter);
 
                     Debug.DrawLine(GetWorldPosition(x, y), GetWorldPosition(x + 1, y), Color.white, drawLineDuration);

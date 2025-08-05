@@ -12,7 +12,7 @@ namespace Assets.Scripts
         // AStar Pathfinding Constants
         public const int NODE_OPEN = 1; // Represents an open node in the grid
         public const int NODE_BLOCK = 0; // Represents a block in the grid
-        public const int NODE_INVALID = int.MaxValue; // Represents the start node in the grid
+        public const int NODE_INDEX_INVALID = int.MaxValue; // Represents the start node in the grid
         public const float MOVE_STRAIGHT_COST = 10f; // Cost for horizontal movement
         public const float MOVE_DIAGONAL_COST = 14f; // Cost for vertical movement
         public const float NODE_TILE_OFFSET = 0.5f; // Move Tile Offset
@@ -32,7 +32,7 @@ namespace Assets.Scripts
             var builder = new BlobBuilder(Allocator.Temp);
             ref var root = ref builder.ConstructRoot<TilemapCellBounds>();
             var tileTypeArrayBuilder = builder.Allocate(ref root.tileTypeArray, tileNodes.Length);
-            //var tileNodeArrayBuilder = builder.Allocate(ref root.tileNodeArray, tileNodes.Length);
+            var tileNodeArrayBuilder = builder.Allocate(ref root.tileNodeArray, tileNodes.Length);
 
             root.originPosition = new int2((int)originPosition.x, (int)originPosition.y);
             root.size = gridSize;
@@ -44,7 +44,7 @@ namespace Assets.Scripts
             }
 
             // Initialize the tileNodeArrayBuilder with Node data
-            //InitializeTileNodes(tileNodeArrayBuilder, tileTypeArrayBuilder, gridSize);
+            InitializeTileNodes(tileNodeArrayBuilder, tileTypeArrayBuilder, gridSize);
 
             var tilemapCellBounds = builder.CreateBlobAssetReference<TilemapCellBounds>(Allocator.Persistent);
             builder.Dispose();
@@ -71,11 +71,12 @@ namespace Assets.Scripts
                     {
                         x = x + NODE_TILE_OFFSET,
                         y = y + NODE_TILE_OFFSET,
-                        cameFromNodeIndex = NODE_INVALID,
+                        cameFromNodeIndex = NODE_INDEX_INVALID,
                         index = AStarDOTSJobSystem.CalculateIndex(x, y, gridSize.x)
                     };
-
                     pathNode.type = tileTypeArrayBuilder[pathNode.index];
+                    pathNode.gCost = float.MaxValue;
+
                     tileNodeArrayBuilder[pathNode.index] = pathNode;
                 }
             }

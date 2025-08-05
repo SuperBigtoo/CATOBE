@@ -13,6 +13,6 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
         public int2 originPosition;
         public int2 size;
         public BlobArray<int> tileTypeArray;
-        //public BlobArray<Node> tileNodeArray;
+        public BlobArray<Node> tileNodeArray;
     }
 }

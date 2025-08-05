@@ -6,6 +6,7 @@ using Unity.Physics;
 
 namespace Assets.Scripts.PathFinding.DOTS_PathFinding
 {
+    [BurstCompile]
     [UpdateInGroup(typeof(InitializationSystemGroup))]
     public partial struct CharacterInitializationSystem : ISystem
     {

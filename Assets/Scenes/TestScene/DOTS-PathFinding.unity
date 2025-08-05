@@ -8627,7 +8627,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 424669591}
-  m_Enabled: 0
+  m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 86151084b18b25046acd41a2b2722f9b, type: 3}
   m_Name: 
@@ -8668,6 +8668,7 @@ MonoBehaviour:
   nodeGound: {fileID: 264766298}
   openTile: {fileID: 11400000, guid: 18205ddcb230a474687b2a9a3c7ca72b, type: 2}
   blockTile: {fileID: 11400000, guid: 84b7c94a8751e8b43ac92b56019ac63b, type: 2}
+  isTestInitialize: 0
 --- !u!1 &494488687
 GameObject:
   m_ObjectHideFlags: 0

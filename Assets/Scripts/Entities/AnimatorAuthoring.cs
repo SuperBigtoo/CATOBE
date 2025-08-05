@@ -76,10 +76,10 @@ namespace Assets.Scripts.Entities
                 transform,
                 animatorReference)
                 in SystemAPI.Query<
-                    LocalTransform,
+                    RefRO<LocalTransform>,
                     AnimatorReference>())
             {
-                animatorReference.Value.transform.SetPositionAndRotation(transform.Position, transform.Rotation);
+                animatorReference.Value.transform.SetPositionAndRotation(transform.ValueRO.Position, transform.ValueRO.Rotation);
             }
 
             // Cleaning up the game object

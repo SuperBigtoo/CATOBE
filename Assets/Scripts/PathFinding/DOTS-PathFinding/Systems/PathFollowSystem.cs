@@ -7,8 +7,8 @@ using Unity.Transforms;
 
 namespace Assets.Scripts.PathFinding.DOTS_PathFinding
 {
-    [UpdateAfter(typeof(CharacterMoveOrderSystem))]
-    [UpdateBefore(typeof(AStarDOTSJobSystem))]
+    [BurstCompile]
+    [UpdateAfter(typeof(AStarDOTSJobSystem))]
     public partial struct PathFollowSystem : ISystem
     {    
         public readonly void OnCreate(ref SystemState state)

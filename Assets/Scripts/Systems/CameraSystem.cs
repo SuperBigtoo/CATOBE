@@ -7,10 +7,10 @@ using Unity.Transforms;
 
 namespace Assets.Scripts.Systems
 {
+    [BurstCompile]
     [UpdateInGroup(typeof(InitializationSystemGroup))]
     public partial struct CameraInitializationSystem : ISystem
     {
-        [BurstCompile]
         public void OnCreate(ref SystemState state)
         {
             state.RequireForUpdate<InitializeCameraTargetTag>();
@@ -41,10 +41,10 @@ namespace Assets.Scripts.Systems
         }
     }
 
+    [BurstCompile]
     [UpdateAfter(typeof(TransformSystemGroup))]
     public partial struct MoveCameraSystem : ISystem
     {
-        [BurstCompile]
         public void OnCreate(ref SystemState state)
         {
             state.RequireForUpdate<CameraTarget>();

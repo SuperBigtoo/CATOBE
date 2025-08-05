@@ -49,11 +49,12 @@ namespace Assets.Scripts.Entities.Player
         }
     }
 
+    [BurstCompile]
     [UpdateInGroup(typeof(LateSimulationSystemGroup))]
     public partial struct PlayerMoveSystem : ISystem
     {
         [BurstCompile]
-        public void OnUpdate(ref SystemState state)
+        public readonly void OnUpdate(ref SystemState state)
         {
             foreach (var (
                 moveDir,

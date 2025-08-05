@@ -13,6 +13,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
         [SerializeField] private Tilemap nodeGound;
         [SerializeField] private Tile openTile;
         [SerializeField] private Tile blockTile;
+        [SerializeField] private bool isTestInitialize = false;
 
         public Vector3 OriginPosition { get; private set; } = new(0, 0, 0);
         public int2 GridSize { get; private set; } = new(5, 5);
@@ -30,7 +31,14 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
         {
             Instance = this;
 
-            InitializeTileNodes();           
+            if (isTestInitialize)
+            {
+                TestInitializeTileNodes();
+            }
+            else
+            {
+                InitializeTileNodes();
+            }
         }
 
         private void InitializeTileNodes()
