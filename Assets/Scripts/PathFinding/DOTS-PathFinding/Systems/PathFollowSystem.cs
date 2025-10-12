@@ -27,6 +27,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
                 ecb = ecb
             };
             state.Dependency = pathFollowMoverJob.ScheduleParallel(state.Dependency);
+            //pathFollowMoverJob.ScheduleParallel();            
         }
     }
 

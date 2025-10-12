@@ -39,6 +39,8 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
             {
                 InitializeTileNodes();
             }
+
+            Debug.Log($"TilemapSingleton Initialized. Origin: {OriginPosition}, Size: {GridSize.x}x{GridSize.y}, Total Nodes: {TileNodes.Length}");
         }
 
         private void InitializeTileNodes()

@@ -17,13 +17,13 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
         [BurstCompile]
         public void OnUpdate(ref SystemState state)
         {
-            //_timer -= SystemAPI.Time.DeltaTime;
-            //if (_timer > 0f)
-            //    return;
+            _timer -= SystemAPI.Time.DeltaTime;
+            if (_timer > 0f)
+                return;
 
-            //_timer = _timeInterval; 
+            _timer = _timeInterval;
 
-            if (Input.GetMouseButtonDown(0))
+            //if (Input.GetMouseButtonDown(0))
             {
                 var playerQuery = SystemAPI.QueryBuilder().WithAll<LocalTransform, PlayerUnitTag>().Build();
                 var playerTransform = playerQuery.ToComponentDataArray<LocalTransform>(Allocator.Temp)[0];
@@ -31,7 +31,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
 
                 var ecb = new EntityCommandBuffer(Allocator.Temp);
                 var tilemapBlobRef = SystemAPI.GetSingleton<TilemapBlobAssetReference>().tilemapCellBounds;
-                var tilemapSize = tilemapBlobRef.Value.size;
+                var gridSize = tilemapBlobRef.Value.size;
 
                 foreach (var (
                     localTransform,
@@ -44,8 +44,23 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
                     var newStartPosition = new float2(localTransform.Position.x, localTransform.Position.y);
                     var newEndPosition = new float2(playerTransform.Position.x, playerTransform.Position.y);
 
-                    var startNodeIndex = AStarDOTSJobSystem.GetNearestNodeIndex(newStartPosition, tilemapSize);
-                    var endNodeIndex = AStarDOTSJobSystem.GetNearestNodeIndex(newEndPosition, tilemapSize);
+                    // Initialize flags to find and follow path
+                    pathParams.ValueRW.isFindPath = true;
+                    pathParams.ValueRW.isFollowPath = true;
+                    pathParams.ValueRW.startPosition = newStartPosition;
+                    pathParams.ValueRW.endPosition = newEndPosition;
+
+                    // Check if start position is inside the grid
+                    if (!AStarDOTSJobSystem.IsPositionInsideGrid(pathParams.ValueRO.endPosition, gridSize))
+                    {
+                        pathParams.ValueRW.isFindPath = false;
+                        pathParams.ValueRW.isFollowPath = false;
+                        continue;
+                    }
+
+                    // If the unit is already at the target position, do nothing
+                    var startNodeIndex = AStarDOTSJobSystem.GetNearestNodeIndex(newStartPosition, gridSize);
+                    var endNodeIndex = AStarDOTSJobSystem.GetNearestNodeIndex(newEndPosition, gridSize);
                     if (startNodeIndex.Equals(endNodeIndex))
                     {
                         pathParams.ValueRW.isFindPath = false;
@@ -53,14 +68,23 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
                         continue;
                     }
 
+                    // Check if start or end positions are on blocked nodes
+                    var startPos = pathParams.ValueRO.startPosition;
+                    var endPos = pathParams.ValueRO.endPosition;
+                    ref BlobArray<Node> tileNodeArray = ref tilemapBlobRef.Value.tileNodeArray;
+                    if (tileNodeArray[AStarDOTSJobSystem.CalculateIndex((int)startPos.x, (int)startPos.y, gridSize.x)].type == GameGlobalsSystem.NODE_BLOCK
+                        || tileNodeArray[AStarDOTSJobSystem.CalculateIndex((int)endPos.x, (int)endPos.y, gridSize.x)].type == GameGlobalsSystem.NODE_BLOCK)
+                    {
+                        pathParams.ValueRW.isFindPath = false;
+                        pathParams.ValueRW.isFollowPath = true;
+                        continue;
+                    }
+
+                    // If the entity doesn't have a PathFindingTag, add it
                     if (!SystemAPI.HasComponent<PathFindingTag>(entity))
                     {
                         ecb.AddComponent<PathFindingTag>(entity);
                     }
-                    pathParams.ValueRW.startPosition = newStartPosition;
-                    pathParams.ValueRW.endPosition = newEndPosition;
-                    pathParams.ValueRW.isFindPath = true;
-                    pathParams.ValueRW.isFollowPath = true;
                 }
 
                 ecb.Playback(state.EntityManager);

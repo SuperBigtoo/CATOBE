@@ -59,6 +59,8 @@ namespace Assets.Scripts
             //{
             //    blobReference = blobAssetReference
             //});
+
+            Debug.Log($"TilemapBlobAssetReference created. Origin: {root.originPosition}, Size: {root.size.x}x{root.size.y}, Total Nodes: {tileNodes.Length}");
         }
 
         private void InitializeTileNodes(BlobBuilderArray<Node> tileNodeArrayBuilder, BlobBuilderArray<int> tileTypeArrayBuilder, int2 gridSize)
