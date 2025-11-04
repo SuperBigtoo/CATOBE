@@ -32,15 +32,15 @@ public class GridManager : MonoBehaviour
         {
             NativeArray<TilemapBlobAssetReference> query = UtilsClass.GetComponentDataArray<TilemapBlobAssetReference>(Allocator.Temp);
 
-            gridWidth = query[0].tilemapCellBounds.Value.size.x;
-            gridHeight = query[0].tilemapCellBounds.Value.size.y;
-            originPosX = query[0].tilemapCellBounds.Value.originPosition.x;
-            originPosY = query[0].tilemapCellBounds.Value.originPosition.y;
+            gridWidth = query[0].Value.Value.size.x;
+            gridHeight = query[0].Value.Value.size.y;
+            originPosX = query[0].Value.Value.originPosition.x;
+            originPosY = query[0].Value.Value.originPosition.y;
 
             _grid = new(
                 GridSO.CreateInstance(gridWidth, gridHeight, gridCellSize),
                 new Vector3(originPosX, originPosY),
-                query[0].tilemapCellBounds.Value.tileTypeArray.ToArray());
+                query[0].Value.Value.tileTypeArray.ToArray());
 
             query.Dispose();
 

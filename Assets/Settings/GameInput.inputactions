@@ -1,8 +1,9 @@
 {
+    "version": 1,
     "name": "GameInput",
     "maps": [
         {
-            "name": "Player",
+            "name": "PlayScene",
             "id": "4d099802-19c1-454f-b943-f78cbf13288b",
             "actions": [
                 {

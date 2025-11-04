@@ -1,6 +1,7 @@
 ﻿using Assets.Scripts.PathFinding.DOTS_PathFinding;
 using Unity.Collections;
 using Unity.Entities;
+using Unity.Mathematics;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -68,6 +69,30 @@ namespace Assets.Scripts
                 .Build(entityManager);
 
             return entityQuery.ToComponentDataArray<T>(allocator);
+        }
+
+        public static Entity CreatePathFindingEntity(GameObject gameObject, Vector3 initPos)
+        {
+            var entity = GameGlobalsSystem.EntityManager.CreateEntity();
+            GameGlobalsSystem.EntityManager.AddComponentData(entity, new PathfindingParams()
+            {
+                startPosition = new float2(initPos.x, initPos.y),
+                endPosition = new float2(initPos.x, initPos.y),
+                isFindPath = false,
+                isFollowPath = false,
+            });
+            GameGlobalsSystem.EntityManager.AddComponentData(entity, new PathPositionIndex()
+            {
+                Value = GameGlobalsSystem.PATH_POSITION_INDEX_INVALID
+            });
+            GameGlobalsSystem.EntityManager.AddBuffer<PathPositionBuffer>(entity);
+            GameGlobalsSystem.EntityManager.AddComponentData(entity, new GameObjectPrefab()
+            {
+                Value = gameObject
+            });
+
+            Debug.Log($"Slime PathFing Entity Created: {entity.Index}");
+            return entity;
         }
     }
 }

@@ -1,4 +1,5 @@
-﻿using Unity.Entities;
+﻿using System;
+using Unity.Entities;
 using Unity.Mathematics;
 
 namespace Assets.Scripts.ComponentDatas
@@ -12,5 +13,12 @@ namespace Assets.Scripts.ComponentDatas
     public struct MoveSpeed : IComponentData
     {
         public float Value; // Speed of the character
+    }
+
+    public struct PlayerMoveDirection : ICleanupComponentData, IDisposable
+    {
+        public float2 Value;
+
+        public void Dispose() { }
     }
 }
