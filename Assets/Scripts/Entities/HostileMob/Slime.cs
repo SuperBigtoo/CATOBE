@@ -1,6 +1,11 @@
-using Assets.Scripts.PathFinding.ObjectPathFinding;
+using Assets.Scripts.ComponentDatas;
+using Assets.Scripts.PathFinding.DOTS_PathFinding;
 using Assets.Scripts.Player;
 using System.Linq;
+using Unity.Collections;
+using Unity.Entities;
+using Unity.Mathematics;
+using Unity.Transforms;
 using UnityEngine;
 
 namespace Assets.Scripts.Entities.HostileMob
@@ -14,72 +19,99 @@ namespace Assets.Scripts.Entities.HostileMob
         public bool isAllowedToMove = false;
         public float movingSpeed = 0.5f;      
         public bool isMoving;
-        Vector2 velocity;
-        Vector2 chaseTarget;
-        Vector2 boundsCenter;
+
+        private Vector2 _chaseTargetPoint;
+        private float _velocity;
         bool isDirectChasing;
 
         // Pathfinding variables
-        public PathFindingManager pathFinding;
-        public float checkInterval = 0.2f; // 1 check per 12 frames at 60 FPS
-        float checkTimer;
+        [SerializeField] private Entity _pathFindingEntity;
+        private readonly float _checkInterval = 0.2f; // 1 check per 12 frames at 60 FPS
+        private float _checkTimer;
 
         // Start is called once before the first execution of Update after the MonoBehaviour is created
         void Start()
         {
-            boundsCenter = slimeCollider.bounds.center;
-            pathFinding = new PathFindingManager(boundsCenter);
-            checkTimer = checkInterval;
+            _checkTimer = _checkInterval;
+
+            // Initialize DOTS Pathfinding components
+            _pathFindingEntity = UtilsClass.CreatePathFindingEntity(gameObject, slimeCollider.bounds.center);
         }
 
         // Update is called once per frame
         void Update()
         {
+            CalculatePathFinding();
+        }
+
+        private void CalculatePathFinding()
+        {
+            if (!isAllowedToMove)
+                return;
+
+            _checkTimer -= Time.deltaTime;
+            if (_checkTimer > 0f)
+                return;
+
+            _checkTimer = _checkInterval; // roughly every ~12 frames at 60fps
+
             var player = FindObjectsByType<PlayerEntity>(FindObjectsSortMode.None).FirstOrDefault();
             if (player == null)
                 return;
 
-            pathFinding.targetNode = player.curNode;
-
-            chaseTarget = player.myCollider.bounds.center;
-            boundsCenter = slimeCollider.bounds.center;
-
-            float distanceToPlayer = Vector2.Distance(boundsCenter, chaseTarget);
-
-            // Move directly toward player without pathfinding if close enough
-            if (distanceToPlayer <= 1f)
+            // Do pathfinding calculation here
             {
-                isDirectChasing = true;
-                pathFinding.curPath.Clear(); // Optional: stop following path
-                return;
-            }
+                var newStartPosition = new float2(slimeCollider.bounds.center.x, slimeCollider.bounds.center.y);
+                var newEndPosition = new float2(
+                    player.PlayerBoxCollider.bounds.center.x,
+                    player.PlayerBoxCollider.bounds.center.y);
 
-            isDirectChasing = false;
+                // Initialize flags to find and follow path
+                var pathfindingParams = GameGlobalsSystem.EntityManager.GetComponentData<PathfindingParams>(_pathFindingEntity);
+                pathfindingParams.startPosition = newStartPosition;
+                pathfindingParams.endPosition = newEndPosition;
+                pathfindingParams.isFindPath = true;
+                pathfindingParams.isFollowPath = true;
 
-            //Create a new path if the current path is empty
-            if (pathFinding.targetNode != null)
-            {             
-                if (Vector2.Distance(boundsCenter, chaseTarget) >= 0.64f)
+                // If the unit is already at the target position, do nothing
+                if (math.distance(newStartPosition, newEndPosition) <= 0.75f)
                 {
-                    checkTimer -= Time.deltaTime;
-                    if (checkTimer > 0f)
-                        return;
-
-                    checkTimer = checkInterval; // roughly every ~12 frames at 60fps
-
-                    if (!player.isMoving && pathFinding.curPath.Count != 0)
-                        return;
-
-                    float startTime = Time.realtimeSinceStartup;
-
-                    int findPathJobCount = 1;
-                    for (int i = 0; i < findPathJobCount; i++)
-                    {
-                        pathFinding.GeneratePath();
-                    }
-
-                    Debug.Log("Time: " + ((Time.realtimeSinceStartup - startTime) * 1000f));
+                    //Debug.Log("Already at target position.");
+                    pathfindingParams.isFindPath = false;
+                    GameGlobalsSystem.EntityManager.SetComponentData(_pathFindingEntity, pathfindingParams);
+                    return;
                 }
+
+                // Check if start position is inside the grid
+                var tilemapBlobAssets = UtilsClass.GetComponentDataArray<TilemapBlobAssetReference>(Allocator.Temp);
+                var gridSize = tilemapBlobAssets[0].Value.Value.size;
+                if (!AStarDOTSJobSystem.IsPositionInsideGrid(newEndPosition, gridSize))
+                {
+                    //Debug.Log("Target position is outside the grid.");
+                    pathfindingParams.isFindPath = false;
+                    GameGlobalsSystem.EntityManager.SetComponentData(_pathFindingEntity, pathfindingParams);
+                    return;
+                }
+
+                // Check if start or end positions are on blocked nodes
+                ref BlobArray<Node> tileNodeArray = ref tilemapBlobAssets[0].Value.Value.tileNodeArray;
+                if (tileNodeArray[AStarDOTSJobSystem.CalculateIndex((int)newStartPosition.x, (int)newStartPosition.y, gridSize.x)].type == GameGlobalsSystem.NODE_BLOCK
+                    || tileNodeArray[AStarDOTSJobSystem.CalculateIndex((int)newEndPosition.x, (int)newEndPosition.y, gridSize.x)].type == GameGlobalsSystem.NODE_BLOCK)
+                {
+                    //Debug.Log("Start or End position is on a blocked node.");
+                    pathfindingParams.isFindPath = false;
+                    GameGlobalsSystem.EntityManager.SetComponentData(_pathFindingEntity, pathfindingParams);
+                    return;
+                }
+               
+                GameGlobalsSystem.EntityManager.SetComponentData(_pathFindingEntity, pathfindingParams);
+                if (!GameGlobalsSystem.EntityManager.HasComponent<PathFindingTag>(_pathFindingEntity))
+                {
+                    //Debug.Log("Add PathFindingTag.");
+                    GameGlobalsSystem.EntityManager.AddComponent<PathFindingTag>(_pathFindingEntity);
+                }
+
+                tilemapBlobAssets.Dispose();
             }
         }
 
@@ -88,56 +120,52 @@ namespace Assets.Scripts.Entities.HostileMob
             if (!isAllowedToMove)
                 return;
 
-            if (isDirectChasing)
-                MoveDirectlyToPlayer();
-            else
-                MovingThroughPath();
+            MovingThroughPath();
         }
 
-        void MovingThroughPath()
+        private void MovingThroughPath()
         {
-            if (pathFinding.curPath.Count > 1)
+            var pathParams = GameGlobalsSystem.EntityManager.GetComponentData<PathfindingParams>(_pathFindingEntity);
+            var pathIndex = GameGlobalsSystem.EntityManager.GetComponentData<PathPositionIndex>(_pathFindingEntity);
+            var pathBuffer = GameGlobalsSystem.EntityManager.GetBuffer<PathPositionBuffer>(_pathFindingEntity);
+            
+            if (pathIndex.Value >= GameGlobalsSystem.PATH_POSITION_INDEX_INVALID)
             {
-                isMoving = true;
-
-                int x = 1;
-                slimeRigidbody.MovePosition(
-                    Vector2.MoveTowards(
-                        transform.position,
-                        new Vector2(pathFinding.curPath[x].position.x, pathFinding.curPath[x].position.y),
-                        movingSpeed * Time.fixedDeltaTime));
-
-                if (Vector2.Distance(boundsCenter, pathFinding.curPath[x].position) <= 0.32f)
+                int index = pathIndex.Value > GameGlobalsSystem.PATH_POSITION_INDEX_INVALID ? pathIndex.Value : 0;
+                if (index >= pathBuffer.Length || pathBuffer.Length == 0)
                 {
-                    pathFinding.curNode = PathFindingManager.GetCurrentNode(pathFinding.curPath[x].position);//pathFinding.curPath[x];
-                    pathFinding.curPath.RemoveAt(x);
+                    isMoving = false;
+                    //Debug.Log("Path length is 0, isMoving = false.");
+                    return;
                 }
-            }
-            else
-            {
-                isMoving = false;
-            }
-        }
 
-        void MoveDirectlyToPlayer()
-        {
-            float distanceToPlayer = Vector2.Distance(boundsCenter, chaseTarget);
+                float2 pathPos = pathBuffer[index].Value;
+                Vector3 targetPos = new(pathPos.x, pathPos.y);
+                Vector2 targetDir = targetPos - transform.position;
+                targetDir = targetDir.normalized;
 
-            if (distanceToPlayer > 0.32f)
-            {
-                isMoving = true;
+                if (Vector3.Distance(new Vector2(slimeCollider.bounds.center.x, slimeCollider.bounds.center.y), targetPos) <= 0.5f)
+                {
+                    if (pathIndex.Value > GameGlobalsSystem.PATH_POSITION_INDEX_INVALID)
+                        pathIndex.Value--;
 
-                slimeRigidbody.MovePosition(
-                    Vector2.MoveTowards(
-                        transform.position,
-                        chaseTarget,
-                        movingSpeed * Time.fixedDeltaTime));
+                    if (pathIndex.Value == GameGlobalsSystem.PATH_POSITION_INDEX_INVALID)
+                    {
+                        // If the path is finished, remove the PathFindingTag
+                        pathBuffer.Clear();
+                        pathParams.isFollowPath = false;
+                        GameGlobalsSystem.EntityManager.SetComponentData(_pathFindingEntity, pathParams);                       
+                        GameGlobalsSystem.EntityManager.RemoveComponent<PathFindingTag>(_pathFindingEntity);
+                        Debug.Log("Remove PathFindingTag.");
+                    }
 
-                pathFinding.curNode = PathFindingManager.GetCurrentNode(boundsCenter);
-            }
-            else
-            {
-                isMoving = false;
+                    GameGlobalsSystem.EntityManager.SetComponentData(_pathFindingEntity, pathIndex);
+                }
+                else
+                {
+                    isMoving = true;
+                    slimeRigidbody.linearVelocity = targetDir * movingSpeed;
+                }
             }
         }
     }

@@ -1,21 +1,20 @@
 using Unity.Burst;
 using Unity.Collections;
 using Unity.Entities;
-using Unity.Jobs;
 using Unity.Mathematics;
 using UnityEngine;
 
 namespace Assets.Scripts.PathFinding.DOTS_PathFinding
 {
     [BurstCompile]
-    [UpdateAfter(typeof(UnitMoveOrderSystem))]
+    //[UpdateAfter(typeof(UnitMoveOrderSystem))]
     public partial struct AStarDOTSJobSystem : ISystem
     {
         //private ComponentLookup<PathPositionIndex> _pathPositionIndexLookup;
         //private ComponentLookup<PathfindingParams> _pathfindingParamsLookup;
         //private BufferLookup<PathPositionBuffer> _pathPositionBufferLookup;
 
-        private readonly BlobAssetReference<TilemapCellBounds> BlobRef => SystemAPI.GetSingleton<TilemapBlobAssetReference>().tilemapCellBounds;
+        private readonly BlobAssetReference<TilemapCellBounds> BlobRef => SystemAPI.GetSingleton<TilemapBlobAssetReference>().Value;
 
         private const float _timeInterval = 0.2f; // 0.2f: 1 check per 12 frames at 60 FPS;
         private float _timer;
@@ -41,6 +40,9 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
             //_pathPositionIndexLookup.Update(ref state);
             //_pathfindingParamsLookup.Update(ref state);
             //_pathPositionBufferLookup.Update(ref state);
+
+            var ecbSingleton = SystemAPI.GetSingleton<EndSimulationEntityCommandBufferSystem.Singleton>();
+            var ecb = ecbSingleton.CreateCommandBuffer(state.WorldUnmanaged).AsParallelWriter();
 
             AStarDOTSJob aStarJob = new()
             {
@@ -148,10 +150,12 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
             [ReadOnly] public BlobAssetReference<TilemapCellBounds> blobRef;
 
             public void Execute(
+                Entity entity,
                 ref PathPositionIndex pathIndex,
                 ref PathfindingParams pathParams,
                 ref DynamicBuffer<PathPositionBuffer> pathPositionBuffer,
-                in PathFindingTag tag)
+                in PathFindingTag tag,
+                [EntityIndexInQuery] int entityInQueryIndex)
             {
                 var gridSize = blobRef.Value.size;
                 //ref BlobArray<int> tileTypeArray = ref blobRef.Value.tileTypeArray;
@@ -205,7 +209,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
                             newPathNodeArray[newIndex] = pathNode;
                         }
                     }
-                    int newPathNodeArrayLength = newPathNodeArray.Length;
+                    //int newPathNodeArrayLength = newPathNodeArray.Length;
                     //Debug.Log($"newTileArray: {newPathNodeArrayLength}");
                     //Debug.Log($"DL Node: index({newPathNodeArray[0].index}) pos({newPathNodeArray[0].x}, {newPathNodeArray[0].y})");
                     //Debug.Log($"TR Node: index({newPathNodeArray[newPathNodeArrayLength - 1].index}) pos({newPathNodeArray[newPathNodeArrayLength - 1].x}, {newPathNodeArray[newPathNodeArrayLength - 1].y})");
@@ -214,13 +218,13 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
                     // reference point is (x + (y * sizeOriginal.x)) - (indexDL + (sizeOriginal.x - sizeNew.x) * yNew)
                     // use this reference point in newPathNodeArray
                     // example: startPos
-                    int referenceStartPoint = -1;
-                    {
-                        int indexDL = CalculateIndex(DL.x, DL.y, gridSize.x);
-                        int newY = (int)startPos.y - DL.y;
-                        referenceStartPoint = ((int)startPos.x + ((int)startPos.y * gridSize.x)) - (indexDL + (gridSize.x - gridSizeNew.x) * newY);
-                        //Debug.Log($"indexDL: {indexDL}, newY: {newY}, referencePoint: {referenceStartPoint}");
-                    }                  
+                    //int referenceStartPoint = -1;
+                    //{
+                    //    int indexDL = CalculateIndex(DL.x, DL.y, gridSize.x);
+                    //    int newY = (int)startPos.y - DL.y;
+                    //    referenceStartPoint = ((int)startPos.x + ((int)startPos.y * gridSize.x)) - (indexDL + (gridSize.x - gridSizeNew.x) * newY);
+                    //    Debug.Log($"indexDL: {indexDL}, newY: {newY}, referencePoint: {referenceStartPoint}");
+                    //}                
 
                     // Offset neighbour node array
                     NativeArray<int2> neighbourOffsetArray = new(8, Allocator.Temp);
@@ -356,65 +360,6 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
                         lowestCostPathNode = tempPathNode;
                 }
                 return lowestCostPathNode.index;
-            }
-
-            private readonly void CalculatePath(NativeArray<Node> pathNodeArray, Node endNode, DynamicBuffer<PathPositionBuffer> pathPositionBuffer)
-            {
-                if (endNode.cameFromNodeIndex == GameGlobalsSystem.NODE_INDEX_INVALID)
-                {
-                    // Couldn't find a path!
-                }
-                else
-                {
-                    // Found a path
-                    pathPositionBuffer.Clear();
-                    pathPositionBuffer.Add(new PathPositionBuffer { Value = new float2(endNode.x, endNode.y) });
-
-                    Node currentNode = endNode;
-                    while (currentNode.cameFromNodeIndex != GameGlobalsSystem.NODE_INDEX_INVALID)
-                    {
-                        Node cameFromNode = pathNodeArray[currentNode.cameFromNodeIndex];
-                        pathPositionBuffer.Add(new PathPositionBuffer { Value = new float2(cameFromNode.x, cameFromNode.y) });
-                        currentNode = cameFromNode;
-                    }
-                }
-            }
-        }
-
-        [BurstCompile]
-        public struct SetBufferPathJob : IJob
-        {
-            public int2 gridSize;
-
-            [DeallocateOnJobCompletion]
-            public NativeArray<Node> pathNodeArray;
-
-            [ReadOnly]
-            public Entity entity;
-
-            public ComponentLookup<PathfindingParams> pathParamsLookup;
-            public ComponentLookup<PathPositionIndex> pathPositionIndexLookup;
-            public BufferLookup<PathPositionBuffer> pathPositionBufferLookup;
-
-            public void Execute()
-            {
-                var pathPositionBuffer = pathPositionBufferLookup[entity];
-                var pathParams = pathParamsLookup[entity];
-
-                int endNodeIndex = CalculateIndex((int)pathParams.endPosition.x, (int)pathParams.endPosition.y, gridSize.x);
-                var endNode = pathNodeArray[endNodeIndex];
-
-                if (endNode.cameFromNodeIndex == GameGlobalsSystem.NODE_INDEX_INVALID)
-                {
-                    // Couldn't find a path
-                    pathPositionIndexLookup[entity] = new PathPositionIndex { Value = -1 };
-                }
-                else
-                {
-                    // Found a path
-                    CalculatePath(pathNodeArray, endNode, pathPositionBuffer);
-                    pathPositionIndexLookup[entity] = new PathPositionIndex { Value = pathPositionBuffer.Length - (1 + GameGlobalsSystem.PATH_POSITION_INDEX_OFFSET) };
-                }
             }
 
             private readonly void CalculatePath(NativeArray<Node> pathNodeArray, Node endNode, DynamicBuffer<PathPositionBuffer> pathPositionBuffer)

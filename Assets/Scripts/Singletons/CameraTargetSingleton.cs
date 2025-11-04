@@ -3,10 +3,13 @@
 namespace Assets.Scripts.Singletons
 {
     public class CameraTargetSingleton : MonoBehaviour
-    {
+    {    
         public static CameraTargetSingleton Instance { get; private set; }
 
-        private void Awake()
+        [SerializeField] private Vector3 _offSet;
+        [SerializeField] private Transform _cameraTargetTransform;
+
+        void Awake()
         {
             if (Instance != null)
             {
@@ -16,6 +19,20 @@ namespace Assets.Scripts.Singletons
             }
 
             Instance = this;
+        }
+
+        void FixedUpdate()
+        {
+            if (_cameraTargetTransform == null)
+            {
+                Debug.LogWarning("Camera traget is null", _cameraTargetTransform);
+                return;
+            }
+
+            transform.position = new Vector3(
+                _cameraTargetTransform.position.x,
+                _cameraTargetTransform.position.y,
+                _cameraTargetTransform.position.z) + _offSet;
         }
     }
 }

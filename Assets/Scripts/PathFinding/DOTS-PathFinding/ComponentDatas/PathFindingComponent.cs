@@ -1,5 +1,6 @@
 using Unity.Entities;
 using Unity.Mathematics;
+using UnityEngine;
 
 namespace Assets.Scripts.PathFinding.DOTS_PathFinding
 {
@@ -27,5 +28,10 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
     public struct PathPositionBuffer : IBufferElementData
     {
         public float2 Value;
+    }
+
+    public class GameObjectPrefab : IComponentData
+    {
+        public GameObject Value;
     }
 }

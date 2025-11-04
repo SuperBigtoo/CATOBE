@@ -1,4 +1,6 @@
+using Assets.Scripts.ComponentDatas;
 using Assets.Scripts.PathFinding.DOTS_PathFinding;
+using System;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -19,14 +21,54 @@ namespace Assets.Scripts
         public const int PATH_POSITION_INDEX_OFFSET = 1; // Offset for Path Position Index
         public const int PATH_POSITION_INDEX_INVALID = -1; // Invalid Path Position Index
 
-        protected override void OnCreate() { }
+        // Default EntityManager
+        public static new EntityManager EntityManager { get => World.DefaultGameObjectInjectionWorld.EntityManager; }
+
+        protected override void OnCreate()
+        {
+            CreatePlayerMoveDirectionSigleton();
+        }
 
         protected override void OnStartRunning()
+        {
+            CreatingTilemapBlobAssetReference();
+        }
+
+        protected override void OnUpdate() { }
+
+        protected override void OnStopRunning() { }
+
+        protected override void OnDestroy()
+        {
+            DisposeSingletonEntity<TilemapBlobAssetReference>();
+            DisposeSingletonEntity<PlayerMoveDirection>();
+        }
+
+        // Example of creating a singleton entity with a blob asset reference
+
+        //Entity singletonEntity = EntityManager.CreateEntity(typeof(IntBlobArraySingleton));
+        //EntityManager.SetComponentData(singletonEntity, new IntBlobArraySingleton
+        //{
+        //    blobReference = blobAssetReference
+        //});
+
+        private void DisposeSingletonEntity<T>() where T : unmanaged, ICleanupComponentData, IDisposable
+        {
+            // Dispose of the singleton component's value and remove the singleton component entity
+            if (SystemAPI.TryGetSingleton<T>(out T componentData))
+            {
+                componentData.Dispose();
+                EntityManager.RemoveComponent<T>(SystemAPI.GetSingletonEntity<T>());
+                Debug.Log($"{componentData.GetType()} disposed and singleton component removed.");
+            }
+        }
+
+        private void CreatingTilemapBlobAssetReference()
         {
             var tilemapSingleton = TilemapSingleton.Instance;
             var originPosition = tilemapSingleton.OriginPosition;
             var gridSize = tilemapSingleton.GridSize;
-            var tileNodes = tilemapSingleton.TileNodes;         
+            var tileNodes = tilemapSingleton.TileNodes;
 
             // Create initial blob
             var builder = new BlobBuilder(Allocator.Temp);
@@ -44,27 +86,6 @@ namespace Assets.Scripts
             }
 
             // Initialize the tileNodeArrayBuilder with Node data
-            InitializeTileNodes(tileNodeArrayBuilder, tileTypeArrayBuilder, gridSize);
-
-            var tilemapCellBounds = builder.CreateBlobAssetReference<TilemapCellBounds>(Allocator.Persistent);
-            builder.Dispose();
-
-            EntityManager.CreateSingleton(new TilemapBlobAssetReference
-            {
-                tilemapCellBounds = tilemapCellBounds
-            });
-
-            //Entity singletonEntity = EntityManager.CreateEntity(typeof(IntBlobArraySingleton));
-            //EntityManager.SetComponentData(singletonEntity, new IntBlobArraySingleton
-            //{
-            //    blobReference = blobAssetReference
-            //});
-
-            Debug.Log($"TilemapBlobAssetReference created. Origin: {root.originPosition}, Size: {root.size.x}x{root.size.y}, Total Nodes: {tileNodes.Length}");
-        }
-
-        private void InitializeTileNodes(BlobBuilderArray<Node> tileNodeArrayBuilder, BlobBuilderArray<int> tileTypeArrayBuilder, int2 gridSize)
-        {
             for (int y = 0; y < gridSize.y; y++)
             {
                 for (int x = 0; x < gridSize.x; x++)
@@ -82,24 +103,26 @@ namespace Assets.Scripts
                     tileNodeArrayBuilder[pathNode.index] = pathNode;
                 }
             }
-        }
 
-        protected override void OnUpdate() { }
+            var tilemapCellBounds = builder.CreateBlobAssetReference<TilemapCellBounds>(Allocator.Persistent);
+            builder.Dispose();
 
-        protected override void OnStopRunning()
-        {
-            SystemAPI.TryGetSingleton(out TilemapBlobAssetReference tilemapBounds);
-
-            // Clean up the blob asset reference when the system is destroyed
-            if (tilemapBounds.tilemapCellBounds.IsCreated)
+            EntityManager.CreateSingleton(new TilemapBlobAssetReference
             {
-                // Dispose of the blob asset reference and remove the singleton component
-                tilemapBounds.tilemapCellBounds.Dispose();
-                EntityManager.RemoveComponent<TilemapBlobAssetReference>(SystemAPI.GetSingletonEntity<TilemapBlobAssetReference>());
-                //Debug.Log("Blob asset reference disposed and singleton component removed.");
-            }
+                Value = tilemapCellBounds
+            });
+
+            Debug.Log($"TilemapBlobAssetReference created. Origin: {root.originPosition}, Size: {root.size.x}x{root.size.y}, Total Nodes: {tileNodes.Length}");
         }
 
-        protected override void OnDestroy() { }
+        private void CreatePlayerMoveDirectionSigleton()
+        {
+            EntityManager.CreateSingleton(new PlayerMoveDirection
+            {
+                Value = float2.zero
+            });
+
+            Debug.Log("PlayerMoveDirection singleton created.");
+        }
     }
 }

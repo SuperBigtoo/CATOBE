@@ -1,11 +1,17 @@
-﻿using Unity.Entities;
+﻿using System;
+using Unity.Entities;
 using Unity.Mathematics;
 
 namespace Assets.Scripts.PathFinding.DOTS_PathFinding
 {
-    public struct TilemapBlobAssetReference : ICleanupComponentData
+    public struct TilemapBlobAssetReference : ICleanupComponentData, IDisposable
     {
-        public BlobAssetReference<TilemapCellBounds> tilemapCellBounds;
+        public BlobAssetReference<TilemapCellBounds> Value;
+
+        public void Dispose()
+        {
+            Value.Dispose();
+        }
     }
 
     public struct TilemapCellBounds

@@ -7,35 +7,35 @@ using Unity.Transforms;
 
 namespace Assets.Scripts.PathFinding.DOTS_PathFinding
 {
-    [BurstCompile]
-    [UpdateAfter(typeof(AStarDOTSJobSystem))]
-    public partial struct PathFollowSystem : ISystem
-    {    
-        public readonly void OnCreate(ref SystemState state)
-        {
-            state.RequireForUpdate<PathFindingTag>();
-        }
+    //[BurstCompile]
+    //[UpdateAfter(typeof(AStarDOTSJobSystem))]
+    //public partial struct PathFollowSystem : ISystem
+    //{    
+    //    public readonly void OnCreate(ref SystemState state)
+    //    {
+    //        state.RequireForUpdate<PathFindingTag>();
+    //    }
 
-        [BurstCompile]
-        public void OnUpdate(ref SystemState state)
-        {
-            var ecbSingleton = SystemAPI.GetSingleton<EndSimulationEntityCommandBufferSystem.Singleton>();
-            var ecb = ecbSingleton.CreateCommandBuffer(state.WorldUnmanaged).AsParallelWriter();
+    //    [BurstCompile]
+    //    public void OnUpdate(ref SystemState state)
+    //    {
+    //        var ecbSingleton = SystemAPI.GetSingleton<EndSimulationEntityCommandBufferSystem.Singleton>();
+    //        var ecb = ecbSingleton.CreateCommandBuffer(state.WorldUnmanaged).AsParallelWriter();
 
-            PathFollowMoverJob pathFollowMoverJob = new()
-            {
-                ecb = ecb
-            };
-            state.Dependency = pathFollowMoverJob.ScheduleParallel(state.Dependency);
-            //pathFollowMoverJob.ScheduleParallel();            
-        }
-    }
+    //        PathFollowMoverJob pathFollowMoverJob = new()
+    //        {
+    //            ecb = ecb
+    //        };
+    //        state.Dependency = pathFollowMoverJob.ScheduleParallel(state.Dependency);
+    //        //pathFollowMoverJob.ScheduleParallel();            
+    //    }
+    //}
 
     [BurstCompile]
     public partial struct PathFollowMoverJob : IJobEntity
     {
         public EntityCommandBuffer.ParallelWriter ecb;
-       
+
         public void Execute(
             Entity entity,
             ref LocalTransform localTransform,
@@ -45,7 +45,8 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
             in MoveSpeed moveSpeed,
             ref PhysicsVelocity velocity,
             ref DynamicBuffer<PathPositionBuffer> pathPositionBuffer,
-            [EntityIndexInQuery] int entityInQueryIndex, in PathFindingTag tag)
+            [EntityIndexInQuery] int entityInQueryIndex,
+            in PathFindingTag tag)
         {
             if (pathIndex.Value >= GameGlobalsSystem.PATH_POSITION_INDEX_INVALID)
             {
