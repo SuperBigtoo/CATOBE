@@ -18,7 +18,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
                     startPosition = new float2(authoring.transform.position.x, authoring.transform.position.y),
                     endPosition = new float2(authoring.transform.position.x, authoring.transform.position.y),
                     isFindPath = false,
-                    isFollowPath = false,
+                    //isFollowPath = false,
                 });
                 AddComponent(entity, new PathPositionIndex()
                 {

@@ -78,7 +78,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
                     {
                         // If the path is finished, remove the PathFindingTag
                         pathPositionBuffer.Clear();
-                        pathParams.isFollowPath = false;
+                        //pathParams.isFollowPath = false;
                         velocity.Linear = float3.zero;
                         moveDir.Value = float3.zero;
                         ecb.RemoveComponent<PathFindingTag>(entityInQueryIndex, entity);
