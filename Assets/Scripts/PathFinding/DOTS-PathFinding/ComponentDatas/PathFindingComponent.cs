@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Assets.Scripts.PathFinding.DOTS_PathFinding
 {
     // Path finding components
-    public struct PathFindingTag : IComponentData
+    public struct PathFindingRequestTag : IComponentData, IEnableableComponent
     {
         // This tag is used to identify entities that are involved in pathfinding.
     }

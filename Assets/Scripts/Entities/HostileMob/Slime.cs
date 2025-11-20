@@ -104,11 +104,12 @@ namespace Assets.Scripts.Entities.HostileMob
                 }
                
                 GameGlobalsSystem.EntityManager.SetComponentData(_pathFindingEntity, pathfindingParams);
-                if (!GameGlobalsSystem.EntityManager.HasComponent<PathFindingTag>(_pathFindingEntity))
-                {
-                    //Debug.Log("Add PathFindingTag.");
-                    GameGlobalsSystem.EntityManager.AddComponent<PathFindingTag>(_pathFindingEntity);
-                }
+                //if (!GameGlobalsSystem.EntityManager.HasComponent<PathFindingRequestTag>(_pathFindingEntity))
+                //{
+                //    //Debug.Log("Add PathFindingTag.");
+                //    GameGlobalsSystem.EntityManager.AddComponent<PathFindingRequestTag>(_pathFindingEntity);
+                //}
+                GameGlobalsSystem.EntityManager.SetComponentEnabled<PathFindingRequestTag>(_pathFindingEntity, true);
 
                 tilemapBlobAssets.Dispose();
             }
@@ -151,8 +152,9 @@ namespace Assets.Scripts.Entities.HostileMob
                     {
                         // If the path is finished, remove the PathFindingTag
                         pathBuffer.Clear();
-                        GameGlobalsSystem.EntityManager.RemoveComponent<PathFindingTag>(_pathFindingEntity);
-                        Debug.Log("Remove PathFindingTag.");
+                        //GameGlobalsSystem.EntityManager.RemoveComponent<PathFindingRequestTag>(_pathFindingEntity);
+                        GameGlobalsSystem.EntityManager.SetComponentEnabled<PathFindingRequestTag>(_pathFindingEntity, false);
+                        //Debug.Log("Remove PathFindingTag.");
                     }
 
                     GameGlobalsSystem.EntityManager.SetComponentData(_pathFindingEntity, pathIndex);

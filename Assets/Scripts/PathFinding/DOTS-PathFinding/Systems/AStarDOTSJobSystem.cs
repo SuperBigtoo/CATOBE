@@ -21,7 +21,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
 
         public void OnCreate(ref SystemState state)
         {
-            state.RequireForUpdate<PathFindingTag>();
+            state.RequireForUpdate<PathFindingRequestTag>();
             //_pathPositionIndexLookup = state.GetComponentLookup<PathPositionIndex>();
             //_pathfindingParamsLookup = state.GetComponentLookup<PathfindingParams>();
             //_pathPositionBufferLookup = state.GetBufferLookup<PathPositionBuffer>();
@@ -41,8 +41,8 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
             //_pathfindingParamsLookup.Update(ref state);
             //_pathPositionBufferLookup.Update(ref state);
 
-            var ecbSingleton = SystemAPI.GetSingleton<EndSimulationEntityCommandBufferSystem.Singleton>();
-            var ecb = ecbSingleton.CreateCommandBuffer(state.WorldUnmanaged).AsParallelWriter();
+            //var ecbSingleton = SystemAPI.GetSingleton<EndSimulationEntityCommandBufferSystem.Singleton>();
+            //var ecb = ecbSingleton.CreateCommandBuffer(state.WorldUnmanaged).AsParallelWriter();
 
             AStarDOTSJob aStarJob = new()
             {
@@ -150,12 +150,10 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
             [ReadOnly] public BlobAssetReference<TilemapCellBounds> blobRef;
 
             public void Execute(
-                Entity entity,
                 ref PathPositionIndex pathIndex,
                 ref PathfindingParams pathParams,
                 ref DynamicBuffer<PathPositionBuffer> pathPositionBuffer,
-                in PathFindingTag tag,
-                [EntityIndexInQuery] int entityInQueryIndex)
+                in PathFindingRequestTag requestTag)
             {
                 var gridSize = blobRef.Value.size;
                 //ref BlobArray<int> tileTypeArray = ref blobRef.Value.tileTypeArray;
@@ -165,7 +163,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
                 var endPos = pathParams.endPosition;
 
                 // If !isFindPath then no need to find a path
-                if (pathParams.isFindPath == true)
+                //if (pathParams.isFindPath == true)
                 {                                                   
                     // test
                     //Debug.Log($"startPos: {startPos}, endPos: {endPos}");
@@ -174,7 +172,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
                     // 1.) find the radius between startPos and endPos
                     int radius = (int)math.round(math.distance(startPos, endPos));
                     //Debug.Log($"radius: {radius++}");
-                    radius++; // add 1 to radius to make sure the area is big enough
+                    radius += 4; // add "number" to radius to make sure the area is big enough
 
                     // 2.) find DL and TR positions
                     int2 DL = new int2(-1 * radius, -1 * radius) + new int2((int)startPos.x, (int)startPos.y);

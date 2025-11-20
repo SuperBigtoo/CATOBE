@@ -74,6 +74,8 @@ namespace Assets.Scripts
         public static Entity CreatePathFindingEntity(GameObject gameObject, Vector3 initPos)
         {
             var entity = GameGlobalsSystem.EntityManager.CreateEntity();
+            GameGlobalsSystem.EntityManager.AddComponent<PathFindingRequestTag>(entity);
+            GameGlobalsSystem.EntityManager.SetComponentEnabled<PathFindingRequestTag>(entity, false);
             GameGlobalsSystem.EntityManager.AddComponentData(entity, new PathfindingParams()
             {
                 startPosition = new float2(initPos.x, initPos.y),
@@ -90,7 +92,7 @@ namespace Assets.Scripts
                 Value = gameObject
             });
 
-            Debug.Log($"Slime PathFing Entity Created: {entity.Index}");
+            //Debug.Log($"Slime PathFing Entity Created: {entity.Index}");
             return entity;
         }
     }

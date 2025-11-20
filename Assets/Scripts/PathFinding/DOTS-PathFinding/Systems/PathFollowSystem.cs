@@ -46,7 +46,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
             ref PhysicsVelocity velocity,
             ref DynamicBuffer<PathPositionBuffer> pathPositionBuffer,
             [EntityIndexInQuery] int entityInQueryIndex,
-            in PathFindingTag tag)
+            in PathFindingRequestTag tag)
         {
             if (pathIndex.Value >= GameGlobalsSystem.PATH_POSITION_INDEX_INVALID)
             {
@@ -81,7 +81,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
                         //pathParams.isFollowPath = false;
                         velocity.Linear = float3.zero;
                         moveDir.Value = float3.zero;
-                        ecb.RemoveComponent<PathFindingTag>(entityInQueryIndex, entity);
+                        ecb.RemoveComponent<PathFindingRequestTag>(entityInQueryIndex, entity);
                     }
                 }
                 else
