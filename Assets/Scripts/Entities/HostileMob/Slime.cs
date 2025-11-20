@@ -71,7 +71,6 @@ namespace Assets.Scripts.Entities.HostileMob
                 pathfindingParams.startPosition = newStartPosition;
                 pathfindingParams.endPosition = newEndPosition;
                 pathfindingParams.isFindPath = true;
-                pathfindingParams.isFollowPath = true;
 
                 // If the unit is already at the target position, do nothing
                 if (math.distance(newStartPosition, newEndPosition) <= 0.75f)
@@ -125,7 +124,6 @@ namespace Assets.Scripts.Entities.HostileMob
 
         private void MovingThroughPath()
         {
-            var pathParams = GameGlobalsSystem.EntityManager.GetComponentData<PathfindingParams>(_pathFindingEntity);
             var pathIndex = GameGlobalsSystem.EntityManager.GetComponentData<PathPositionIndex>(_pathFindingEntity);
             var pathBuffer = GameGlobalsSystem.EntityManager.GetBuffer<PathPositionBuffer>(_pathFindingEntity);
             
@@ -153,8 +151,6 @@ namespace Assets.Scripts.Entities.HostileMob
                     {
                         // If the path is finished, remove the PathFindingTag
                         pathBuffer.Clear();
-                        pathParams.isFollowPath = false;
-                        GameGlobalsSystem.EntityManager.SetComponentData(_pathFindingEntity, pathParams);                       
                         GameGlobalsSystem.EntityManager.RemoveComponent<PathFindingTag>(_pathFindingEntity);
                         Debug.Log("Remove PathFindingTag.");
                     }

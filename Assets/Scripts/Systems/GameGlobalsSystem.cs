@@ -44,14 +44,6 @@ namespace Assets.Scripts
             DisposeSingletonEntity<PlayerMoveDirection>();
         }
 
-        // Example of creating a singleton entity with a blob asset reference
-
-        //Entity singletonEntity = EntityManager.CreateEntity(typeof(IntBlobArraySingleton));
-        //EntityManager.SetComponentData(singletonEntity, new IntBlobArraySingleton
-        //{
-        //    blobReference = blobAssetReference
-        //});
-
         private void DisposeSingletonEntity<T>() where T : unmanaged, ICleanupComponentData, IDisposable
         {
             // Dispose of the singleton component's value and remove the singleton component entity
@@ -62,6 +54,14 @@ namespace Assets.Scripts
                 Debug.Log($"{componentData.GetType()} disposed and singleton component removed.");
             }
         }
+
+        // Example of creating a entity with a blob asset reference
+
+        //Entity singletonEntity = EntityManager.CreateEntity(typeof(IntBlobArraySingleton));
+        //EntityManager.SetComponentData(singletonEntity, new IntBlobArraySingleton
+        //{
+        //    blobReference = blobAssetReference
+        //});
 
         private void CreatingTilemapBlobAssetReference()
         {
