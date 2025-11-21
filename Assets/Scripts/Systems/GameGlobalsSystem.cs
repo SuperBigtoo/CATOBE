@@ -107,6 +107,7 @@ namespace Assets.Scripts
             var tilemapCellBounds = builder.CreateBlobAssetReference<TilemapCellBounds>(Allocator.Persistent);
             builder.Dispose();
 
+            // Create singleton entity with the blob asset reference
             EntityManager.CreateSingleton(new TilemapBlobAssetReference
             {
                 Value = tilemapCellBounds
@@ -115,6 +116,7 @@ namespace Assets.Scripts
             Debug.Log($"TilemapBlobAssetReference created. Origin: {root.originPosition}, Size: {root.size.x}x{root.size.y}, Total Nodes: {tileNodes.Length}");
         }
 
+        // Create singleton entity with PlayerMoveDirection component
         private void CreatePlayerMoveDirectionSigleton()
         {
             EntityManager.CreateSingleton(new PlayerMoveDirection
