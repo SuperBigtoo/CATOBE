@@ -1,11 +1,10 @@
-using Assets.Scripts.ComponentDatas;
 using Assets.Scripts.PathFinding.DOTS_PathFinding;
 using Assets.Scripts.Player;
+using System.Collections.Generic;
 using System.Linq;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
-using Unity.Transforms;
 using UnityEngine;
 
 namespace Assets.Scripts.Entities.HostileMob
@@ -17,7 +16,7 @@ namespace Assets.Scripts.Entities.HostileMob
         public Animator slimeAnimator;
 
         public bool isAllowedToMove = false;
-        public float movingSpeed = 0.5f;      
+        public float movingSpeed = 1f;      
         public bool isMoving;
 
         private Vector2 _chaseTargetPoint;
@@ -28,11 +27,16 @@ namespace Assets.Scripts.Entities.HostileMob
         [SerializeField] private Entity _pathFindingEntity;
         private readonly float _checkInterval = 0.2f; // 1 check per 12 frames at 60 FPS
         private float _checkTimer;
+        private bool _isCalculatingPathfinding = false;
+
+        private List<Vector2> _currentPath;
+        private int _currentPathIndex;
 
         // Start is called once before the first execution of Update after the MonoBehaviour is created
         void Start()
         {
             _checkTimer = _checkInterval;
+            _currentPath = new List<Vector2>();
 
             // Initialize DOTS Pathfinding components
             _pathFindingEntity = UtilsClass.CreatePathFindingEntity(gameObject, slimeCollider.bounds.center);
@@ -65,18 +69,27 @@ namespace Assets.Scripts.Entities.HostileMob
                 var newEndPosition = new float2(
                     player.PlayerBoxCollider.bounds.center.x,
                     player.PlayerBoxCollider.bounds.center.y);
-
-                // Initialize flags to find and follow path
                 var pathfindingParams = GameGlobalsSystem.EntityManager.GetComponentData<PathfindingParams>(_pathFindingEntity);
-                pathfindingParams.startPosition = newStartPosition;
-                pathfindingParams.endPosition = newEndPosition;
-                pathfindingParams.isFindPath = true;
+
+                // If start and end positions have not changed, do nothing
+                if (((int)pathfindingParams.startPosition.x == (int)newStartPosition.x && (int)pathfindingParams.startPosition.y == (int)newStartPosition.y)
+                    && ((int)pathfindingParams.endPosition.x == (int)newEndPosition.y && (int)pathfindingParams.endPosition.y == (int)newEndPosition.y))
+                {
+                    return;
+                }
+                else
+                {
+                    // Update start and end positions and set flag to find path
+                    pathfindingParams.startPosition = newStartPosition;
+                    pathfindingParams.endPosition = newEndPosition;
+                    pathfindingParams.isPathReady = false;
+                }
 
                 // If the unit is already at the target position, do nothing
                 if (math.distance(newStartPosition, newEndPosition) <= 0.75f)
                 {
                     //Debug.Log("Already at target position.");
-                    pathfindingParams.isFindPath = false;
+                    pathfindingParams.isPathReady = false;
                     GameGlobalsSystem.EntityManager.SetComponentData(_pathFindingEntity, pathfindingParams);
                     return;
                 }
@@ -87,8 +100,9 @@ namespace Assets.Scripts.Entities.HostileMob
                 if (!AStarDOTSJobSystem.IsPositionInsideGrid(newEndPosition, gridSize))
                 {
                     //Debug.Log("Target position is outside the grid.");
-                    pathfindingParams.isFindPath = false;
+                    pathfindingParams.isPathReady = false;
                     GameGlobalsSystem.EntityManager.SetComponentData(_pathFindingEntity, pathfindingParams);
+                    tilemapBlobAssets.Dispose();
                     return;
                 }
 
@@ -98,17 +112,13 @@ namespace Assets.Scripts.Entities.HostileMob
                     || tileNodeArray[AStarDOTSJobSystem.CalculateIndex((int)newEndPosition.x, (int)newEndPosition.y, gridSize.x)].type == GameGlobalsSystem.NODE_BLOCK)
                 {
                     //Debug.Log("Start or End position is on a blocked node.");
-                    pathfindingParams.isFindPath = false;
+                    pathfindingParams.isPathReady = false;
                     GameGlobalsSystem.EntityManager.SetComponentData(_pathFindingEntity, pathfindingParams);
+                    tilemapBlobAssets.Dispose();
                     return;
                 }
                
                 GameGlobalsSystem.EntityManager.SetComponentData(_pathFindingEntity, pathfindingParams);
-                //if (!GameGlobalsSystem.EntityManager.HasComponent<PathFindingRequestTag>(_pathFindingEntity))
-                //{
-                //    //Debug.Log("Add PathFindingTag.");
-                //    GameGlobalsSystem.EntityManager.AddComponent<PathFindingRequestTag>(_pathFindingEntity);
-                //}
                 GameGlobalsSystem.EntityManager.SetComponentEnabled<PathFindingRequestTag>(_pathFindingEntity, true);
 
                 tilemapBlobAssets.Dispose();
@@ -152,9 +162,7 @@ namespace Assets.Scripts.Entities.HostileMob
                     {
                         // If the path is finished, remove the PathFindingTag
                         pathBuffer.Clear();
-                        //GameGlobalsSystem.EntityManager.RemoveComponent<PathFindingRequestTag>(_pathFindingEntity);
                         GameGlobalsSystem.EntityManager.SetComponentEnabled<PathFindingRequestTag>(_pathFindingEntity, false);
-                        //Debug.Log("Remove PathFindingTag.");
                     }
 
                     GameGlobalsSystem.EntityManager.SetComponentData(_pathFindingEntity, pathIndex);

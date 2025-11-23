@@ -15,7 +15,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
         public float2 startPosition;
         public float2 endPosition;
 
-        public bool isFindPath;
+        public bool isPathReady;
     }
 
     public struct PathPositionIndex : IComponentData

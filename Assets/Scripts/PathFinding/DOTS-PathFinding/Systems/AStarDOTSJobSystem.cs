@@ -327,6 +327,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
                         // Couldn't find a path
                         //Debug.Log("Couldn't find a path!");
                         pathIndex = new PathPositionIndex { Value = -1 };
+                        pathParams.isPathReady = false;
                     }
                     else
                     {
@@ -334,7 +335,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
                         //Debug.Log("Found a path!");
                         CalculatePath(newPathNodeArray, endNode, pathPositionBuffer);
                         pathIndex = new PathPositionIndex { Value = pathPositionBuffer.Length - (1 + GameGlobalsSystem.PATH_POSITION_INDEX_OFFSET) };
-                        pathParams.isFindPath = false;
+                        pathParams.isPathReady = true;
                     }
 
                     // Dispose Native Array and Native Lists when done

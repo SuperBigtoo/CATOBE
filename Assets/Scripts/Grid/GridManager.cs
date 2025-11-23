@@ -15,19 +15,15 @@ public class GridManager : MonoBehaviour
 
     private Grid _grid;
     private bool _isInitialized = false;
+    [SerializeField] private bool _debugMode = true;
 
-    private void Start()
+    void Start() { }
+
+    void Update()
     {
-        //EntityManager entityManager = World.DefaultGameObjectInjectionWorld.EntityManager;
-        //EntityQuery entityQuery = new EntityQueryBuilder(Allocator.Temp)
-        //    .WithAll<IntBlobArraySingleton>()
-        //    .Build(entityManager);
+        if (!_debugMode)
+            return;
 
-        //NativeArray<IntBlobArraySingleton> query = entityQuery.ToComponentDataArray<IntBlobArraySingleton>(Allocator.Temp);
-    }
-
-    private void Update()
-    {
         if (!_isInitialized)
         {
             NativeArray<TilemapBlobAssetReference> query = UtilsClass.GetComponentDataArray<TilemapBlobAssetReference>(Allocator.Temp);

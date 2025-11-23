@@ -21,7 +21,7 @@ namespace Assets.Scripts.Singletons
             Instance = this;
         }
 
-        void FixedUpdate()
+        void LateUpdate()
         {
             if (_cameraTargetTransform == null)
             {
@@ -29,10 +29,10 @@ namespace Assets.Scripts.Singletons
                 return;
             }
 
-            transform.position = new Vector3(
+            transform.position = _offSet + new Vector3(
                 _cameraTargetTransform.position.x,
                 _cameraTargetTransform.position.y,
-                _cameraTargetTransform.position.z) + _offSet;
+                _cameraTargetTransform.position.z);
         }
     }
 }

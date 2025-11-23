@@ -5,6 +5,9 @@ using UnityEngine;
 
 namespace Assets.Scripts.Player
 {
+    [RequireComponent(typeof(Rigidbody2D))]
+    [RequireComponent(typeof(Animator))]
+    [RequireComponent(typeof(BoxCollider2D))]
     public class PlayerEntity : MonoBehaviour
     {              
         public Node curNode;

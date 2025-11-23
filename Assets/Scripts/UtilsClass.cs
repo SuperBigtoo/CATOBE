@@ -80,7 +80,7 @@ namespace Assets.Scripts
             {
                 startPosition = new float2(initPos.x, initPos.y),
                 endPosition = new float2(initPos.x, initPos.y),
-                isFindPath = false,
+                isPathReady = false,
             });
             GameGlobalsSystem.EntityManager.AddComponentData(entity, new PathPositionIndex()
             {
