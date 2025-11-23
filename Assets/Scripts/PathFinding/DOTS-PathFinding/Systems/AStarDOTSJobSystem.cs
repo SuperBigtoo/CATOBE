@@ -160,7 +160,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
                 ref PathPositionIndex pathIndex,
                 ref PathfindingParams pathParams,
                 ref DynamicBuffer<PathPositionBuffer> pathPositionBuffer,
-                in PathFindingRequestTag requestTag)
+                EnabledRefRW<PathFindingRequestTag> requestTag)
             {
                 var gridSize = blobRef.Value.size;
                 //ref BlobArray<int> tileTypeArray = ref blobRef.Value.tileTypeArray;
@@ -168,13 +168,9 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
 
                 var startPos = pathParams.startPosition;
                 var endPos = pathParams.endPosition;
+                pathParams.isPathReady = false;
 
-                // If !isFindPath then no need to find a path
-                //if (pathParams.isFindPath == true)
                 {
-                    // test
-                    //Debug.Log($"startPos: {startPos}, endPos: {endPos}");
-
                     // 1.) find the radius between startPos and endPos by distance
                     // assume y:0 for startPos and endPos, startPos x: 15 and endPos x: 18. the distance is 3
                     int radius = (int)math.round(math.distance(startPos, endPos));
@@ -326,8 +322,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
                     {
                         // Couldn't find a path
                         //Debug.Log("Couldn't find a path!");
-                        pathIndex = new PathPositionIndex { Value = -1 };
-                        pathParams.isPathReady = false;
+                        pathIndex = new PathPositionIndex { Value = GameGlobalsSystem.PATH_POSITION_INDEX_INVALID };
                     }
                     else
                     {
@@ -335,8 +330,11 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
                         //Debug.Log("Found a path!");
                         CalculatePath(newPathNodeArray, endNode, pathPositionBuffer);
                         pathIndex = new PathPositionIndex { Value = pathPositionBuffer.Length - (1 + GameGlobalsSystem.PATH_POSITION_INDEX_OFFSET) };
-                        pathParams.isPathReady = true;
                     }
+
+                    // Mark path as ready
+                    pathParams.isPathReady = true;
+                    requestTag.ValueRW = false;
 
                     // Dispose Native Array and Native Lists when done
                     newPathNodeArray.Dispose();
