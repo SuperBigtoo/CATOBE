@@ -22,7 +22,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
 
         public void OnCreate(ref SystemState state)
         {
-            state.RequireForUpdate<PathFindingRequestTag>();
+            //state.RequireForUpdate<PathFindingRequestTag>();
             //_pathPositionIndexLookup = state.GetComponentLookup<PathPositionIndex>();
             //_pathfindingParamsLookup = state.GetComponentLookup<PathfindingParams>();
             //_pathPositionBufferLookup = state.GetBufferLookup<PathPositionBuffer>();
@@ -53,7 +53,8 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
             //    This ensures your job waits for any previous jobs it might depend on.
             // 2. Assign the NEW handle returned by ScheduleParallel() back to state.Dependency.
             //    This tells all future systems that they must wait for your job to finish.
-            state.Dependency = aStarJob.ScheduleParallel(state.Dependency);
+            //state.Dependency = aStarJob.ScheduleParallel(state.Dependency);
+            aStarJob.ScheduleParallel();
         }
 
         // Calculate the index in a 1D array from 2D coordinates
@@ -240,36 +241,28 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
                     neighbourOffsetArray[6] = new int2(+1, -1);  // Right Down
                     neighbourOffsetArray[7] = new int2(+1, +1);  // Right Up
 
-                    // openList & closedList
-                    NativeList<int> openList = new(Allocator.Temp);
-                    NativeList<int> closedList = new(Allocator.Temp);
+                    // Use a MinHeap for the open list and a boolean array for the closed list
+                    var openList = new NativeMinHeap(Allocator.Temp, newPathNodeArray);
+                    var closedList = new NativeArray<bool>(newPathNodeArray.Length, Allocator.Temp);
 
                     int endNodeIndex = CalculateReferenceIndex(endPos, DL, gridSize, gridSizeNew);
                     Node startNode = newPathNodeArray[CalculateReferenceIndex(startPos, DL, gridSize, gridSizeNew)];
                     startNode.gCost = 0;
                     newPathNodeArray[startNode.index] = startNode;
 
-                    openList.Add(startNode.index);
+                    openList.Enqueue(startNode.index);
 
-                    while (openList.Length > 0)
+                    while (openList.Count > 0)
                     {
-                        int curNodeIndex = GetLowestCostFNodeIndex(openList, newPathNodeArray);
+                        int curNodeIndex = openList.Dequeue();
                         Node curNode = newPathNodeArray[curNodeIndex];
 
                         // If reached end node
                         if (curNodeIndex == endNodeIndex)
                             break;
 
-                        // Remove current node from Open List & add it to the Closed List
-                        for (int i = 0; i < openList.Length; i++)
-                        {
-                            if (openList[i] == curNodeIndex)
-                            {
-                                openList.RemoveAt(i);
-                                break;
-                            }
-                        }
-                        closedList.Add(curNodeIndex);
+                        // The node is processed, so add it to the closed list
+                        closedList[curNodeIndex] = true;
 
                         // cycle through the offset
                         for (int i = 0; i < neighbourOffsetArray.Length; i++)
@@ -286,7 +279,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
 
                             // check if the neighbourNodeIndex is already in closed list
                             int neighbourNodeIndex = CalculateReferenceIndex(neighbourPos, DL, gridSize, gridSizeNew);
-                            if (closedList.Contains(neighbourNodeIndex))
+                            if (closedList[neighbourNodeIndex])
                             {
                                 // already searched this node
                                 continue;
@@ -302,17 +295,15 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
 
                             float2 curNodePos = new(curNode.x, curNode.y);
                             float tentativeGCost = curNode.gCost + CalculateDistanceCost(curNodePos, neighbourPos);
+                            // check if the new path to neighbour is better
                             if (tentativeGCost < neighbourNode.gCost)
                             {
                                 neighbourNode.cameFromNodeIndex = curNodeIndex;
                                 neighbourNode.gCost = tentativeGCost;
                                 newPathNodeArray[neighbourNodeIndex] = neighbourNode;
 
-                                // if not in open list then add it
-                                if (!openList.Contains(neighbourNode.index))
-                                {
-                                    openList.Add(neighbourNode.index);
-                                }
+                                // Enqueue the neighbor to the open list
+                                openList.Enqueue(neighbourNode.index);
                             }
                         }
                     }
