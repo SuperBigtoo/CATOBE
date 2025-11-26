@@ -1,6 +1,7 @@
 using Unity.Burst;
 using Unity.Collections;
 using Unity.Entities;
+using Unity.Jobs;
 using Unity.Mathematics;
 using UnityEngine;
 
@@ -11,26 +12,29 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
     //[UpdateAfter(typeof(UnitMoveOrderSystem))]
     public partial struct AStarDOTSJobSystem : ISystem
     {
-        //private ComponentLookup<PathPositionIndex> _pathPositionIndexLookup;
-        //private ComponentLookup<PathfindingParams> _pathfindingParamsLookup;
-        //private BufferLookup<PathPositionBuffer> _pathPositionBufferLookup;
+        private EntityQuery _pathRequestQuery;
 
-        private readonly BlobAssetReference<TilemapCellBounds> BlobRef => SystemAPI.GetSingleton<TilemapBlobAssetReference>().Value;
+        private ComponentLookup<PathPositionIndex> _pathPositionIndexLookup;
+        private ComponentLookup<PathfindingParams> _pathfindingParamsLookup;
+        private BufferLookup<PathPositionBuffer> _pathPositionBufferLookup;
 
         private const float _timeInterval = 0.2f; // 0.2f: 1 check per 12 frames at 60 FPS;
         private float _timer;
 
         public void OnCreate(ref SystemState state)
         {
-            //state.RequireForUpdate<PathFindingRequestTag>();
-            //_pathPositionIndexLookup = state.GetComponentLookup<PathPositionIndex>();
-            //_pathfindingParamsLookup = state.GetComponentLookup<PathfindingParams>();
-            //_pathPositionBufferLookup = state.GetBufferLookup<PathPositionBuffer>();
+            _pathRequestQuery = SystemAPI.QueryBuilder()
+                .WithAll<PathFindingRequestTag, PathfindingParams, PathPositionIndex, PathPositionBuffer>()
+                .Build();
+
+            _pathPositionIndexLookup = state.GetComponentLookup<PathPositionIndex>(false);
+            _pathfindingParamsLookup = state.GetComponentLookup<PathfindingParams>(false);
+            _pathPositionBufferLookup = state.GetBufferLookup<PathPositionBuffer>(false);
         }
 
         [BurstCompile]
         public void OnUpdate(ref SystemState state)
-        {          
+        {
             _timer -= SystemAPI.Time.DeltaTime;
             if (_timer > 0f)
                 return;
@@ -38,23 +42,40 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
             _timer = _timeInterval;
 
             // Update the Lookups for the entity
-            //_pathPositionIndexLookup.Update(ref state);
-            //_pathfindingParamsLookup.Update(ref state);
-            //_pathPositionBufferLookup.Update(ref state);
+            _pathPositionIndexLookup.Update(ref state);
+            _pathfindingParamsLookup.Update(ref state);
+            _pathPositionBufferLookup.Update(ref state);
 
-            //var ecbSingleton = SystemAPI.GetSingleton<EndSimulationEntityCommandBufferSystem.Singleton>();
-            //var ecb = ecbSingleton.CreateCommandBuffer(state.WorldUnmanaged).AsParallelWriter();
+            // Get all entities with pathfinding requests
+            NativeArray<Entity> entities = _pathRequestQuery.ToEntityArray(Allocator.TempJob);
+            if (entities.Length == 0)
+            {
+                entities.Dispose();
+                return;
+            }
+
+            // Create the command buffer to use inside the job
+            var ecbSingleton = SystemAPI.GetSingleton<EndSimulationEntityCommandBufferSystem.Singleton>();
+            var ecbWriter = ecbSingleton.CreateCommandBuffer(state.WorldUnmanaged).AsParallelWriter(); 
 
             AStarDOTSJob aStarJob = new()
             {
-                blobRef = BlobRef,
+                Entities = entities,
+                EcbWriter = ecbWriter,
+                BlobRef = SystemAPI.GetSingleton<TilemapBlobAssetReference>().Value,
+                PathParamsLookup = _pathfindingParamsLookup,
+                PathIndexLookup = _pathPositionIndexLookup,
+                PathBufferLookup = _pathPositionBufferLookup,
             };
             // 1. Pass the system's current dependency handle INTO the schedule call.
             //    This ensures your job waits for any previous jobs it might depend on.
             // 2. Assign the NEW handle returned by ScheduleParallel() back to state.Dependency.
             //    This tells all future systems that they must wait for your job to finish.
-            //state.Dependency = aStarJob.ScheduleParallel(state.Dependency);
-            aStarJob.ScheduleParallel();
+            // 3. Schedule with Batch Count = 1
+            //    This forces 1 entity per batch, spreading load across ALL workers
+            state.Dependency = aStarJob.Schedule(entities.Length, 1, state.Dependency);
+            state.Dependency = entities.Dispose(state.Dependency);
+            //aStarJob.ScheduleParallel();
         }
 
         // Calculate the index in a 1D array from 2D coordinates
@@ -153,186 +174,195 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
 
         // The A* Pathfinding Job
         [BurstCompile]
-        public partial struct AStarDOTSJob : IJobEntity
+        public partial struct AStarDOTSJob : IJobParallelFor
         {
-            [ReadOnly] public BlobAssetReference<TilemapCellBounds> blobRef;
+            [ReadOnly] public NativeArray<Entity> Entities;
+            [ReadOnly] public BlobAssetReference<TilemapCellBounds> BlobRef;
 
-            public void Execute(
-                ref PathPositionIndex pathIndex,
-                ref PathfindingParams pathParams,
-                ref DynamicBuffer<PathPositionBuffer> pathPositionBuffer,
-                EnabledRefRW<PathFindingRequestTag> requestTag)
+            [NativeDisableParallelForRestriction] public ComponentLookup<PathfindingParams> PathParamsLookup;
+            [NativeDisableParallelForRestriction] public ComponentLookup<PathPositionIndex> PathIndexLookup;
+            [NativeDisableParallelForRestriction] public BufferLookup<PathPositionBuffer> PathBufferLookup;
+
+            public EntityCommandBuffer.ParallelWriter EcbWriter;
+
+            public void Execute(int index)
             {
-                var gridSize = blobRef.Value.size;
-                //ref BlobArray<int> tileTypeArray = ref blobRef.Value.tileTypeArray;
-                ref BlobArray<Node> tileNodeArray = ref blobRef.Value.tileNodeArray;
+                Entity entity = Entities[index];                
+                PathfindingParams pathParams = PathParamsLookup[entity];
+                PathPositionIndex pathIndex = PathIndexLookup[entity];
+                DynamicBuffer<PathPositionBuffer> pathPositionBuffer = PathBufferLookup[entity];
 
-                var startPos = pathParams.startPosition;
-                var endPos = pathParams.endPosition;
+                int2 gridSize = BlobRef.Value.size;
+                ref BlobArray<Node> tileNodeArray = ref BlobRef.Value.tileNodeArray;
+
+                float2 startPos = pathParams.startPosition;
+                float2 endPos = pathParams.endPosition;
                 pathParams.isPathReady = false;
 
+                // 1.) find the radius between startPos and endPos by distance
+                // assume y:0 for startPos and endPos, startPos x: 15 and endPos x: 18. the distance is 3
+                int radius = (int)math.round(math.distance(startPos, endPos));
+                //Debug.Log($"radius: {radius++}");
+                radius += 3; // add "number" to radius to make sure the area is big enough
+
+                // 2.) find DL and TR positions
+                int2 DL = new int2(-1 * radius, -1 * radius) + new int2((int)startPos.x, (int)startPos.y);
+                // check if DL is outside the grid
                 {
-                    // 1.) find the radius between startPos and endPos by distance
-                    // assume y:0 for startPos and endPos, startPos x: 15 and endPos x: 18. the distance is 3
-                    int radius = (int)math.round(math.distance(startPos, endPos));
-                    //Debug.Log($"radius: {radius++}");
-                    radius += 3; // add "number" to radius to make sure the area is big enough
-
-                    // 2.) find DL and TR positions
-                    int2 DL = new int2(-1 * radius, -1 * radius) + new int2((int)startPos.x, (int)startPos.y);
-                    // check if DL is outside the grid
-                    {
-                        if (DL.x < 0) DL.x = 0;
-                        if (DL.y < 0) DL.y = 0;
-                    }
-                    int2 TR = new int2(1 * radius, 1 * radius) + new int2((int)startPos.x, (int)startPos.y);
-                    // check if TR is outside the grid
-                    {
-                        if (TR.x >= gridSize.x) TR.x = gridSize.x - 1;
-                        if (TR.y >= gridSize.y) TR.y = gridSize.y - 1;
-                    }
-                    //Debug.Log($"DL: {DL}, TR: {TR}");
-
-                    // 3.) make an segment area to limit the pathfinding search area
-                    // create new grid size
-                    int2 gridSizeNew = new int2(TR.x - DL.x + 1, TR.y - DL.y + 1);
-                    //Debug.Log($"gridSizeNew: {gridSizeNew}");
-
-                    // create new tile array
-                    NativeArray<Node> newPathNodeArray = new(gridSizeNew.x * gridSizeNew.y, Allocator.Temp);
-                    for (int y = DL.y; y <= TR.y; y++)
-                    {
-                        for (int x = DL.x; x <= TR.x; x++)
-                        {
-                            int newIndex = CalculateIndex(x - DL.x, y - DL.y, gridSizeNew.x);
-                            Node pathNode = tileNodeArray[CalculateIndex(x, y, gridSize.x)];
-                            pathNode.hCost = CalculateDistanceCost(new float2(pathNode.x, pathNode.y), endPos);
-                            pathNode.index = newIndex;
-                            newPathNodeArray[newIndex] = pathNode;
-                        }
-                    }
-
-                    //int newPathNodeArrayLength = newPathNodeArray.Length;
-                    //Debug.Log($"newTileArray: {newPathNodeArrayLength}");
-                    //Debug.Log($"DL Node: index({newPathNodeArray[0].index}) pos({newPathNodeArray[0].x}, {newPathNodeArray[0].y})");
-                    //Debug.Log($"TR Node: index({newPathNodeArray[newPathNodeArrayLength - 1].index}) pos({newPathNodeArray[newPathNodeArrayLength - 1].x}, {newPathNodeArray[newPathNodeArrayLength - 1].y})");
-
-                    // 5.) to use the actual Pos x, y from game world position to refer to the index of the node segment area
-                    // this is done in CalculateReferenceIndex function
-                    // reference point is (x + (y * sizeOriginal.x)) - (indexDL + (sizeOriginal.x - sizeNew.x) * yNew)
-                    // use this reference point in newPathNodeArray
-                    // example: startPos
-                    //int referenceStartPoint = -1;
-                    //{
-                    //    int indexDL = CalculateIndex(DL.x, DL.y, gridSize.x);
-                    //    int newY = (int)startPos.y - DL.y;
-                    //    referenceStartPoint = ((int)startPos.x + ((int)startPos.y * gridSize.x)) - (indexDL + (gridSize.x - gridSizeNew.x) * newY);
-                    //    Debug.Log($"indexDL: {indexDL}, newY: {newY}, referencePoint: {referenceStartPoint}");
-                    //}
-
-                    // Offset neighbour node array
-                    NativeArray<int2> neighbourOffsetArray = new(8, Allocator.Temp);
-                    neighbourOffsetArray[0] = new int2(-1, 0);   // Left
-                    neighbourOffsetArray[1] = new int2(+1, 0);   // Right
-                    neighbourOffsetArray[2] = new int2(0, +1);   // Up
-                    neighbourOffsetArray[3] = new int2(0, -1);   // Down
-                    neighbourOffsetArray[4] = new int2(-1, -1);  // Left Down
-                    neighbourOffsetArray[5] = new int2(-1, +1);  // Left Up
-                    neighbourOffsetArray[6] = new int2(+1, -1);  // Right Down
-                    neighbourOffsetArray[7] = new int2(+1, +1);  // Right Up
-
-                    // Use a MinHeap for the open list and a boolean array for the closed list
-                    var openList = new NativeMinHeap(Allocator.Temp, newPathNodeArray);
-                    var closedList = new NativeArray<bool>(newPathNodeArray.Length, Allocator.Temp);
-
-                    int endNodeIndex = CalculateReferenceIndex(endPos, DL, gridSize, gridSizeNew);
-                    Node startNode = newPathNodeArray[CalculateReferenceIndex(startPos, DL, gridSize, gridSizeNew)];
-                    startNode.gCost = 0;
-                    newPathNodeArray[startNode.index] = startNode;
-
-                    openList.Enqueue(startNode.index);
-
-                    while (openList.Count > 0)
-                    {
-                        int curNodeIndex = openList.Dequeue();
-                        Node curNode = newPathNodeArray[curNodeIndex];
-
-                        // If reached end node
-                        if (curNodeIndex == endNodeIndex)
-                            break;
-
-                        // The node is processed, so add it to the closed list
-                        closedList[curNodeIndex] = true;
-
-                        // cycle through the offset
-                        for (int i = 0; i < neighbourOffsetArray.Length; i++)
-                        {
-                            int2 neighbourOffset = neighbourOffsetArray[i];
-                            float2 neighbourPos = new(curNode.x + neighbourOffset.x, curNode.y + neighbourOffset.y);
-
-                            // check if the neighbourPos is inside the grid segment area
-                            if (!IsPositionInsideGrid(neighbourPos, DL, TR))
-                            {
-                                // neighbour not valid
-                                continue;
-                            }
-
-                            // check if the neighbourNodeIndex is already in closed list
-                            int neighbourNodeIndex = CalculateReferenceIndex(neighbourPos, DL, gridSize, gridSizeNew);
-                            if (closedList[neighbourNodeIndex])
-                            {
-                                // already searched this node
-                                continue;
-                            }
-
-                            // check if the neighbourNode is walkable
-                            Node neighbourNode = newPathNodeArray[neighbourNodeIndex];
-                            if (neighbourNode.type == GameGlobalsSystem.NODE_BLOCK)
-                            {
-                                // not walkable
-                                continue;
-                            }
-
-                            float2 curNodePos = new(curNode.x, curNode.y);
-                            float tentativeGCost = curNode.gCost + CalculateDistanceCost(curNodePos, neighbourPos);
-                            // check if the new path to neighbour is better
-                            if (tentativeGCost < neighbourNode.gCost)
-                            {
-                                neighbourNode.cameFromNodeIndex = curNodeIndex;
-                                neighbourNode.gCost = tentativeGCost;
-                                newPathNodeArray[neighbourNodeIndex] = neighbourNode;
-
-                                // Enqueue the neighbor to the open list
-                                openList.Enqueue(neighbourNode.index);
-                            }
-                        }
-                    }
-
-                    Node endNode = newPathNodeArray[endNodeIndex];
-                    if (endNode.cameFromNodeIndex == GameGlobalsSystem.NODE_INDEX_INVALID)
-                    {
-                        // Couldn't find a path
-                        //Debug.Log("Couldn't find a path!");
-                        pathIndex = new PathPositionIndex { Value = GameGlobalsSystem.PATH_POSITION_INDEX_INVALID };
-                    }
-                    else
-                    {
-                        // Found a path
-                        //Debug.Log("Found a path!");
-                        CalculatePath(newPathNodeArray, endNode, pathPositionBuffer);
-                        pathIndex = new PathPositionIndex { Value = pathPositionBuffer.Length - (1 + GameGlobalsSystem.PATH_POSITION_INDEX_OFFSET) };
-                    }
-
-                    // Mark path as ready
-                    pathParams.isPathReady = true;
-                    requestTag.ValueRW = false;
-
-                    // Dispose Native Array and Native Lists when done
-                    newPathNodeArray.Dispose();
-                    neighbourOffsetArray.Dispose();
-                    openList.Dispose();
-                    closedList.Dispose();
+                    if (DL.x < 0) DL.x = 0;
+                    if (DL.y < 0) DL.y = 0;
                 }
+                int2 TR = new int2(1 * radius, 1 * radius) + new int2((int)startPos.x, (int)startPos.y);
+                // check if TR is outside the grid
+                {
+                    if (TR.x >= gridSize.x) TR.x = gridSize.x - 1;
+                    if (TR.y >= gridSize.y) TR.y = gridSize.y - 1;
+                }
+                //Debug.Log($"DL: {DL}, TR: {TR}");
+
+                // 3.) make an segment area to limit the pathfinding search area
+                // create new grid size
+                int2 gridSizeNew = new int2(TR.x - DL.x + 1, TR.y - DL.y + 1);
+                //Debug.Log($"gridSizeNew: {gridSizeNew}");
+
+                // create new tile array
+                NativeArray<Node> newPathNodeArray = new(gridSizeNew.x * gridSizeNew.y, Allocator.Temp);
+                for (int y = DL.y; y <= TR.y; y++)
+                {
+                    for (int x = DL.x; x <= TR.x; x++)
+                    {
+                        int newIndex = CalculateIndex(x - DL.x, y - DL.y, gridSizeNew.x);
+                        Node pathNode = tileNodeArray[CalculateIndex(x, y, gridSize.x)];
+                        pathNode.hCost = CalculateDistanceCost(new float2(pathNode.x, pathNode.y), endPos);
+                        pathNode.index = newIndex;
+                        newPathNodeArray[newIndex] = pathNode;
+                    }
+                }
+
+                //int newPathNodeArrayLength = newPathNodeArray.Length;
+                //Debug.Log($"newTileArray: {newPathNodeArrayLength}");
+                //Debug.Log($"DL Node: index({newPathNodeArray[0].index}) pos({newPathNodeArray[0].x}, {newPathNodeArray[0].y})");
+                //Debug.Log($"TR Node: index({newPathNodeArray[newPathNodeArrayLength - 1].index}) pos({newPathNodeArray[newPathNodeArrayLength - 1].x}, {newPathNodeArray[newPathNodeArrayLength - 1].y})");
+
+                // 5.) to use the actual Pos x, y from game world position to refer to the index of the node segment area
+                // this is done in CalculateReferenceIndex function
+                // reference point is (x + (y * sizeOriginal.x)) - (indexDL + (sizeOriginal.x - sizeNew.x) * yNew)
+                // use this reference point in newPathNodeArray
+                // example: startPos
+                //int referenceStartPoint = -1;
+                //{
+                //    int indexDL = CalculateIndex(DL.x, DL.y, gridSize.x);
+                //    int newY = (int)startPos.y - DL.y;
+                //    referenceStartPoint = ((int)startPos.x + ((int)startPos.y * gridSize.x)) - (indexDL + (gridSize.x - gridSizeNew.x) * newY);
+                //    Debug.Log($"indexDL: {indexDL}, newY: {newY}, referencePoint: {referenceStartPoint}");
+                //}
+
+                // Offset neighbour node array
+                NativeArray<int2> neighbourOffsetArray = new(8, Allocator.Temp);
+                neighbourOffsetArray[0] = new int2(-1, 0);   // Left
+                neighbourOffsetArray[1] = new int2(+1, 0);   // Right
+                neighbourOffsetArray[2] = new int2(0, +1);   // Up
+                neighbourOffsetArray[3] = new int2(0, -1);   // Down
+                neighbourOffsetArray[4] = new int2(-1, -1);  // Left Down
+                neighbourOffsetArray[5] = new int2(-1, +1);  // Left Up
+                neighbourOffsetArray[6] = new int2(+1, -1);  // Right Down
+                neighbourOffsetArray[7] = new int2(+1, +1);  // Right Up
+
+                // Use a MinHeap for the open list and a boolean array for the closed list
+                var openList = new NativeMinHeap(Allocator.Temp, newPathNodeArray);
+                var closedList = new NativeArray<bool>(newPathNodeArray.Length, Allocator.Temp);
+
+                int endNodeIndex = CalculateReferenceIndex(endPos, DL, gridSize, gridSizeNew);
+                Node startNode = newPathNodeArray[CalculateReferenceIndex(startPos, DL, gridSize, gridSizeNew)];
+                startNode.gCost = 0;
+                newPathNodeArray[startNode.index] = startNode;
+
+                openList.Enqueue(startNode.index);
+
+                while (openList.Count > 0)
+                {
+                    int curNodeIndex = openList.Dequeue();
+                    Node curNode = newPathNodeArray[curNodeIndex];
+
+                    // If reached end node
+                    if (curNodeIndex == endNodeIndex)
+                        break;
+
+                    // The node is processed, so add it to the closed list
+                    closedList[curNodeIndex] = true;
+
+                    // cycle through the offset
+                    for (int i = 0; i < neighbourOffsetArray.Length; i++)
+                    {
+                        int2 neighbourOffset = neighbourOffsetArray[i];
+                        float2 neighbourPos = new(curNode.x + neighbourOffset.x, curNode.y + neighbourOffset.y);
+
+                        // check if the neighbourPos is inside the grid segment area
+                        if (!IsPositionInsideGrid(neighbourPos, DL, TR))
+                        {
+                            // neighbour not valid
+                            continue;
+                        }
+
+                        // check if the neighbourNodeIndex is already in closed list
+                        int neighbourNodeIndex = CalculateReferenceIndex(neighbourPos, DL, gridSize, gridSizeNew);
+                        if (closedList[neighbourNodeIndex])
+                        {
+                            // already searched this node
+                            continue;
+                        }
+
+                        // check if the neighbourNode is walkable
+                        Node neighbourNode = newPathNodeArray[neighbourNodeIndex];
+                        if (neighbourNode.type == GameGlobalsSystem.NODE_BLOCK)
+                        {
+                            // not walkable
+                            continue;
+                        }
+
+                        float2 curNodePos = new(curNode.x, curNode.y);
+                        float tentativeGCost = curNode.gCost + CalculateDistanceCost(curNodePos, neighbourPos);
+                        // check if the new path to neighbour is better
+                        if (tentativeGCost < neighbourNode.gCost)
+                        {
+                            neighbourNode.cameFromNodeIndex = curNodeIndex;
+                            neighbourNode.gCost = tentativeGCost;
+                            newPathNodeArray[neighbourNodeIndex] = neighbourNode;
+
+                            // Enqueue the neighbor to the open list
+                            openList.Enqueue(neighbourNode.index);
+                        }
+                    }
+                }
+
+                Node endNode = newPathNodeArray[endNodeIndex];
+
+                if (endNode.cameFromNodeIndex == GameGlobalsSystem.NODE_INDEX_INVALID)
+                {
+                    // Couldn't find a path
+                    //Debug.Log("Couldn't find a path!");
+                    pathIndex.Value = GameGlobalsSystem.PATH_POSITION_INDEX_INVALID;
+                }
+                else
+                {
+                    // Found a path
+                    //Debug.Log("Found a path!");
+                    CalculatePath(newPathNodeArray, endNode, pathPositionBuffer);
+                    pathIndex.Value = pathPositionBuffer.Length - (1 + GameGlobalsSystem.PATH_POSITION_INDEX_OFFSET);
+                }
+
+                // Mark path as ready and update the component data
+                pathParams.isPathReady = true;
+                PathParamsLookup[entity] = pathParams;
+                PathIndexLookup[entity] = pathIndex;
+                // Set request tag to disabled so it won't be processed again next frame
+                EcbWriter.SetComponentEnabled<PathFindingRequestTag>(index, entity, false);
+
+                // Dispose Native Array and Native Lists when done
+                newPathNodeArray.Dispose();
+                neighbourOffsetArray.Dispose();
+                openList.Dispose();
+                closedList.Dispose();
             }
 
             // Calculate the distance between two nodes
