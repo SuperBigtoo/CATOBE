@@ -69,13 +69,12 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
             };
             // 1. Pass the system's current dependency handle INTO the schedule call.
             //    This ensures your job waits for any previous jobs it might depend on.
-            // 2. Assign the NEW handle returned by ScheduleParallel() back to state.Dependency.
+            // 2. Assign the NEW handle returned by Schedule() back to state.Dependency.
             //    This tells all future systems that they must wait for your job to finish.
             // 3. Schedule with Batch Count = 1
             //    This forces 1 entity per batch, spreading load across ALL workers
             state.Dependency = aStarJob.Schedule(entities.Length, 1, state.Dependency);
             state.Dependency = entities.Dispose(state.Dependency);
-            //aStarJob.ScheduleParallel();
         }
 
         // Calculate the index in a 1D array from 2D coordinates
@@ -174,7 +173,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
 
         // The A* Pathfinding Job
         [BurstCompile]
-        public partial struct AStarDOTSJob : IJobParallelFor
+        public struct AStarDOTSJob : IJobParallelFor
         {
             [ReadOnly] public NativeArray<Entity> Entities;
             [ReadOnly] public BlobAssetReference<TilemapCellBounds> BlobRef;
@@ -187,7 +186,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
 
             public void Execute(int index)
             {
-                Entity entity = Entities[index];                
+                Entity entity = Entities[index];
                 PathfindingParams pathParams = PathParamsLookup[entity];
                 PathPositionIndex pathIndex = PathIndexLookup[entity];
                 DynamicBuffer<PathPositionBuffer> pathPositionBuffer = PathBufferLookup[entity];
@@ -270,7 +269,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
 
                 // Use a MinHeap for the open list and a boolean array for the closed list
                 var openList = new NativeMinHeap(Allocator.Temp, newPathNodeArray);
-                var closedList = new NativeArray<bool>(newPathNodeArray.Length, Allocator.Temp);
+                var closedList = new NativeArray<bool>(newPathNodeArray.Length, Allocator.Temp, NativeArrayOptions.ClearMemory);
 
                 int endNodeIndex = CalculateReferenceIndex(endPos, DL, gridSize, gridSizeNew);
                 Node startNode = newPathNodeArray[CalculateReferenceIndex(startPos, DL, gridSize, gridSizeNew)];
@@ -336,7 +335,6 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
                 }
 
                 Node endNode = newPathNodeArray[endNodeIndex];
-
                 if (endNode.cameFromNodeIndex == GameGlobalsSystem.NODE_INDEX_INVALID)
                 {
                     // Couldn't find a path
@@ -357,6 +355,8 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
                 PathIndexLookup[entity] = pathIndex;
                 // Set request tag to disabled so it won't be processed again next frame
                 EcbWriter.SetComponentEnabled<PathFindingRequestTag>(index, entity, false);
+
+                //Debug.Log($"A* Pathfinding Job completed for Entity: {entity.Index}, Path Length: {pathPositionBuffer.Length}");
 
                 // Dispose Native Array and Native Lists when done
                 newPathNodeArray.Dispose();
