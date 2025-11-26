@@ -27,9 +27,9 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
                 .WithAll<PathFindingRequestTag, PathfindingParams, PathPositionIndex, PathPositionBuffer>()
                 .Build();
 
-            //_pathPositionIndexLookup = state.GetComponentLookup<PathPositionIndex>(false);
-            //_pathfindingParamsLookup = state.GetComponentLookup<PathfindingParams>(false);
-            //_pathPositionBufferLookup = state.GetBufferLookup<PathPositionBuffer>(false);
+            _pathPositionIndexLookup = state.GetComponentLookup<PathPositionIndex>(false);
+            _pathfindingParamsLookup = state.GetComponentLookup<PathfindingParams>(false);
+            _pathPositionBufferLookup = state.GetBufferLookup<PathPositionBuffer>(false);
         }
 
         [BurstCompile]
@@ -41,14 +41,31 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
 
             _timer = _timeInterval;
 
+            // Update the Lookups for the entity
+            _pathPositionIndexLookup.Update(ref state);
+            _pathfindingParamsLookup.Update(ref state);
+            _pathPositionBufferLookup.Update(ref state);
+
+            // Get all entities with pathfinding requests
+            NativeArray<Entity> entities = _pathRequestQuery.ToEntityArray(Allocator.TempJob);
+            if (entities.Length == 0)
+            {
+                entities.Dispose();
+                return;
+            }
+
             // Create the command buffer to use inside the job
             var ecbSingleton = SystemAPI.GetSingleton<EndSimulationEntityCommandBufferSystem.Singleton>();
             var ecbWriter = ecbSingleton.CreateCommandBuffer(state.WorldUnmanaged).AsParallelWriter(); 
 
             AStarDOTSJob aStarJob = new()
             {
+                Entities = entities,
                 EcbWriter = ecbWriter,
                 BlobRef = SystemAPI.GetSingleton<TilemapBlobAssetReference>().Value,
+                PathParamsLookup = _pathfindingParamsLookup,
+                PathIndexLookup = _pathPositionIndexLookup,
+                PathBufferLookup = _pathPositionBufferLookup,
             };
             // 1. Pass the system's current dependency handle INTO the schedule call.
             //    This ensures your job waits for any previous jobs it might depend on.
@@ -56,7 +73,8 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
             //    This tells all future systems that they must wait for your job to finish.
             // 3. Schedule with Batch Count = 1
             //    This forces 1 entity per batch, spreading load across ALL workers
-            state.Dependency = aStarJob.ScheduleParallel(_pathRequestQuery, state.Dependency);
+            state.Dependency = aStarJob.Schedule(entities.Length, 1, state.Dependency);
+            state.Dependency = entities.Dispose(state.Dependency);
             //aStarJob.ScheduleParallel();
         }
 
@@ -154,16 +172,26 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
                 gridPos.y < TR.y;
         }
 
-        // The A* Pathfinding Job, now as an IJobEntity
+        // The A* Pathfinding Job
         [BurstCompile]
-        public partial struct AStarDOTSJob : IJobEntity
+        public partial struct AStarDOTSJob : IJobParallelFor
         {
+            [ReadOnly] public NativeArray<Entity> Entities;
             [ReadOnly] public BlobAssetReference<TilemapCellBounds> BlobRef;
+
+            [NativeDisableParallelForRestriction] public ComponentLookup<PathfindingParams> PathParamsLookup;
+            [NativeDisableParallelForRestriction] public ComponentLookup<PathPositionIndex> PathIndexLookup;
+            [NativeDisableParallelForRestriction] public BufferLookup<PathPositionBuffer> PathBufferLookup;
+
             public EntityCommandBuffer.ParallelWriter EcbWriter;
 
-            // The [ChunkIndexInQuery] attribute provides the job index for the ECB writer.
-            public void Execute([ChunkIndexInQuery] int chunkIndex, Entity entity, ref PathfindingParams pathParams, ref PathPositionIndex pathIndex, ref DynamicBuffer<PathPositionBuffer> pathPositionBuffer)
+            public void Execute(int index)
             {
+                Entity entity = Entities[index];                
+                PathfindingParams pathParams = PathParamsLookup[entity];
+                PathPositionIndex pathIndex = PathIndexLookup[entity];
+                DynamicBuffer<PathPositionBuffer> pathPositionBuffer = PathBufferLookup[entity];
+
                 int2 gridSize = BlobRef.Value.size;
                 ref BlobArray<Node> tileNodeArray = ref BlobRef.Value.tileNodeArray;
 
@@ -242,7 +270,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
 
                 // Use a MinHeap for the open list and a boolean array for the closed list
                 var openList = new NativeMinHeap(Allocator.Temp, newPathNodeArray);
-                var closedList = new NativeArray<bool>(newPathNodeArray.Length, Allocator.Temp, NativeArrayOptions.ClearMemory);
+                var closedList = new NativeArray<bool>(newPathNodeArray.Length, Allocator.Temp);
 
                 int endNodeIndex = CalculateReferenceIndex(endPos, DL, gridSize, gridSizeNew);
                 Node startNode = newPathNodeArray[CalculateReferenceIndex(startPos, DL, gridSize, gridSizeNew)];
@@ -308,6 +336,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
                 }
 
                 Node endNode = newPathNodeArray[endNodeIndex];
+
                 if (endNode.cameFromNodeIndex == GameGlobalsSystem.NODE_INDEX_INVALID)
                 {
                     // Couldn't find a path
@@ -324,8 +353,10 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
 
                 // Mark path as ready and update the component data
                 pathParams.isPathReady = true;
+                PathParamsLookup[entity] = pathParams;
+                PathIndexLookup[entity] = pathIndex;
                 // Set request tag to disabled so it won't be processed again next frame
-                EcbWriter.SetComponentEnabled<PathFindingRequestTag>(chunkIndex, entity, false);
+                EcbWriter.SetComponentEnabled<PathFindingRequestTag>(index, entity, false);
 
                 // Dispose Native Array and Native Lists when done
                 newPathNodeArray.Dispose();
