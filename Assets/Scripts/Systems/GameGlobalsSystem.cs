@@ -58,7 +58,7 @@ namespace Assets.Scripts
             {
                 componentData.Dispose();
                 EntityManager.RemoveComponent<T>(SystemAPI.GetSingletonEntity<T>());
-                Debug.Log($"{componentData.GetType()} disposed and singleton component removed.");
+                //Debug.Log($"{componentData.GetType()} disposed and singleton component removed.");
             }
         }
 
@@ -119,7 +119,7 @@ namespace Assets.Scripts
                 Value = tilemapCellBounds
             });
 
-            Debug.Log($"TilemapBlobAssetReference created. Origin: {root.originPosition}, Size: {root.size.x}x{root.size.y}, Total Nodes: {tileNodes.Length}");
+            //Debug.Log($"TilemapBlobAssetReference created. Origin: {root.originPosition}, Size: {root.size.x}x{root.size.y}, Total Nodes: {tileNodes.Length}");
         }
 
         // Create singleton entity with PlayerMoveDirection component
@@ -130,7 +130,7 @@ namespace Assets.Scripts
                 Value = float2.zero
             });
 
-            Debug.Log("PlayerMoveDirection singleton created.");
+            //Debug.Log("PlayerMoveDirection singleton created.");
         }
     }
 }

@@ -28,13 +28,14 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
                 // Sync the path data back to the managed PathResultData array
                 var pathData = pathResultDatas[pathResultId.ValueRO.Value];
 
-                // Copy path positions from the buffer to the managed array
-                // Use ToNativeArray for an efficient, direct memory copy and dispose of the temporary array immediately after use
-                using (var nativePath = pathBuffer.ToNativeArray(Allocator.Temp))
+                // If a previous path exists then disposed before allocating a new one.
+                if (pathData.PathPositions.IsCreated)
                 {
-                    pathData.PathPositions = nativePath.Reinterpret<float2>().ToArray();
+                    pathData.PathPositions.Dispose();
                 }
 
+                // Allocate and copy the path positions from the buffer
+                pathData.PathPositions = pathBuffer.Reinterpret<float2>().ToNativeArray(Allocator.Persistent);
                 pathData.PathIndex = pathIdex.ValueRO.Value;
                 pathData.IsPathReady = pathParams.ValueRO.isPathReady;
 
@@ -42,7 +43,6 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
                 pathResultDatas[pathResultId.ValueRO.Value] = pathData;
 
                 ecb.RemoveComponent<PathSyncRequestTag>(entity);
-
                 //Debug.Log($"PathResultDataSyncSystem: Synced PathResultData ID {pathResultId.ValueRO.Value} with {pathData.PathPositions.Length} positions, Index {pathData.PathIndex}, IsReady {pathData.IsPathReady}");
             }
 

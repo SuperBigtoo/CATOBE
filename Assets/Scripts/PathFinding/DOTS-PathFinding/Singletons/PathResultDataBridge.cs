@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using Unity.Collections;
+using UnityEngine;
 
 namespace Assets.Scripts.PathFinding.DOTS_PathFinding
 {
@@ -8,7 +9,9 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
 
         private int _entityCount = 0;
         public int EntityCount { get => _entityCount++; private set => _entityCount = value;}
-        public PathResultData[] PathResultDatas { get; private set; }
+
+        private NativeArray<PathResultData> _pathResultDatas;
+        public NativeArray<PathResultData> PathResultDatas { get => _pathResultDatas; private set => _pathResultDatas = value; }
 
         public static PathResultDataBridge Instance
         {
@@ -21,19 +24,26 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
 
         public void Initialze()
         {
-            PathResultDatas = new PathResultData[_entityCount];
+            _pathResultDatas = new NativeArray<PathResultData>(_entityCount, Allocator.Persistent);
             for (int i = 0; i < _entityCount; i++)
             {
-                PathResultDatas[i] = new PathResultData();
+                _pathResultDatas[i] = new PathResultData();
             }
 
-            Debug.Log($"PathResultDataBridge initialized with {_entityCount} entities.");
+            //Debug.Log($"PathResultDataBridge initialized with {_entityCount} entities.");
         }
 
         public void Clear()
         {
             _entityCount = 0;
-            PathResultDatas = null;
+            for (int i = 0; i < _pathResultDatas.Length; i++)
+            {
+                if (_pathResultDatas[i].PathPositions.IsCreated)
+                    _pathResultDatas[i].PathPositions.Dispose();
+            }
+
+            if (_pathResultDatas.IsCreated)
+                _pathResultDatas.Dispose();
         }
     }
 }

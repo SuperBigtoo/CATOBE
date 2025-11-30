@@ -138,9 +138,8 @@ namespace Assets.Scripts.Entities.HostileMob
 
         private void CopyPathIfReady()
         {
-            var dataBridge = PathResultDataBridge.Instance.PathResultDatas[_pathFindingEntityId];
-            // Assuming PathPositions is null if not initialized.
-            if (dataBridge.PathPositions == null)
+            var pathData = PathResultDataBridge.Instance.PathResultDatas[_pathFindingEntityId];
+            if (!pathData.PathPositions.IsCreated)
             {
                 //Debug.Log("Path not ready yet.");
                 return;
@@ -152,15 +151,15 @@ namespace Assets.Scripts.Entities.HostileMob
                 return;
             }
 
-            if (dataBridge.IsPathReady)
+            if (pathData.IsPathReady)
             {         
                 // Copy path to local variables
                 _currentPath.Clear();
-                for (int i = 0; i < dataBridge.PathPositions.Length; i++)
+                for (int i = 0; i < pathData.PathPositions.Length; i++)
                 {
-                    _currentPath.Add(dataBridge.PathPositions[i]);
+                    _currentPath.Add(pathData.PathPositions[i]);
                 }
-                _currentPathIndex = dataBridge.PathIndex;
+                _currentPathIndex = pathData.PathIndex;
 
                 // Reset requesting flag
                 _isRequestingPath = false;
