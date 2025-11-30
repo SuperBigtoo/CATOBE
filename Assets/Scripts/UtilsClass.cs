@@ -71,23 +71,34 @@ namespace Assets.Scripts
             return entityQuery.ToComponentDataArray<T>(allocator);
         }
 
-        public static Entity CreatePathFindingEntity(GameObject gameObject, Vector3 initPos)
+        public static Entity CreatePathFindingEntity(GameObject gameObject, int pathFindingEntityId, Vector3 initPos)
         {
-            var entity = GameGlobalsSystem.EntityManager.CreateEntity();
-            GameGlobalsSystem.EntityManager.AddComponent<PathFindingRequestTag>(entity);
-            GameGlobalsSystem.EntityManager.SetComponentEnabled<PathFindingRequestTag>(entity, false);
-            GameGlobalsSystem.EntityManager.AddComponentData(entity, new PathfindingParams()
+            EntityManager entityManager = World.DefaultGameObjectInjectionWorld.EntityManager;
+            Entity entity = entityManager.CreateEntity();
+
+            entityManager.AddComponent<PathFindingRequestTag>(entity);
+            entityManager.SetComponentEnabled<PathFindingRequestTag>(entity, false);
+
+            entityManager.AddComponentData(entity, new PathResultDataId()
+            {
+                Value = pathFindingEntityId
+            });
+            
+            entityManager.AddComponentData(entity, new PathFindingParams()
             {
                 startPosition = new float2(initPos.x, initPos.y),
                 endPosition = new float2(initPos.x, initPos.y),
                 isPathReady = false,
             });
-            GameGlobalsSystem.EntityManager.AddComponentData(entity, new PathPositionIndex()
+            
+            entityManager.AddComponentData(entity, new PathPositionIndex()
             {
                 Value = GameGlobalsSystem.PATH_POSITION_INDEX_INVALID
             });
-            GameGlobalsSystem.EntityManager.AddBuffer<PathPositionBuffer>(entity);
-            GameGlobalsSystem.EntityManager.AddComponentData(entity, new GameObjectPrefab()
+            
+            entityManager.AddBuffer<PathPositionBuffer>(entity);
+            
+            entityManager.AddComponentData(entity, new GameObjectPrefab()
             {
                 Value = gameObject
             });

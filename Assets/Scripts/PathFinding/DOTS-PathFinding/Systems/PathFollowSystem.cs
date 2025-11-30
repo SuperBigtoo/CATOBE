@@ -40,7 +40,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
             Entity entity,
             ref LocalTransform localTransform,
             ref PathPositionIndex pathIndex,
-            ref PathfindingParams pathParams,
+            ref PathFindingParams pathParams,
             ref MoveDirection moveDir,
             in MoveSpeed moveSpeed,
             ref PhysicsVelocity velocity,

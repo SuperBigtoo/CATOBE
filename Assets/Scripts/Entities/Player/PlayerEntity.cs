@@ -20,13 +20,15 @@ namespace Assets.Scripts.Player
         [SerializeField] private Vector2 _velocity = Vector2.zero;
         [SerializeField] private bool _isMoving;
 
-        // Start is called once before the first execution of Update after the MonoBehaviour is created
-        void Start()
+        void Awake()
         {
             PlayerRigidbody = GetComponent<Rigidbody2D>();
             PlayerAnimator = GetComponent<Animator>();
             PlayerBoxCollider = GetComponent<BoxCollider2D>();
         }
+
+        // Start is called once before the first execution of Update after the MonoBehaviour is created
+        void Start() { }
 
         // Update is called once per frame
         void Update()

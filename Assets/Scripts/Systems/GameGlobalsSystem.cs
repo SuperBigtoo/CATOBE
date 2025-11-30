@@ -26,12 +26,17 @@ namespace Assets.Scripts
 
         protected override void OnCreate()
         {
+            // Create Player Move Direction Singleton
             CreatePlayerMoveDirectionSigleton();
         }
 
         protected override void OnStartRunning()
         {
+            // Create Tilemap Blob Asset Reference Singleton
             CreatingTilemapBlobAssetReference();
+
+            // Initialize Path Result Data Bridge after creating mobs
+            PathResultDataBridge.Instance.Initialze();
         }
 
         protected override void OnUpdate() { }
@@ -40,8 +45,10 @@ namespace Assets.Scripts
 
         protected override void OnDestroy()
         {
+            // Dispose of singleton entities and their resources
             DisposeSingletonEntity<TilemapBlobAssetReference>();
             DisposeSingletonEntity<PlayerMoveDirection>();
+            PathResultDataBridge.Instance.Clear();
         }
 
         private void DisposeSingletonEntity<T>() where T : unmanaged, ICleanupComponentData, IDisposable
@@ -56,7 +63,6 @@ namespace Assets.Scripts
         }
 
         // Example of creating a entity with a blob asset reference
-
         //Entity singletonEntity = EntityManager.CreateEntity(typeof(IntBlobArraySingleton));
         //EntityManager.SetComponentData(singletonEntity, new IntBlobArraySingleton
         //{

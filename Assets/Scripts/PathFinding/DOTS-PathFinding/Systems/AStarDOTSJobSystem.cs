@@ -9,13 +9,12 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
 {
     // The A* Pathfinding System using DOTS and Jobs
     [BurstCompile]
-    //[UpdateAfter(typeof(UnitMoveOrderSystem))]
     public partial struct AStarDOTSJobSystem : ISystem
     {
         private EntityQuery _pathRequestQuery;
 
         private ComponentLookup<PathPositionIndex> _pathPositionIndexLookup;
-        private ComponentLookup<PathfindingParams> _pathfindingParamsLookup;
+        private ComponentLookup<PathFindingParams> _pathfindingParamsLookup;
         private BufferLookup<PathPositionBuffer> _pathPositionBufferLookup;
 
         private const float _timeInterval = 0.2f; // 0.2f: 1 check per 12 frames at 60 FPS;
@@ -24,21 +23,21 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
         public void OnCreate(ref SystemState state)
         {
             _pathRequestQuery = SystemAPI.QueryBuilder()
-                .WithAll<PathFindingRequestTag, PathfindingParams, PathPositionIndex, PathPositionBuffer>()
+                .WithAll<PathFindingRequestTag, PathFindingParams, PathPositionIndex, PathPositionBuffer>()
                 .Build();
 
             _pathPositionIndexLookup = state.GetComponentLookup<PathPositionIndex>(false);
-            _pathfindingParamsLookup = state.GetComponentLookup<PathfindingParams>(false);
+            _pathfindingParamsLookup = state.GetComponentLookup<PathFindingParams>(false);
             _pathPositionBufferLookup = state.GetBufferLookup<PathPositionBuffer>(false);
         }
 
         [BurstCompile]
         public void OnUpdate(ref SystemState state)
         {
+            // Timer to control how often the system runs
             _timer -= SystemAPI.Time.DeltaTime;
             if (_timer > 0f)
                 return;
-
             _timer = _timeInterval;
 
             // Update the Lookups for the entity
@@ -56,7 +55,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
 
             // Create the command buffer to use inside the job
             var ecbSingleton = SystemAPI.GetSingleton<EndSimulationEntityCommandBufferSystem.Singleton>();
-            var ecbWriter = ecbSingleton.CreateCommandBuffer(state.WorldUnmanaged).AsParallelWriter(); 
+            var ecbWriter = ecbSingleton.CreateCommandBuffer(state.WorldUnmanaged).AsParallelWriter();
 
             AStarDOTSJob aStarJob = new()
             {
@@ -178,7 +177,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
             [ReadOnly] public NativeArray<Entity> Entities;
             [ReadOnly] public BlobAssetReference<TilemapCellBounds> BlobRef;
 
-            [NativeDisableParallelForRestriction] public ComponentLookup<PathfindingParams> PathParamsLookup;
+            [NativeDisableParallelForRestriction] public ComponentLookup<PathFindingParams> PathParamsLookup;
             [NativeDisableParallelForRestriction] public ComponentLookup<PathPositionIndex> PathIndexLookup;
             [NativeDisableParallelForRestriction] public BufferLookup<PathPositionBuffer> PathBufferLookup;
 
@@ -187,7 +186,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
             public void Execute(int index)
             {
                 Entity entity = Entities[index];
-                PathfindingParams pathParams = PathParamsLookup[entity];
+                PathFindingParams pathParams = PathParamsLookup[entity];
                 PathPositionIndex pathIndex = PathIndexLookup[entity];
                 DynamicBuffer<PathPositionBuffer> pathPositionBuffer = PathBufferLookup[entity];
 
@@ -353,8 +352,12 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
                 pathParams.isPathReady = true;
                 PathParamsLookup[entity] = pathParams;
                 PathIndexLookup[entity] = pathIndex;
+
                 // Set request tag to disabled so it won't be processed again next frame
                 EcbWriter.SetComponentEnabled<PathFindingRequestTag>(index, entity, false);
+
+                // Add PathSyncRequestTag to notify the Path Sync System to sync the path to MonoBehaviour world
+                EcbWriter.AddComponent<PathSyncRequestTag>(index, entity);
 
                 //Debug.Log($"A* Pathfinding Job completed for Entity: {entity.Index}, Path Length: {pathPositionBuffer.Length}");
 

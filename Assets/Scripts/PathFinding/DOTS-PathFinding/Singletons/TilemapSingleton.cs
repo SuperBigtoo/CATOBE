@@ -27,7 +27,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
 
         public static TilemapSingleton Instance { get; private set; }
 
-        private void Awake()
+        void Awake()
         {
             Instance = this;
 

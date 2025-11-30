@@ -19,6 +19,6 @@ namespace Assets.Scripts.ComponentDatas
     {
         public float2 Value;
 
-        public void Dispose() { }
+        public readonly void Dispose() { }
     }
 }
