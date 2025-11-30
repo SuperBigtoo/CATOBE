@@ -6,7 +6,7 @@ using Unity.Entities;
 using Unity.Mathematics;
 using UnityEngine;
 
-namespace Assets.Scripts
+namespace Assets.Scripts.Systems
 {
     [UpdateInGroup(typeof(InitializationSystemGroup))]
     public partial class GameGlobalsSystem : SystemBase

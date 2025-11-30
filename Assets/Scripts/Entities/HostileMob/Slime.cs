@@ -1,5 +1,6 @@
 using Assets.Scripts.PathFinding.DOTS_PathFinding;
-using Assets.Scripts.Player;
+using Assets.Scripts.Entities.Player;
+using Assets.Scripts.Systems;
 using System.Collections.Generic;
 using System.Linq;
 using Unity.Collections;
@@ -71,7 +72,7 @@ namespace Assets.Scripts.Entities.HostileMob
             if (!isAllowedToMove)
                 return;
 
-            var player = FindObjectsByType<PlayerEntity>(FindObjectsSortMode.None).FirstOrDefault();
+            var player = FindObjectsByType<PlayerCharacter>(FindObjectsSortMode.None).FirstOrDefault();
             if (player == null)
                 return;
 
@@ -79,11 +80,9 @@ namespace Assets.Scripts.Entities.HostileMob
             if (!GameGlobalsSystem.EntityManager.IsComponentEnabled<PathFindingRequestTag>(_pathFindingEntity))
             {
                 var newStartPosition = new float2(_slimeCollider.bounds.center.x, _slimeCollider.bounds.center.y);
-                var newEndPosition = new float2(
-                    player.PlayerBoxCollider.bounds.center.x,
-                    player.PlayerBoxCollider.bounds.center.y);
-                var pathfindingParams = GameGlobalsSystem.EntityManager.GetComponentData<PathFindingParams>(_pathFindingEntity);
+                var newEndPosition = new float2(player.PlayerBoxCollider.bounds.center.x, player.PlayerBoxCollider.bounds.center.y);
 
+                var pathfindingParams = GameGlobalsSystem.EntityManager.GetComponentData<PathFindingParams>(_pathFindingEntity);
                 // If start and end positions have not changed, do nothing
                 if (((int)pathfindingParams.startPosition.x == (int)newStartPosition.x && (int)pathfindingParams.startPosition.y == (int)newStartPosition.y)
                     && ((int)pathfindingParams.endPosition.x == (int)newEndPosition.x && (int)pathfindingParams.endPosition.y == (int)newEndPosition.y))

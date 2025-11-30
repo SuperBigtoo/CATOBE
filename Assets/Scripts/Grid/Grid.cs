@@ -4,7 +4,7 @@ namespace Assets.Scripts.Grid
 {
     public class Grid
     {
-        private readonly GridSO gridData;
+        [SerializeField] private readonly GridSO gridData;
 
         private readonly int width;
         private readonly int height;

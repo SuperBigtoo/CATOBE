@@ -3,12 +3,12 @@ using Assets.Scripts.PathFinding.DOTS_PathFinding;
 using Unity.Collections;
 using UnityEngine;
 
-namespace Assets.Scripts.Player
+namespace Assets.Scripts.Entities.Player
 {
     [RequireComponent(typeof(Rigidbody2D))]
     [RequireComponent(typeof(Animator))]
     [RequireComponent(typeof(BoxCollider2D))]
-    public class PlayerEntity : MonoBehaviour
+    public class PlayerCharacter : MonoBehaviour
     {              
         public Node curNode;
 
