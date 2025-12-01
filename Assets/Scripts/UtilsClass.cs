@@ -4,13 +4,13 @@ using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 namespace Assets.Scripts
 {
     public static class UtilsClass
     {
         public const int sortingOrderDefault = 5000;
+        public static EntityManager EntityManager { get => World.DefaultGameObjectInjectionWorld.EntityManager; }
 
         // Create Text in the World
         public static TextMesh CreateWorldText(string text, Transform parent = null, Vector3 localPosition = default(Vector3), int fontSize = 40, float scale = 1f, Color? color = null, TextAnchor textAnchor = TextAnchor.UpperLeft, TextAlignment textAlignment = TextAlignment.Left, int sortingOrder = sortingOrderDefault)
@@ -62,48 +62,59 @@ namespace Assets.Scripts
         }
 
         // Entity Manager Helper
+        public static T GetComponentDataByEntity<T>(Entity entity) where T : unmanaged, IComponentData
+        {
+            return EntityManager.GetComponentData<T>(entity);
+        }
+
+        public static void SetComponentDataByEntity<T>(Entity entity, T componentData) where T : unmanaged, IComponentData
+        {
+            EntityManager.SetComponentData<T>(entity, componentData);
+        }
+
+        public static bool IsComponentEnabledByEntity<T>(Entity entity) where T : unmanaged, IEnableableComponent
+        {
+            return EntityManager.IsComponentEnabled<T>(entity);
+        }
+
+        public static void SetComponentEnabledByEntity<T>(Entity entity, bool isEnabled) where T : unmanaged, IEnableableComponent
+        {
+            EntityManager.SetComponentEnabled<T>(entity, isEnabled);
+        }
+
         public static NativeArray<T> GetComponentDataArray<T>(AllocatorManager.AllocatorHandle allocator) where T : unmanaged, IComponentData
         {
-            EntityManager entityManager = World.DefaultGameObjectInjectionWorld.EntityManager;
             EntityQuery entityQuery = new EntityQueryBuilder(allocator)
                 .WithAll<T>()
-                .Build(entityManager);
+                .Build(EntityManager);
 
             return entityQuery.ToComponentDataArray<T>(allocator);
         }
 
         public static Entity CreatePathFindingEntity(GameObject gameObject, int pathFindingEntityId, Vector3 initPos)
         {
-            EntityManager entityManager = World.DefaultGameObjectInjectionWorld.EntityManager;
-            Entity entity = entityManager.CreateEntity();
-
-            entityManager.AddComponent<PathFindingRequestTag>(entity);
-            entityManager.SetComponentEnabled<PathFindingRequestTag>(entity, false);
-
-            entityManager.AddComponentData(entity, new PathResultDataId()
+            Entity entity = EntityManager.CreateEntity();
+            EntityManager.AddComponent<PathFindingRequestTag>(entity);
+            EntityManager.SetComponentEnabled<PathFindingRequestTag>(entity, false);
+            EntityManager.AddComponentData(entity, new PathResultDataId()
             {
                 Value = pathFindingEntityId
-            });
-            
-            entityManager.AddComponentData(entity, new PathFindingParams()
+            });          
+            EntityManager.AddComponentData(entity, new PathFindingParams()
             {
                 startPosition = new float2(initPos.x, initPos.y),
                 endPosition = new float2(initPos.x, initPos.y),
                 isPathReady = false,
-            });
-            
-            entityManager.AddComponentData(entity, new PathPositionIndex()
+            });       
+            EntityManager.AddComponentData(entity, new PathPositionIndex()
             {
                 Value = GameGlobalsSystem.PATH_POSITION_INDEX_INVALID
-            });
-            
-            entityManager.AddBuffer<PathPositionBuffer>(entity);
-            
-            entityManager.AddComponentData(entity, new GameObjectPrefab()
+            });        
+            EntityManager.AddBuffer<PathPositionBuffer>(entity);        
+            EntityManager.AddComponentData(entity, new GameObjectPrefab()
             {
                 Value = gameObject
             });
-
             //Debug.Log($"Slime PathFing Entity Created: {entity.Index}");
             return entity;
         }

@@ -77,15 +77,15 @@ namespace Assets.Scripts.Entities.HostileMob
                 return;
 
             // Do pathfinding check conditions here
-            if (!GameGlobalsSystem.EntityManager.IsComponentEnabled<PathFindingRequestTag>(_pathFindingEntity))
+            if (!UtilsClass.IsComponentEnabledByEntity<PathFindingRequestTag>(_pathFindingEntity))
             {
                 var newStartPosition = new float2(_slimeCollider.bounds.center.x, _slimeCollider.bounds.center.y);
                 var newEndPosition = new float2(player.PlayerBoxCollider.bounds.center.x, player.PlayerBoxCollider.bounds.center.y);
 
-                var pathfindingParams = GameGlobalsSystem.EntityManager.GetComponentData<PathFindingParams>(_pathFindingEntity);
+                var pathFindingParams = UtilsClass.GetComponentDataByEntity<PathFindingParams>(_pathFindingEntity);
                 // If start and end positions have not changed, do nothing
-                if (((int)pathfindingParams.startPosition.x == (int)newStartPosition.x && (int)pathfindingParams.startPosition.y == (int)newStartPosition.y)
-                    && ((int)pathfindingParams.endPosition.x == (int)newEndPosition.x && (int)pathfindingParams.endPosition.y == (int)newEndPosition.y))
+                if (((int)pathFindingParams.startPosition.x == (int)newStartPosition.x && (int)pathFindingParams.startPosition.y == (int)newStartPosition.y)
+                    && ((int)pathFindingParams.endPosition.x == (int)newEndPosition.x && (int)pathFindingParams.endPosition.y == (int)newEndPosition.y))
                 {
                     //Debug.Log("Start and End positions have not changed.");
                     return;
@@ -93,9 +93,9 @@ namespace Assets.Scripts.Entities.HostileMob
                 else
                 {
                     // Update start and end positions and set flag to find path
-                    pathfindingParams.startPosition = newStartPosition;
-                    pathfindingParams.endPosition = newEndPosition;
-                    pathfindingParams.isPathReady = false;
+                    pathFindingParams.startPosition = newStartPosition;
+                    pathFindingParams.endPosition = newEndPosition;
+                    pathFindingParams.isPathReady = false;
                 }
 
                 // If the unit is already at the target position, do nothing
@@ -126,8 +126,8 @@ namespace Assets.Scripts.Entities.HostileMob
                 }
 
                 // Send pathfinding request
-                GameGlobalsSystem.EntityManager.SetComponentData(_pathFindingEntity, pathfindingParams);
-                GameGlobalsSystem.EntityManager.SetComponentEnabled<PathFindingRequestTag>(_pathFindingEntity, true);
+                UtilsClass.SetComponentDataByEntity<PathFindingParams>(_pathFindingEntity, pathFindingParams);
+                UtilsClass.SetComponentEnabledByEntity<PathFindingRequestTag>(_pathFindingEntity, true);
                 _isRequestingPath = true;
                 //Debug.Log("Pathfinding request sent");
 
