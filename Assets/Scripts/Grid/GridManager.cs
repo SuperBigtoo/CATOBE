@@ -1,56 +1,67 @@
-using Assets.Scripts;
-using Assets.Scripts.Grid;
+using Assets.ScriptableObjects;
 using Assets.Scripts.PathFinding.DOTS_PathFinding;
 using Unity.Collections;
 using UnityEngine;
-using Grid = Assets.Scripts.Grid.Grid;
 
-public class GridManager : MonoBehaviour
+namespace Assets.Scripts.Grid
 {
-    public int gridWidth;
-    public int gridHeight;
-    public float gridCellSize = 1f;
-    public float originPosX = 0f;
-    public float originPosY = 0f;
-
-    private Grid _grid;
-    private bool _isInitialized = false;
-    [SerializeField] private bool _debugMode = true;
-
-    void Start() { }
-
-    void Update()
+    public class GridManager : MonoBehaviour
     {
-        if (!_debugMode)
-            return;
+        [SerializeField] private GridSO gridData;
+        private int gridWidth;
+        private int gridHeight;
+        private float gridCellSize = 1f;
+        private float originPosX = 0f;
+        private float originPosY = 0f;
+        private Grid _grid;
+        private bool _isInitialized = false;
+        [SerializeField] private bool _debugMode = true;
+        [SerializeField] private bool _useGridDataFromSO = false;
 
-        if (!_isInitialized)
+        void Start() { }
+
+        void Update()
         {
-            NativeArray<TilemapBlobAssetReference> query = UtilsClass.GetComponentDataArray<TilemapBlobAssetReference>(Allocator.Temp);
+            if (!_debugMode)
+                return;
 
-            gridWidth = query[0].Value.Value.size.x;
-            gridHeight = query[0].Value.Value.size.y;
-            originPosX = query[0].Value.Value.originPosition.x;
-            originPosY = query[0].Value.Value.originPosition.y;
+            if (!_isInitialized)
+            {
+                NativeArray<TilemapBlobAssetReference> query = UtilsClass.GetComponentDataArray<TilemapBlobAssetReference>(Allocator.Temp);
 
-            _grid = new(
-                GridSO.CreateInstance(gridWidth, gridHeight, gridCellSize),
-                new Vector3(originPosX, originPosY),
-                query[0].Value.Value.tileTypeArray.ToArray());
+                if (_useGridDataFromSO)
+                {
+                    _grid = new(
+                        gridData,
+                        new Vector3(originPosX, originPosY),
+                        query[0].Value.Value.tileTypeArray.ToArray());
+                }
+                else
+                {
+                    gridWidth = query[0].Value.Value.size.x;
+                    gridHeight = query[0].Value.Value.size.y;
+                    originPosX = query[0].Value.Value.originPosition.x;
+                    originPosY = query[0].Value.Value.originPosition.y;
 
-            query.Dispose();
+                    _grid = new(
+                        GridSO.CreateInstance(gridWidth, gridHeight, gridCellSize),
+                        new Vector3(originPosX, originPosY),
+                        query[0].Value.Value.tileTypeArray.ToArray());
+                }
 
-            _isInitialized = true;
-        }
+                query.Dispose();
+                _isInitialized = true;
+            }
 
-        //if (Input.GetMouseButtonDown(0))
-        //{
-        //    _grid.SetValue(UtilsClass.GetMouseWorldPosition(), 13);
-        //}
+            //if (Input.GetMouseButtonDown(0))
+            //{
+            //    _grid.SetValue(UtilsClass.GetMouseWorldPosition(), 13);
+            //}
 
-        if (Input.GetMouseButtonDown(1))
-        {
-            Debug.Log(_grid.GetValue(UtilsClass.GetMouseWorldPosition()));
+            if (Input.GetMouseButtonDown(1))
+            {
+                Debug.Log(_grid.GetValue(UtilsClass.GetMouseWorldPosition()));
+            }
         }
     }
 }
