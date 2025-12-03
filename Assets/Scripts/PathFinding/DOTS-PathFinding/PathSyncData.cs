@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Assets.Scripts.PathFinding.DOTS_PathFinding
 {
-    public struct PathResultData
+    public struct PathSyncData
     {
         public NativeArray<float2> PathPositions;
         public int PathIndex;

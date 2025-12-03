@@ -8,7 +8,7 @@ namespace Assets.Scripts.PathFinding.ObjectPathFinding
     {
         public Node curNode;
         public Node targetNode;      
-        public AStar aStarPathFinding;
+        public AStarObjectPathFinding aStarPathFinding;
         public List<NodeData> curPath = new();
 
         public Node centerNode;
@@ -17,7 +17,7 @@ namespace Assets.Scripts.PathFinding.ObjectPathFinding
         public PathFindingManager(Vector3 position)
         {
             curNode = GetCurrentNode(position);
-            aStarPathFinding = new AStar();
+            aStarPathFinding = new AStarObjectPathFinding();
         }
 
         // Recommend to use BoxCollider2D.bounds.center or whatever ya use to get the center of the base collider.

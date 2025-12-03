@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Assets.Scripts.PathFinding.ObjectPathFinding
 {
-    public class AStar
+    public class AStarObjectPathFinding
     {
         public List<NodeData> GeneratePath(List<NodeData> nodes, Node start, Node end)
         {

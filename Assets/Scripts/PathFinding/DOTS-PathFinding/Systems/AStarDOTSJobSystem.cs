@@ -1,4 +1,5 @@
 using Assets.Scripts.Systems;
+using System;
 using Unity.Burst;
 using Unity.Collections;
 using Unity.Entities;
@@ -8,10 +9,22 @@ using UnityEngine;
 
 namespace Assets.Scripts.PathFinding.DOTS_PathFinding
 {
-    // The A* Pathfinding System using DOTS and Jobs
+    /// <summary>
+    /// The A* Pathfinding System using DOTS and Jobs
+    /// </summary>
     [BurstCompile]
     public partial struct AStarDOTSJobSystem : ISystem
     {
+        // AStar Pathfinding Constants
+        public const int NODE_OPEN = 1; // Represents an open node in the grid
+        public const int NODE_BLOCK = 0; // Represents a block in the grid
+        public const int NODE_INDEX_INVALID = int.MaxValue; // Represents the start node in the grid
+        public const float MOVE_STRAIGHT_COST = 10f; // Cost for horizontal movement
+        public const float MOVE_DIAGONAL_COST = 14f; // Cost for vertical movement
+        public const float NODE_TILE_OFFSET = 0.5f; // Move Tile Offset
+        public const int PATH_POSITION_INDEX_OFFSET = 1; // Offset for Path Position Index
+        public const int PATH_POSITION_INDEX_INVALID = -1; // Invalid Path Position Index
+
         private EntityQuery _pathRequestQuery;
 
         private ComponentLookup<PathPositionIndex> _pathPositionIndexLookup;
@@ -106,12 +119,12 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
         {
             float minDistance = float.MaxValue;
 
-            int closestNodeIndex = GameGlobalsSystem.NODE_INDEX_INVALID;
+            int closestNodeIndex = NODE_INDEX_INVALID;
             for (int y = 0; y < gridSize.y; y++)
             {
                 for (int x = 0; x < gridSize.x; x++)
                 {
-                    float2 nodePos = new(x + GameGlobalsSystem.NODE_TILE_OFFSET, y + GameGlobalsSystem.NODE_TILE_OFFSET);
+                    float2 nodePos = new(x + NODE_TILE_OFFSET, y + NODE_TILE_OFFSET);
                     float distance = math.distance(currentPos, nodePos);
                     if (distance < minDistance)
                     {
@@ -313,7 +326,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
 
                         // check if the neighbourNode is walkable
                         Node neighbourNode = newPathNodeArray[neighbourNodeIndex];
-                        if (neighbourNode.type == GameGlobalsSystem.NODE_BLOCK)
+                        if (neighbourNode.type == NODE_BLOCK)
                         {
                             // not walkable
                             continue;
@@ -335,30 +348,31 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
                 }
 
                 Node endNode = newPathNodeArray[endNodeIndex];
-                if (endNode.cameFromNodeIndex == GameGlobalsSystem.NODE_INDEX_INVALID)
+                if (endNode.cameFromNodeIndex == NODE_INDEX_INVALID)
                 {
                     // Couldn't find a path
                     //Debug.Log("Couldn't find a path!");
-                    pathIndex.Value = GameGlobalsSystem.PATH_POSITION_INDEX_INVALID;
+                    pathIndex.Value = PATH_POSITION_INDEX_INVALID;
                 }
                 else
                 {
                     // Found a path
                     //Debug.Log("Found a path!");
                     CalculatePath(newPathNodeArray, endNode, pathPositionBuffer);
-                    pathIndex.Value = pathPositionBuffer.Length - (1 + GameGlobalsSystem.PATH_POSITION_INDEX_OFFSET);
+                    pathIndex.Value = pathPositionBuffer.Length - (1 + PATH_POSITION_INDEX_OFFSET);
+                    // Mark path as ready
+                    pathParams.isPathReady = true;
                 }
 
-                // Mark path as ready and update the component data
-                pathParams.isPathReady = true;
+                // Update the component data            
                 PathParamsLookup[entity] = pathParams;
                 PathIndexLookup[entity] = pathIndex;
 
                 // Set request tag to disabled so it won't be processed again next frame
                 EcbWriter.SetComponentEnabled<PathFindingRequestTag>(index, entity, false);
 
-                // Add PathSyncRequestTag to notify the Path Sync System to sync the path to MonoBehaviour world
-                EcbWriter.AddComponent<PathSyncRequestTag>(index, entity);
+                // Set PathSyncRequestTag to notify the Path Sync System to sync the path to MonoBehaviour world
+                EcbWriter.SetComponentEnabled<PathSyncRequestTag>(index, entity, true);
 
                 //Debug.Log($"A* Pathfinding Job completed for Entity: {entity.Index}, Path Length: {pathPositionBuffer.Length}");
 
@@ -376,9 +390,11 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
                 float deltaY = math.abs(a.y - b.y);
                 float remaining = math.abs(deltaX - deltaY);
 
-                return GameGlobalsSystem.MOVE_DIAGONAL_COST * math.min(deltaX, deltaY) + GameGlobalsSystem.MOVE_STRAIGHT_COST * remaining;
+                return MOVE_DIAGONAL_COST * math.min(deltaX, deltaY) + MOVE_STRAIGHT_COST * remaining;
             }
 
+            [Obsolete]
+            // Not used anymore since using MinHeap for open list
             // Get the node index with the lowest F cost from the open list
             private readonly int GetLowestCostFNodeIndex(NativeList<int> openList, NativeArray<Node> pathNodeArray)
             {
@@ -397,7 +413,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
             // Calculate the final path from the end node to the start node
             private readonly void CalculatePath(NativeArray<Node> pathNodeArray, Node endNode, DynamicBuffer<PathPositionBuffer> pathPositionBuffer)
             {
-                if (endNode.cameFromNodeIndex != GameGlobalsSystem.NODE_INDEX_INVALID)
+                if (endNode.cameFromNodeIndex != NODE_INDEX_INVALID)
                 {
                     // If found the path then clear existing path positions
                     pathPositionBuffer.Clear();
@@ -406,7 +422,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
                     // Backtrack from end node to start node, adding each node's position to the path buffer in reverse order
                     // until reaching the start node. the start node's cameFromNodeIndex should be NODE_INDEX_INVALID so the loop ends there
                     Node currentNode = endNode;
-                    while (currentNode.cameFromNodeIndex != GameGlobalsSystem.NODE_INDEX_INVALID)
+                    while (currentNode.cameFromNodeIndex != NODE_INDEX_INVALID)
                     {
                         Node cameFromNode = pathNodeArray[currentNode.cameFromNodeIndex];
                         pathPositionBuffer.Add(new PathPositionBuffer { Value = new float2(cameFromNode.x, cameFromNode.y) });

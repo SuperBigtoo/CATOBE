@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Assets.ScriptableObjects
+namespace Assets.Scripts.ScriptableObjects
 {
     [CreateAssetMenu(menuName = "Scriptable Objects/Systems/Grid")]
     public class GridSO : ScriptableObject

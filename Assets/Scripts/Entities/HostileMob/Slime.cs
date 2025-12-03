@@ -24,7 +24,7 @@ namespace Assets.Scripts.Entities.HostileMob
         private Animator _slimeAnimator;
 
         // Pathfinding variables
-        [SerializeField] private int _pathFindingEntityId;
+        [SerializeField] private int _pathSyncDataId;
         [SerializeField] private Entity _pathFindingEntity;
         private readonly float _checkInterval = 0.2f; // 1 check per 12 frames at 60 FPS
         private float _checkTimer;
@@ -44,8 +44,8 @@ namespace Assets.Scripts.Entities.HostileMob
             _currentPath = new List<Vector2>();
 
             // Initialize DOTS Pathfinding components
-            _pathFindingEntityId = PathResultDataBridge.Instance.EntityCount;         
-            _pathFindingEntity = UtilsClass.CreatePathFindingEntity(gameObject, _pathFindingEntityId, _slimeCollider.bounds.center);
+            _pathSyncDataId = PathSyncDataBridge.Instance.EntityCount;         
+            _pathFindingEntity = UtilsClass.CreatePathFindingEntity(gameObject, _pathSyncDataId, _slimeCollider.bounds.center);
         }
 
         // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -117,8 +117,8 @@ namespace Assets.Scripts.Entities.HostileMob
 
                 // Check if start or end positions are on blocked nodes
                 ref BlobArray<Node> tileNodeArray = ref tilemapBlobAssets[0].Value.Value.tileNodeArray;
-                if (tileNodeArray[AStarDOTSJobSystem.CalculateIndex((int)newStartPosition.x, (int)newStartPosition.y, gridSize.x)].type == GameGlobalsSystem.NODE_BLOCK
-                    || tileNodeArray[AStarDOTSJobSystem.CalculateIndex((int)newEndPosition.x, (int)newEndPosition.y, gridSize.x)].type == GameGlobalsSystem.NODE_BLOCK)
+                if (tileNodeArray[AStarDOTSJobSystem.CalculateIndex((int)newStartPosition.x, (int)newStartPosition.y, gridSize.x)].type == AStarDOTSJobSystem.NODE_BLOCK
+                    || tileNodeArray[AStarDOTSJobSystem.CalculateIndex((int)newEndPosition.x, (int)newEndPosition.y, gridSize.x)].type == AStarDOTSJobSystem.NODE_BLOCK)
                 {
                     //Debug.Log("Start or End position is on a blocked node.");
                     tilemapBlobAssets.Dispose();
@@ -137,7 +137,7 @@ namespace Assets.Scripts.Entities.HostileMob
 
         private void CopyPathIfReady()
         {
-            var pathData = PathResultDataBridge.Instance.PathResultDatas[_pathFindingEntityId];
+            var pathData = PathSyncDataBridge.Instance.PathSyncDataList[_pathSyncDataId];
             if (!pathData.PathPositions.IsCreated)
             {
                 //Debug.Log("Path not ready yet.");
@@ -177,7 +177,7 @@ namespace Assets.Scripts.Entities.HostileMob
 
         private void PathFollowMoving()
         {
-            int index = _currentPathIndex > GameGlobalsSystem.PATH_POSITION_INDEX_INVALID ? _currentPathIndex : 0;
+            int index = _currentPathIndex > AStarDOTSJobSystem.PATH_POSITION_INDEX_INVALID ? _currentPathIndex : 0;
             if (index >= _currentPath.Count || _currentPath.Count == 0)
             {
                 isMoving = false;
@@ -192,10 +192,10 @@ namespace Assets.Scripts.Entities.HostileMob
 
             if (Vector3.Distance(new Vector2(_slimeCollider.bounds.center.x, _slimeCollider.bounds.center.y), targetPos) <= 0.5f)
             {
-                if (_currentPathIndex > GameGlobalsSystem.PATH_POSITION_INDEX_INVALID)
+                if (_currentPathIndex > AStarDOTSJobSystem.PATH_POSITION_INDEX_INVALID)
                     _currentPathIndex--;
 
-                if (_currentPathIndex == GameGlobalsSystem.PATH_POSITION_INDEX_INVALID)
+                if (_currentPathIndex == AStarDOTSJobSystem.PATH_POSITION_INDEX_INVALID)
                 {
                     _currentPath.Clear();
                 }

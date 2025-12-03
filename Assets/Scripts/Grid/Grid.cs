@@ -1,4 +1,4 @@
-using Assets.ScriptableObjects;
+using Assets.Scripts.ScriptableObjects;
 using UnityEngine;
 
 namespace Assets.Scripts.Grid

@@ -91,14 +91,16 @@ namespace Assets.Scripts
             return entityQuery.ToComponentDataArray<T>(allocator);
         }
 
-        public static Entity CreatePathFindingEntity(GameObject gameObject, int pathFindingEntityId, Vector3 initPos)
+        public static Entity CreatePathFindingEntity(GameObject gameObject, int pathSyncDataId, Vector3 initPos)
         {
             Entity entity = EntityManager.CreateEntity();
             EntityManager.AddComponent<PathFindingRequestTag>(entity);
             EntityManager.SetComponentEnabled<PathFindingRequestTag>(entity, false);
+            EntityManager.AddComponent<PathSyncRequestTag>(entity);
+            EntityManager.SetComponentEnabled<PathSyncRequestTag>(entity, false);
             EntityManager.AddComponentData(entity, new PathResultDataId()
             {
-                Value = pathFindingEntityId
+                Value = pathSyncDataId
             });          
             EntityManager.AddComponentData(entity, new PathFindingParams()
             {
@@ -108,13 +110,14 @@ namespace Assets.Scripts
             });       
             EntityManager.AddComponentData(entity, new PathPositionIndex()
             {
-                Value = GameGlobalsSystem.PATH_POSITION_INDEX_INVALID
+                Value = AStarDOTSJobSystem.PATH_POSITION_INDEX_INVALID
             });        
             EntityManager.AddBuffer<PathPositionBuffer>(entity);        
             EntityManager.AddComponentData(entity, new GameObjectPrefab()
             {
                 Value = gameObject
             });
+
             //Debug.Log($"Slime PathFing Entity Created: {entity.Index}");
             return entity;
         }

@@ -10,33 +10,22 @@ namespace Assets.Scripts.Systems
 {
     [UpdateInGroup(typeof(InitializationSystemGroup))]
     public partial class GameGlobalsSystem : SystemBase
-    {
-        // AStar Pathfinding Constants
-        public const int NODE_OPEN = 1; // Represents an open node in the grid
-        public const int NODE_BLOCK = 0; // Represents a block in the grid
-        public const int NODE_INDEX_INVALID = int.MaxValue; // Represents the start node in the grid
-        public const float MOVE_STRAIGHT_COST = 10f; // Cost for horizontal movement
-        public const float MOVE_DIAGONAL_COST = 14f; // Cost for vertical movement
-        public const float NODE_TILE_OFFSET = 0.5f; // Move Tile Offset
-        public const int PATH_POSITION_INDEX_OFFSET = 1; // Offset for Path Position Index
-        public const int PATH_POSITION_INDEX_INVALID = -1; // Invalid Path Position Index
-
+    {   
         // Default EntityManager
         public static new EntityManager EntityManager { get => World.DefaultGameObjectInjectionWorld.EntityManager; }
 
-        protected override void OnCreate()
-        {
-            // Create Player Move Direction Singleton
-            CreatePlayerMoveDirectionSigleton();
-        }
+        protected override void OnCreate() { }
 
         protected override void OnStartRunning()
         {
+            // Create Player Move Direction Singleton
+            CreatePlayerMoveDirectionSigleton();
+
             // Create Tilemap Blob Asset Reference Singleton
             CreatingTilemapBlobAssetReference();
 
             // Initialize Path Result Data Bridge after creating mobs
-            PathResultDataBridge.Instance.Initialze();
+            PathSyncDataBridge.Instance.Initialze();
         }
 
         protected override void OnUpdate() { }
@@ -48,7 +37,7 @@ namespace Assets.Scripts.Systems
             // Dispose of singleton entities and their resources
             DisposeSingletonEntity<TilemapBlobAssetReference>();
             DisposeSingletonEntity<PlayerMoveDirection>();
-            PathResultDataBridge.Instance.Clear();
+            PathSyncDataBridge.Instance.Clear();
         }
 
         private void DisposeSingletonEntity<T>() where T : unmanaged, ICleanupComponentData, IDisposable
@@ -98,9 +87,9 @@ namespace Assets.Scripts.Systems
                 {
                     Node pathNode = new()
                     {
-                        x = x + NODE_TILE_OFFSET,
-                        y = y + NODE_TILE_OFFSET,
-                        cameFromNodeIndex = NODE_INDEX_INVALID,
+                        x = x + AStarDOTSJobSystem.NODE_TILE_OFFSET,
+                        y = y + AStarDOTSJobSystem.NODE_TILE_OFFSET,
+                        cameFromNodeIndex = AStarDOTSJobSystem.NODE_INDEX_INVALID,
                         index = AStarDOTSJobSystem.CalculateIndex(x, y, gridSize.x)
                     };
                     pathNode.type = tileTypeArrayBuilder[pathNode.index];

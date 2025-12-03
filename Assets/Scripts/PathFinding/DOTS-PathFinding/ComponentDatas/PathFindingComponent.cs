@@ -56,7 +56,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
     /// <summary>
     /// This tag is used to mark entities that need their pathfinding results synchronized back to managed code.
     /// </summary>
-    public struct PathSyncRequestTag : IComponentData { }
+    public struct PathSyncRequestTag : IComponentData, IEnableableComponent { }
 
     /// <summary>
     /// This component stores the index of the path data for an entity.

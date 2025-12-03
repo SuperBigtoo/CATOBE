@@ -7,8 +7,8 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
 {
     public class TilemapSingleton : MonoBehaviour
     {
-        private const int NODE_OPEN = GameGlobalsSystem.NODE_OPEN;
-        private const int NODE_BLOCK = GameGlobalsSystem.NODE_BLOCK;
+        private const int NODE_OPEN = AStarDOTSJobSystem.NODE_OPEN;
+        private const int NODE_BLOCK = AStarDOTSJobSystem.NODE_BLOCK;
 
         [SerializeField] private GridLayout gridLayout;
         [SerializeField] private Tilemap nodeGound;
