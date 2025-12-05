@@ -42,7 +42,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
                 _pathSyncDataList[i] = new PathSyncData();
             }
 
-            //Debug.Log($"PathResultDataBridge initialized with {_entityCount} entities.");
+            //Debug.Log($"PathSyncDataBridge initialized with {_entityCount} entities.");
         }
 
         /// <summary>
@@ -59,6 +59,8 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
 
             if (_pathSyncDataList.IsCreated)
                 _pathSyncDataList.Dispose();
+
+            //Debug.Log("PathSyncDataBridge cleared and disposed.");
         }
     }
 }

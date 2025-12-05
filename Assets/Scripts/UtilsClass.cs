@@ -1,5 +1,5 @@
 ﻿using Assets.Scripts.PathFinding.DOTS_PathFinding;
-using Assets.Scripts.Systems;
+using System;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -13,7 +13,7 @@ namespace Assets.Scripts
         public static EntityManager EntityManager { get => World.DefaultGameObjectInjectionWorld.EntityManager; }
 
         // Create Text in the World
-        public static TextMesh CreateWorldText(string text, Transform parent = null, Vector3 localPosition = default(Vector3), int fontSize = 40, float scale = 1f, Color? color = null, TextAnchor textAnchor = TextAnchor.UpperLeft, TextAlignment textAlignment = TextAlignment.Left, int sortingOrder = sortingOrderDefault)
+        public static TextMesh CreateWorldText(string text, Transform parent = null, Vector3 localPosition = default, int fontSize = 40, float scale = 1f, Color? color = null, TextAnchor textAnchor = TextAnchor.UpperLeft, TextAlignment textAlignment = TextAlignment.Left, int sortingOrder = sortingOrderDefault)
         {
             if (color == null) color = Color.white;
             return CreateWorldText(parent, text, localPosition, fontSize, scale, (Color)color, textAnchor, textAlignment, sortingOrder);
@@ -91,6 +91,21 @@ namespace Assets.Scripts
             return entityQuery.ToComponentDataArray<T>(allocator);
         }
 
+        // Dispose Singleton Entity
+        public static void DisposeSingletonEntity<T>() where T : unmanaged, ICleanupComponentData, IDisposable
+        {
+            var query = EntityManager.CreateEntityQuery(typeof(T));
+            if (query.HasSingleton<T>())
+            {
+                var componentData = query.GetSingleton<T>();
+                componentData.Dispose();
+                EntityManager.DestroyEntity(query.GetSingletonEntity());
+            }
+
+            //Debug.Log($"Disposed Singleton Entity of type {typeof(T)}");
+        }
+
+        // Create PathFinding Entity
         public static Entity CreatePathFindingEntity(GameObject gameObject, int pathSyncDataId, Vector3 initPos)
         {
             Entity entity = EntityManager.CreateEntity();

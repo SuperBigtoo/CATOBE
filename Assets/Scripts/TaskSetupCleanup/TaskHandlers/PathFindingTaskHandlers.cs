@@ -1,0 +1,37 @@
+﻿using Assets.Scripts.TaskSetupCleanup.Tasks;
+
+namespace Assets.Scripts.TaskSetupCleanup.TaskHandlers
+{
+    public class PathFindingSetupHandler : TaskHandler
+    {
+        private ITask _pathFindingSetupTask;
+
+        public override void Handle()
+        {
+            // Initialize the pathfinding tasks
+            _pathFindingSetupTask = new TaskRoot();
+            _pathFindingSetupTask.SetNext(new CreateTilemapBlobAssetTask());
+            _pathFindingSetupTask.SetNext(new InitializePathSyncDataTask());
+            _pathFindingSetupTask.Execute();
+
+            // Call the next handler in the chain
+            base.Handle();
+        }
+    }
+
+    public class PathFindingCleanupHandler : TaskHandler
+    {
+        private ITask _pathFindingDisposeTask;
+        public override void Handle()
+        {
+            // Initialize the pathfinding dispose tasks
+            _pathFindingDisposeTask = new TaskRoot();
+            _pathFindingDisposeTask.SetNext(new DisposeTilemapBlobAssetTask());
+            _pathFindingDisposeTask.SetNext(new DisposePathSyncDataTask());
+            _pathFindingDisposeTask.Execute();
+
+            // Call the next handler in the chain
+            base.Handle();
+        }
+    }
+}
