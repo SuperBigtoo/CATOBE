@@ -80,7 +80,7 @@ namespace Assets.Scripts.Entities.HostileMob
             if (!UtilsClass.IsComponentEnabledByEntity<PathFindingRequestTag>(_pathFindingEntity))
             {
                 var newStartPosition = new float2(_slimeCollider.bounds.center.x, _slimeCollider.bounds.center.y);
-                var newEndPosition = new float2(player.PlayerBoxCollider.bounds.center.x, player.PlayerBoxCollider.bounds.center.y);
+                var newEndPosition = new float2(player.PlayerBoxCollider.bounds.center.x, player.PlayerBoxCollider.bounds.max.y);
 
                 var pathFindingParams = UtilsClass.GetComponentDataByEntity<PathFindingParams>(_pathFindingEntity);
                 var gridSize = TilemapSingleton.Instance.GridSize;
