@@ -7,6 +7,10 @@ using UnityEngine;
 
 namespace Assets.Scripts.Systems
 {
+    /// <summary>
+    /// System responsible for managing global game state singletons and their lifecycle such as
+    /// - Task Cleanup Handlers: PathFindingCleanupHandler
+    /// </summary>
     [UpdateInGroup(typeof(InitializationSystemGroup))]
     public partial class GameGlobalsSystem : SystemBase
     {   
@@ -29,6 +33,9 @@ namespace Assets.Scripts.Systems
 
         protected override void OnUpdate() { }
 
+        /// <summary>
+        /// OnStopRunning is called when the scene changes or domain reloads too
+        /// </summary>
         protected override void OnStopRunning()
         {
             // Dispose of singleton entities and their resources
@@ -41,7 +48,14 @@ namespace Assets.Scripts.Systems
 
         protected override void OnDestroy() { }
 
-        // Generic method to dispose of singleton entities, this one gonna be used only in GameGlobalsSystem
+        /// <summary>
+        /// Disposes the singleton component of type <typeparamref name="T"/> and removes it from the entity manager.
+        /// </summary>
+        /// <remarks>This method is intended for use within the GameGlobalsSystem to clean up singleton
+        /// entities that require explicit disposal. It first disposes the singleton component's resources and then
+        /// removes the component from its entity. If the singleton does not exist, no action is taken.</remarks>
+        /// <typeparam name="T">The type of the singleton component to dispose. Must be unmanaged, implement <see
+        /// cref="ICleanupComponentData"/>, and <see cref="IDisposable"/>.</typeparam>
         private void DisposeSingletonEntity<T>() where T : unmanaged, ICleanupComponentData, IDisposable
         {
             // Dispose of the singleton component's value and remove the singleton component entity

@@ -61,27 +61,61 @@ namespace Assets.Scripts
             return worldPosition;
         }
 
+
         // Entity Manager Helper
+        /// <summary>
+        /// Retrieves the component data of the specified type for a given entity.
+        /// </summary>
+        /// <typeparam name="T">The type of component data to retrieve. Must be an unmanaged type that implements IComponentData.</typeparam>
+        /// <param name="entity">The entity from which to retrieve the component data.</param>
+        /// <returns>The component data of type T associated with the specified entity.</returns>
         public static T GetComponentDataByEntity<T>(Entity entity) where T : unmanaged, IComponentData
         {
             return EntityManager.GetComponentData<T>(entity);
         }
 
+        /// <summary>
+        /// Sets the value of a component of type T for the specified entity.
+        /// </summary>
+        /// <remarks>If the entity does not have a component of type T, this method may throw an
+        /// exception. Ensure that the entity has the required component before calling this method.</remarks>
+        /// <typeparam name="T">The type of component data to set. Must be an unmanaged type that implements IComponentData.</typeparam>
+        /// <param name="entity">The entity for which to set the component data.</param>
+        /// <param name="componentData">The new value to assign to the component of type T on the specified entity.</param>
         public static void SetComponentDataByEntity<T>(Entity entity, T componentData) where T : unmanaged, IComponentData
         {
             EntityManager.SetComponentData<T>(entity, componentData);
         }
 
+        /// <summary>
+        /// Determines whether the specified component type is enabled on the given entity.
+        /// </summary>
+        /// <typeparam name="T">The type of component to check. Must be an unmanaged type that implements IEnableableComponent.</typeparam>
+        /// <param name="entity">The entity for which to check if the component is enabled.</param>
+        /// <returns>true if the component of type T is enabled on the specified entity; otherwise, false.</returns>
         public static bool IsComponentEnabledByEntity<T>(Entity entity) where T : unmanaged, IEnableableComponent
         {
             return EntityManager.IsComponentEnabled<T>(entity);
         }
 
+        /// <summary>
+        /// Enables or disables the specified component type for the given entity.
+        /// </summary>
+        /// <typeparam name="T">The type of component to enable or disable. Must be an unmanaged type that implements IEnableableComponent.</typeparam>
+        /// <param name="entity">The entity for which to set the enabled state of the component.</param>
+        /// <param name="isEnabled">true to enable the component; false to disable it.</param>
         public static void SetComponentEnabledByEntity<T>(Entity entity, bool isEnabled) where T : unmanaged, IEnableableComponent
         {
             EntityManager.SetComponentEnabled<T>(entity, isEnabled);
         }
 
+        /// <summary>
+        /// Creates a native array containing the component data of type T for all entities matching the query.
+        /// </summary>
+        /// <typeparam name="T">The type of component data to retrieve. Must be an unmanaged type that implements IComponentData.</typeparam>
+        /// <param name="allocator">The allocator to use for the returned native array.</param>
+        /// <returns>A NativeArray containing the component data of type T for all matching entities. The array will be empty if
+        /// no entities match the query.</returns>
         public static NativeArray<T> GetComponentDataArray<T>(AllocatorManager.AllocatorHandle allocator) where T : unmanaged, IComponentData
         {
             EntityQuery entityQuery = new EntityQueryBuilder(allocator)
@@ -92,6 +126,13 @@ namespace Assets.Scripts
         }
 
         // Dispose Singleton Entity
+        /// <summary>
+        /// Disposes and destroys the singleton entity containing a component of type T, if it exists.
+        /// </summary>
+        /// <remarks>This method should be used to clean up singleton entities that hold disposable
+        /// resources. If no singleton entity of type T exists, the method performs no action.</remarks>
+        /// <typeparam name="T">The type of the singleton component to dispose and remove. Must be unmanaged, implement
+        /// ICleanupComponentData, and IDisposable.</typeparam>
         public static void DisposeSingletonEntity<T>() where T : unmanaged, ICleanupComponentData, IDisposable
         {
             var query = EntityManager.CreateEntityQuery(typeof(T));
@@ -106,6 +147,22 @@ namespace Assets.Scripts
         }
 
         // Create PathFinding Entity
+        /// <summary>
+        /// Creates a new entity configured for pathfinding operations and associates it with the specified game object
+        /// and path synchronization data.
+        /// </summary>
+        /// <remarks>The created entity includes components for pathfinding requests, path
+        /// synchronization, and position tracking. The pathfinding and synchronization request tags are initially
+        /// disabled. Callers are responsible for enabling these components when appropriate to trigger pathfinding or
+        /// synchronization operations.</remarks>
+        /// <param name="gameObject">The game object to associate with the created entity. This object is used as a reference for instantiating
+        /// or tracking the entity in the game world.</param>
+        /// <param name="pathSyncDataId">The identifier for the path synchronization data to be assigned to the entity. This value is used to link
+        /// the entity with its corresponding pathfinding result data.</param>
+        /// <param name="initPos">The initial position of the entity in world coordinates. This position is used to initialize the entity's
+        /// pathfinding parameters.</param>
+        /// <returns>An entity configured with the necessary components for pathfinding and path synchronization. The entity is
+        /// ready to be processed by the pathfinding system.</returns> 
         public static Entity CreatePathFindingEntity(GameObject gameObject, int pathSyncDataId, Vector3 initPos)
         {
             Entity entity = EntityManager.CreateEntity();
