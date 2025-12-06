@@ -52,17 +52,6 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
                 if (curTile == openTile)
                 {
                     TileNodes[index++] = NODE_OPEN; // Open node
-
-                    // Get world position of the tile
-                    //Vector3 worldPos = nodeGound.CellToWorld(pos);
-
-                    // Offset by half a cell to center it
-                    //Vector3 cellSize = nodeGound.layoutGrid.cellSize;
-                    //Vector3 centeredPos = worldPos + new Vector3(cellSize.x / 2f, cellSize.y / 2f, 0f);
-
-                    // Instantiate node at centered world position
-                    //Node node = Instantiate(nodePrefab, centeredPos, Quaternion.identity);
-                    //nodeList.Add(node);
                 }
                 else if (curTile == blockTile)
                 {

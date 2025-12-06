@@ -83,9 +83,11 @@ namespace Assets.Scripts.Entities.HostileMob
                 var newEndPosition = new float2(player.PlayerBoxCollider.bounds.center.x, player.PlayerBoxCollider.bounds.center.y);
 
                 var pathFindingParams = UtilsClass.GetComponentDataByEntity<PathFindingParams>(_pathFindingEntity);
+                var gridSize = TilemapSingleton.Instance.GridSize;
+
                 // If start and end positions have not changed, do nothing
-                if (((int)pathFindingParams.startPosition.x == (int)newStartPosition.x && (int)pathFindingParams.startPosition.y == (int)newStartPosition.y)
-                    && ((int)pathFindingParams.endPosition.x == (int)newEndPosition.x && (int)pathFindingParams.endPosition.y == (int)newEndPosition.y))
+                if (AStarDOTSJobSystem.CalculateIndex((int)newStartPosition.x, (int)newStartPosition.y, gridSize.x)
+                    == AStarDOTSJobSystem.CalculateIndex((int)newEndPosition.x, (int)newEndPosition.y, gridSize.x))
                 {
                     //Debug.Log("Start and End positions have not changed.");
                     return;
@@ -106,22 +108,19 @@ namespace Assets.Scripts.Entities.HostileMob
                 }
 
                 // Check if start position is inside the grid
-                var tilemapBlobAssets = UtilsClass.GetComponentDataArray<TilemapBlobAssetReference>(Allocator.Temp);
-                var gridSize = tilemapBlobAssets[0].Value.Value.size;
+                
                 if (!AStarDOTSJobSystem.IsPositionInsideGrid(newEndPosition, gridSize))
                 {
                     //Debug.Log("Target position is outside the grid.");
-                    tilemapBlobAssets.Dispose();
                     return;
                 }
 
                 // Check if start or end positions are on blocked nodes
-                ref BlobArray<Node> tileNodeArray = ref tilemapBlobAssets[0].Value.Value.tileNodeArray;
-                if (tileNodeArray[AStarDOTSJobSystem.CalculateIndex((int)newStartPosition.x, (int)newStartPosition.y, gridSize.x)].type == AStarDOTSJobSystem.NODE_BLOCK
-                    || tileNodeArray[AStarDOTSJobSystem.CalculateIndex((int)newEndPosition.x, (int)newEndPosition.y, gridSize.x)].type == AStarDOTSJobSystem.NODE_BLOCK)
+                var tileNodeArray = TilemapSingleton.Instance.TileNodes;
+                if (tileNodeArray[AStarDOTSJobSystem.CalculateIndex((int)newStartPosition.x, (int)newStartPosition.y, gridSize.x)] == AStarDOTSJobSystem.NODE_BLOCK
+                    || tileNodeArray[AStarDOTSJobSystem.CalculateIndex((int)newEndPosition.x, (int)newEndPosition.y, gridSize.x)] == AStarDOTSJobSystem.NODE_BLOCK)
                 {
                     //Debug.Log("Start or End position is on a blocked node.");
-                    tilemapBlobAssets.Dispose();
                     return;
                 }
 
@@ -130,8 +129,6 @@ namespace Assets.Scripts.Entities.HostileMob
                 UtilsClass.SetComponentEnabledByEntity<PathFindingRequestTag>(_pathFindingEntity, true);
                 _isRequestingPath = true;
                 //Debug.Log("Pathfinding request sent");
-
-                tilemapBlobAssets.Dispose();
             }
         }
 
