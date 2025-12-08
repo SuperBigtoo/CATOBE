@@ -1,0 +1,204 @@
+﻿using System.Collections.Generic;
+using Unity.Entities;
+using Unity.Mathematics;
+using UnityEngine;
+
+namespace Assets.Scripts.PathFinding.DOTS_PathFinding
+{
+    [RequireComponent(typeof(BoxCollider2D))]
+    [RequireComponent(typeof(Rigidbody2D))]
+    /// <summary>
+    /// MonoBehaviour that interfaces with the DOTS-based pathfinding system.
+    /// Manages pathfinding requests, synchronizes computed paths from DOTS to MonoBehaviour state,
+    /// and moves the unit along the received path using its <see cref="Rigidbody2D"/>.
+    /// </summary>
+    public class UnitPathfinder : MonoBehaviour
+    {
+        private BoxCollider2D _boxCollider;
+        private Rigidbody2D _rigidbody;
+
+        // Pathfinding variables
+        /// <summary>
+        /// Current index into the path list indicating the next waypoint to move toward.
+        /// Decrements as waypoints are reached.
+        /// </summary>
+        [SerializeField] private int _currentPathIndex;
+
+        /// <summary>
+        /// The current path represented as an ordered list of world-space positions (waypoints).
+        /// Populated from the DOTS pathfinding result.
+        /// </summary>
+        [SerializeField] private List<Vector2> _currentPath;
+
+        /// <summary>
+        /// Indicates whether a pathfinding request has been sent and the component is awaiting a computed path.
+        /// </summary>
+        [SerializeField] private bool _isRequestingPath = false;
+
+        /// <summary>
+        /// The identifier used to synchronize path data between this MonoBehaviour and the DOTS side via <see cref="PathSyncDataBridge"/>.
+        /// </summary>
+        [SerializeField] private int _pathSyncDataId;
+
+        /// <summary>
+        /// The DOTS entity representing this unit in the pathfinding system.
+        /// </summary>
+        private Entity _pathfinderEntity;
+
+        private readonly float _checkInterval = 0.2f; // 1 check per 12 frames at 60 FPS
+        private float _checkTimer;
+
+        void Awake()
+        {
+            _boxCollider = GetComponent<BoxCollider2D>();
+            _rigidbody = GetComponent<Rigidbody2D>();
+
+            // Initialize DOTS Pathfinding components
+            _checkTimer = _checkInterval;
+            _currentPath = new List<Vector2>();
+            _pathSyncDataId = PathSyncDataBridge.Instance.EntityCount;
+            _pathfinderEntity = UtilsClass.CreatePathfindingEntity(gameObject, _pathSyncDataId, _boxCollider.bounds.center);
+        }
+
+        /// <summary>
+        /// Initiates a pathfinding request toward the specified target position if all conditions for pathfinding are
+        /// met.
+        /// </summary>
+        /// <remarks>This method performs several checks before sending a pathfinding request, including
+        /// verifying that the target position is within the grid, is not blocked, and is different from the current
+        /// position. If the unit is already at the target position or the request conditions are not met, no
+        /// pathfinding request is sent. The method should be called periodically to update the pathfinding target as
+        /// needed.</remarks>
+        /// <param name="targetVector3">The target position in world coordinates to which the pathfinding algorithm should attempt to find a path.</param>
+        public void CalculatePathFinding(Vector3 targetVector3)
+        {
+            _checkTimer -= Time.deltaTime;
+            if (_checkTimer > 0f)
+                return;
+
+            _checkTimer = _checkInterval;
+
+            // Do pathfinding check conditions here
+            if (!UtilsClass.IsComponentEnabledByEntity<PathfindingRequestTag>(_pathfinderEntity))
+            {
+                var newStartPosition = new float2(_boxCollider.bounds.center.x, _boxCollider.bounds.center.y);
+                var newEndPosition = new float2(targetVector3.x, targetVector3.y);
+
+                var pathFindingParams = UtilsClass.GetComponentDataByEntity<PathfindingParams>(_pathfinderEntity);
+                var gridSize = TilemapInitializer.Instance.GridSize;
+
+                // If start and end positions have not changed, do nothing
+                if (AstarDOTSJobSystem.CalculateIndex((int)newStartPosition.x, (int)newStartPosition.y, gridSize.x)
+                    == AstarDOTSJobSystem.CalculateIndex((int)newEndPosition.x, (int)newEndPosition.y, gridSize.x))
+                {
+                    //Debug.Log("Start and End positions have not changed.");
+                    return;
+                }
+                else
+                {
+                    // Update start and end positions and set flag to find path
+                    pathFindingParams.startPosition = newStartPosition;
+                    pathFindingParams.endPosition = newEndPosition;
+                    pathFindingParams.isPathReady = false;
+                }
+
+                // If the unit is already at the target position, do nothing
+                if (math.distance(newStartPosition, newEndPosition) <= 0.75f)
+                {
+                    //Debug.Log("Already at target position.");
+                    return;
+                }
+
+                // Check if start position is inside the grid
+
+                if (!AstarDOTSJobSystem.IsPositionInsideGrid(newEndPosition, gridSize))
+                {
+                    //Debug.Log("Target position is outside the grid.");
+                    return;
+                }
+
+                // Check if start or end positions are on blocked nodes
+                var tileNodeArray = TilemapInitializer.Instance.TileNodes;
+                if (tileNodeArray[AstarDOTSJobSystem.CalculateIndex((int)newStartPosition.x, (int)newStartPosition.y, gridSize.x)] == AstarDOTSJobSystem.NODE_BLOCK
+                    || tileNodeArray[AstarDOTSJobSystem.CalculateIndex((int)newEndPosition.x, (int)newEndPosition.y, gridSize.x)] == AstarDOTSJobSystem.NODE_BLOCK)
+                {
+                    //Debug.Log("Start or End position is on a blocked node.");
+                    return;
+                }
+
+                // Send pathfinding request
+                UtilsClass.SetComponentDataByEntity<PathfindingParams>(_pathfinderEntity, pathFindingParams);
+                UtilsClass.SetComponentEnabledByEntity<PathfindingRequestTag>(_pathfinderEntity, true);
+                _isRequestingPath = true;
+                //Debug.Log("Pathfinding request sent");
+            }
+        }
+
+        /// <summary>
+        /// Copies the calculated path from the DOTS pathfinding system to the MonoBehaviour when the path is ready.
+        /// </summary>
+        public void CopyPathIfReady()
+        {
+            if (!_isRequestingPath)
+            {
+                //Debug.Log("Not requesting path.");
+                return;
+            }
+
+            var pathData = PathSyncDataBridge.Instance.PathSyncDataList[_pathSyncDataId];
+            if (!pathData.PathPositions.IsCreated)
+            {
+                //Debug.Log("Path not ready yet.");
+                return;
+            }        
+
+            if (pathData.IsPathReady)
+            {
+                // Copy path to local variables
+                _currentPath.Clear();
+                for (int i = 0; i < pathData.PathPositions.Length; i++)
+                {
+                    _currentPath.Add(pathData.PathPositions[i]);
+                }
+                _currentPathIndex = pathData.PathIndex;
+                //Debug.Log("Copying path from DOTS to MonoBehaviour.");
+                _isRequestingPath = false;              
+            }
+        }
+
+        /// <summary>
+        /// Moves the object along its current path at the specified speed, updating its velocity and path index as it
+        /// approaches each waypoint.
+        /// </summary>
+        /// <remarks>If the object reaches the current waypoint, the path index is decremented and the
+        /// path is cleared when all waypoints have been reached. The object's velocity is set to zero if there are no
+        /// waypoints to follow.</remarks>
+        /// <param name="movingSpeed">The speed at which the object moves along the path, in units per second. Must be non-negative.</param>
+        /// <returns>true if the object is actively following the path; otherwise, false if the path is empty or completed.</returns>
+        public bool PathFollowMoving(float movingSpeed)
+        {
+            int index = _currentPathIndex > AstarDOTSJobSystem.PATH_POSITION_INDEX_INVALID ? _currentPathIndex : 0;
+            if (index >= _currentPath.Count || _currentPath.Count == 0)
+            {
+                _rigidbody.linearVelocity = Vector2.zero;
+                return false;
+            }
+
+            Vector2 pathPos = _currentPath[index];
+            Vector3 targetPos = new(pathPos.x, pathPos.y);
+            Vector2 targetDir = (Vector2)targetPos - (Vector2)transform.position;
+            targetDir = targetDir.normalized;
+
+            if (Vector3.Distance(new Vector2(_boxCollider.bounds.center.x, _boxCollider.bounds.center.y), targetPos) <= 0.5f)
+            {
+                if (_currentPathIndex > AstarDOTSJobSystem.PATH_POSITION_INDEX_INVALID) _currentPathIndex--;
+
+                if (_currentPathIndex == AstarDOTSJobSystem.PATH_POSITION_INDEX_INVALID) _currentPath.Clear();
+            }
+            else
+                _rigidbody.linearVelocity = targetDir * movingSpeed;
+
+            return true;
+        }
+    }
+}

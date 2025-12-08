@@ -4,10 +4,19 @@ using UnityEngine.Tilemaps;
 
 namespace Assets.Scripts.PathFinding.DOTS_PathFinding
 {
-    public class TilemapSingleton : MonoBehaviour
+    /// <summary>
+    /// Provides initialization and configuration for a grid-based tilemap, including node states and grid dimensions,
+    /// for use in pathfinding or tile-based systems.
+    /// </summary>
+    /// <remarks>This class manages the setup of tile nodes and grid size based on the associated Unity
+    /// Tilemap and configuration. It exposes properties for accessing the origin position, grid size, and node states,
+    /// and provides a singleton instance for global access. The tilemap is initialized either from the scene or with
+    /// test data, depending on configuration. This class is intended to be attached to a Unity GameObject and used in
+    /// conjunction with pathfinding or grid-based logic.</remarks>
+    public class TilemapInitializer : MonoBehaviour
     {
-        private const int NODE_OPEN = AStarDOTSJobSystem.NODE_OPEN;
-        private const int NODE_BLOCK = AStarDOTSJobSystem.NODE_BLOCK;
+        private const int NODE_OPEN = AstarDOTSJobSystem.NODE_OPEN;
+        private const int NODE_BLOCK = AstarDOTSJobSystem.NODE_BLOCK;
 
         [SerializeField] private GridLayout gridLayout;
         [SerializeField] private Tilemap nodeGound;
@@ -25,7 +34,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
                 NODE_OPEN, NODE_OPEN, NODE_OPEN, NODE_OPEN, NODE_OPEN,
             };
 
-        public static TilemapSingleton Instance { get; private set; }
+        public static TilemapInitializer Instance { get; private set; }
 
         void Awake()
         {

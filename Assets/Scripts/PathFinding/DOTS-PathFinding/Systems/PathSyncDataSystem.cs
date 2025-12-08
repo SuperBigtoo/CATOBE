@@ -9,7 +9,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
     /// <summary>
     /// Syncs pathfinding results from ECS back to managed PathResultData structures
     /// </summary>
-    [UpdateAfter(typeof(AStarDOTSJobSystem))]
+    [UpdateAfter(typeof(AstarDOTSJobSystem))]
     public partial class PathSyncDataSystem : SystemBase
     {
         protected override void OnUpdate()
@@ -24,9 +24,9 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
                 pathBuffer,
                 entity)
                 in SystemAPI.Query<
-                    RefRO<PathResultDataId>,
+                    RefRO<PathSyncDataId>,
                     RefRO<PathPositionIndex>,
-                    RefRO<PathFindingParams>,
+                    RefRO<PathfindingParams>,
                     DynamicBuffer<PathPositionBuffer>>().WithAll<PathSyncRequestTag>().WithEntityAccess())
             {
                 // Sync the path data back to the managed PathResultData array

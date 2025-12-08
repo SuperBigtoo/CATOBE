@@ -9,12 +9,12 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
     /// <summary>
     /// This tag is used to identify entities that are involved in pathfinding.
     /// </summary>
-    public struct PathFindingRequestTag : IComponentData, IEnableableComponent { }
+    public struct PathfindingRequestTag : IComponentData, IEnableableComponent { }
 
     /// <summary>
     /// This component holds the parameters for a pathfinding request.
     /// </summary>
-    public struct PathFindingParams : IComponentData
+    public struct PathfindingParams : IComponentData
     {
         /// <summary>
         /// The starting position for the pathfinding request.
@@ -61,7 +61,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
     /// <summary>
     /// This component stores the index of the path data for an entity.
     /// </summary>
-    public struct PathResultDataId : IComponentData
+    public struct PathSyncDataId : IComponentData
     {
         /// <summary>
         /// The index of the path data.

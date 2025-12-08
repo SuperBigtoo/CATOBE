@@ -146,7 +146,7 @@ namespace Assets.Scripts
             //Debug.Log($"Disposed Singleton Entity of type {typeof(T)}");
         }
 
-        // Create PathFinding Entity
+        // Create Pathfinding Entity
         /// <summary>
         /// Creates a new entity configured for pathfinding operations and associates it with the specified game object
         /// and path synchronization data.
@@ -163,18 +163,18 @@ namespace Assets.Scripts
         /// pathfinding parameters.</param>
         /// <returns>An entity configured with the necessary components for pathfinding and path synchronization. The entity is
         /// ready to be processed by the pathfinding system.</returns> 
-        public static Entity CreatePathFindingEntity(GameObject gameObject, int pathSyncDataId, Vector3 initPos)
+        public static Entity CreatePathfindingEntity(GameObject gameObject, int pathSyncDataId, Vector3 initPos)
         {
             Entity entity = EntityManager.CreateEntity();
-            EntityManager.AddComponent<PathFindingRequestTag>(entity);
-            EntityManager.SetComponentEnabled<PathFindingRequestTag>(entity, false);
+            EntityManager.AddComponent<PathfindingRequestTag>(entity);
+            EntityManager.SetComponentEnabled<PathfindingRequestTag>(entity, false);
             EntityManager.AddComponent<PathSyncRequestTag>(entity);
             EntityManager.SetComponentEnabled<PathSyncRequestTag>(entity, false);
-            EntityManager.AddComponentData(entity, new PathResultDataId()
+            EntityManager.AddComponentData(entity, new PathSyncDataId()
             {
                 Value = pathSyncDataId
             });          
-            EntityManager.AddComponentData(entity, new PathFindingParams()
+            EntityManager.AddComponentData(entity, new PathfindingParams()
             {
                 startPosition = new float2(initPos.x, initPos.y),
                 endPosition = new float2(initPos.x, initPos.y),
@@ -182,7 +182,7 @@ namespace Assets.Scripts
             });       
             EntityManager.AddComponentData(entity, new PathPositionIndex()
             {
-                Value = AStarDOTSJobSystem.PATH_POSITION_INDEX_INVALID
+                Value = AstarDOTSJobSystem.PATH_POSITION_INDEX_INVALID
             });        
             EntityManager.AddBuffer<PathPositionBuffer>(entity);        
             EntityManager.AddComponentData(entity, new GameObjectPrefab()

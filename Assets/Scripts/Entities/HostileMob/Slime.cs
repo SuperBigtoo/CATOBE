@@ -1,11 +1,6 @@
 using Assets.Scripts.PathFinding.DOTS_PathFinding;
 using Assets.Scripts.Entities.Player;
-using Assets.Scripts.Systems;
-using System.Collections.Generic;
 using System.Linq;
-using Unity.Collections;
-using Unity.Entities;
-using Unity.Mathematics;
 using UnityEngine;
 
 namespace Assets.Scripts.Entities.HostileMob
@@ -13,6 +8,7 @@ namespace Assets.Scripts.Entities.HostileMob
     [RequireComponent(typeof(Rigidbody2D))]
     [RequireComponent(typeof(BoxCollider2D))]
     [RequireComponent(typeof(Animator))]
+    [RequireComponent(typeof(UnitPathfinder))]
     public class Slime : MonoBehaviour
     {
         public bool isAllowedToMove = false;
@@ -24,14 +20,7 @@ namespace Assets.Scripts.Entities.HostileMob
         private Animator _slimeAnimator;
 
         // Pathfinding variables
-        [SerializeField] private int _pathSyncDataId;
-        [SerializeField] private Entity _pathFindingEntity;
-        private readonly float _checkInterval = 0.2f; // 1 check per 12 frames at 60 FPS
-        private float _checkTimer;
-        private bool _isRequestingPath = false;
-
-        [SerializeField] private List<Vector2> _currentPath;
-        [SerializeField] private int _currentPathIndex;
+        private UnitPathfinder _unitPathfinder;
 
         // Awake is called when the script instance is being loaded before any Start functions
         void Awake()
@@ -39,36 +28,15 @@ namespace Assets.Scripts.Entities.HostileMob
             _slimeRigidbody = GetComponent<Rigidbody2D>();
             _slimeCollider = GetComponent<BoxCollider2D>();
             _slimeAnimator = GetComponent<Animator>();
-
-            _checkTimer = _checkInterval;
-            _currentPath = new List<Vector2>();
-
-            // Initialize DOTS Pathfinding components
-            _pathSyncDataId = PathSyncDataBridge.Instance.EntityCount;         
-            _pathFindingEntity = UtilsClass.CreatePathFindingEntity(gameObject, _pathSyncDataId, _slimeCollider.bounds.center);
+            _unitPathfinder = GetComponent<UnitPathfinder>();
         }
 
         // Start is called once before the first execution of Update after the MonoBehaviour is created
-        void Start()
-        {
-            
-        }
+        void Start() { }
 
         // Update is called once per frame
         void Update()
         {
-            CalculatePathFinding();
-            CopyPathIfReady();
-        }
-
-        private void CalculatePathFinding()
-        {          
-            _checkTimer -= Time.deltaTime;
-            if (_checkTimer > 0f)
-                return;
-
-            _checkTimer = _checkInterval; // roughly every ~12 frames at 60fps
-
             if (!isAllowedToMove)
                 return;
 
@@ -76,92 +44,8 @@ namespace Assets.Scripts.Entities.HostileMob
             if (player == null)
                 return;
 
-            // Do pathfinding check conditions here
-            if (!UtilsClass.IsComponentEnabledByEntity<PathFindingRequestTag>(_pathFindingEntity))
-            {
-                var newStartPosition = new float2(_slimeCollider.bounds.center.x, _slimeCollider.bounds.center.y);
-                var newEndPosition = new float2(player.PlayerBoxCollider.bounds.center.x, player.PlayerBoxCollider.bounds.max.y);
-
-                var pathFindingParams = UtilsClass.GetComponentDataByEntity<PathFindingParams>(_pathFindingEntity);
-                var gridSize = TilemapSingleton.Instance.GridSize;
-
-                // If start and end positions have not changed, do nothing
-                if (AStarDOTSJobSystem.CalculateIndex((int)newStartPosition.x, (int)newStartPosition.y, gridSize.x)
-                    == AStarDOTSJobSystem.CalculateIndex((int)newEndPosition.x, (int)newEndPosition.y, gridSize.x))
-                {
-                    //Debug.Log("Start and End positions have not changed.");
-                    return;
-                }
-                else
-                {
-                    // Update start and end positions and set flag to find path
-                    pathFindingParams.startPosition = newStartPosition;
-                    pathFindingParams.endPosition = newEndPosition;
-                    pathFindingParams.isPathReady = false;
-                }
-
-                // If the unit is already at the target position, do nothing
-                if (math.distance(newStartPosition, newEndPosition) <= 0.75f)
-                {
-                    //Debug.Log("Already at target position.");
-                    return;
-                }
-
-                // Check if start position is inside the grid
-                
-                if (!AStarDOTSJobSystem.IsPositionInsideGrid(newEndPosition, gridSize))
-                {
-                    //Debug.Log("Target position is outside the grid.");
-                    return;
-                }
-
-                // Check if start or end positions are on blocked nodes
-                var tileNodeArray = TilemapSingleton.Instance.TileNodes;
-                if (tileNodeArray[AStarDOTSJobSystem.CalculateIndex((int)newStartPosition.x, (int)newStartPosition.y, gridSize.x)] == AStarDOTSJobSystem.NODE_BLOCK
-                    || tileNodeArray[AStarDOTSJobSystem.CalculateIndex((int)newEndPosition.x, (int)newEndPosition.y, gridSize.x)] == AStarDOTSJobSystem.NODE_BLOCK)
-                {
-                    //Debug.Log("Start or End position is on a blocked node.");
-                    return;
-                }
-
-                // Send pathfinding request
-                UtilsClass.SetComponentDataByEntity<PathFindingParams>(_pathFindingEntity, pathFindingParams);
-                UtilsClass.SetComponentEnabledByEntity<PathFindingRequestTag>(_pathFindingEntity, true);
-                _isRequestingPath = true;
-                //Debug.Log("Pathfinding request sent");
-            }
-        }
-
-        private void CopyPathIfReady()
-        {
-            var pathData = PathSyncDataBridge.Instance.PathSyncDataList[_pathSyncDataId];
-            if (!pathData.PathPositions.IsCreated)
-            {
-                //Debug.Log("Path not ready yet.");
-                return;
-            }
-
-            if (!_isRequestingPath)
-            {
-                //Debug.Log("Not requesting path.");
-                return;
-            }
-
-            if (pathData.IsPathReady)
-            {         
-                // Copy path to local variables
-                _currentPath.Clear();
-                for (int i = 0; i < pathData.PathPositions.Length; i++)
-                {
-                    _currentPath.Add(pathData.PathPositions[i]);
-                }
-                _currentPathIndex = pathData.PathIndex;
-
-                // Reset requesting flag
-                _isRequestingPath = false;
-
-                //Debug.Log("Copying path from DOTS to MonoBehaviour.");
-            }
+            _unitPathfinder.CalculatePathFinding(player.PlayerBoxCollider.bounds.center);
+            _unitPathfinder.CopyPathIfReady();
         }
 
         void FixedUpdate()
@@ -169,39 +53,7 @@ namespace Assets.Scripts.Entities.HostileMob
             if (!isAllowedToMove)
                 return;
 
-            PathFollowMoving();
-        }
-
-        private void PathFollowMoving()
-        {
-            int index = _currentPathIndex > AStarDOTSJobSystem.PATH_POSITION_INDEX_INVALID ? _currentPathIndex : 0;
-            if (index >= _currentPath.Count || _currentPath.Count == 0)
-            {
-                isMoving = false;
-                _slimeRigidbody.linearVelocity = Vector2.zero;
-                return;
-            }
-
-            Vector2 pathPos = _currentPath[index];
-            Vector3 targetPos = new(pathPos.x, pathPos.y);
-            Vector2 targetDir = (Vector2)targetPos - (Vector2)transform.position;
-            targetDir = targetDir.normalized;
-
-            if (Vector3.Distance(new Vector2(_slimeCollider.bounds.center.x, _slimeCollider.bounds.center.y), targetPos) <= 0.5f)
-            {
-                if (_currentPathIndex > AStarDOTSJobSystem.PATH_POSITION_INDEX_INVALID)
-                    _currentPathIndex--;
-
-                if (_currentPathIndex == AStarDOTSJobSystem.PATH_POSITION_INDEX_INVALID)
-                {
-                    _currentPath.Clear();
-                }
-            }
-            else
-            {
-                isMoving = true;
-                _slimeRigidbody.linearVelocity = targetDir * movingSpeed;
-            }
+            _unitPathfinder.PathFollowMoving(movingSpeed);
         }
     }
 }

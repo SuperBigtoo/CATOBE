@@ -13,7 +13,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
     /// The A* Pathfinding System using DOTS and Jobs
     /// </summary>
     [BurstCompile]
-    public partial struct AStarDOTSJobSystem : ISystem
+    public partial struct AstarDOTSJobSystem : ISystem
     {
         // AStar Pathfinding Constants
         public const int NODE_OPEN = 1; // Represents an open node in the grid
@@ -28,7 +28,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
         private EntityQuery _pathRequestQuery;
 
         private ComponentLookup<PathPositionIndex> _pathPositionIndexLookup;
-        private ComponentLookup<PathFindingParams> _pathfindingParamsLookup;
+        private ComponentLookup<PathfindingParams> _pathfindingParamsLookup;
         private BufferLookup<PathPositionBuffer> _pathPositionBufferLookup;
 
         private const float _timeInterval = 0.2f; // 0.2f: 1 check per 12 frames at 60 FPS;
@@ -37,11 +37,11 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
         public void OnCreate(ref SystemState state)
         {
             _pathRequestQuery = SystemAPI.QueryBuilder()
-                .WithAll<PathFindingRequestTag, PathFindingParams, PathPositionIndex, PathPositionBuffer>()
+                .WithAll<PathfindingRequestTag, PathfindingParams, PathPositionIndex, PathPositionBuffer>()
                 .Build();
 
             _pathPositionIndexLookup = state.GetComponentLookup<PathPositionIndex>(false);
-            _pathfindingParamsLookup = state.GetComponentLookup<PathFindingParams>(false);
+            _pathfindingParamsLookup = state.GetComponentLookup<PathfindingParams>(false);
             _pathPositionBufferLookup = state.GetBufferLookup<PathPositionBuffer>(false);
         }
 
@@ -71,7 +71,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
             var ecbSingleton = SystemAPI.GetSingleton<EndSimulationEntityCommandBufferSystem.Singleton>();
             var ecbWriter = ecbSingleton.CreateCommandBuffer(state.WorldUnmanaged).AsParallelWriter();
 
-            AStarDOTSJob aStarJob = new()
+            AstarDOTSJob aStarJob = new()
             {
                 Entities = entities,
                 EcbWriter = ecbWriter,
@@ -186,12 +186,12 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
 
         // The A* Pathfinding Job
         [BurstCompile]
-        public struct AStarDOTSJob : IJobParallelFor
+        public struct AstarDOTSJob : IJobParallelFor
         {
             [ReadOnly] public NativeArray<Entity> Entities;
             [ReadOnly] public BlobAssetReference<TilemapCellBounds> BlobRef;
 
-            [NativeDisableParallelForRestriction] public ComponentLookup<PathFindingParams> PathParamsLookup;
+            [NativeDisableParallelForRestriction] public ComponentLookup<PathfindingParams> PathParamsLookup;
             [NativeDisableParallelForRestriction] public ComponentLookup<PathPositionIndex> PathIndexLookup;
             [NativeDisableParallelForRestriction] public BufferLookup<PathPositionBuffer> PathBufferLookup;
 
@@ -200,7 +200,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
             public void Execute(int index)
             {
                 Entity entity = Entities[index];
-                PathFindingParams pathParams = PathParamsLookup[entity];
+                PathfindingParams pathParams = PathParamsLookup[entity];
                 PathPositionIndex pathIndex = PathIndexLookup[entity];
                 DynamicBuffer<PathPositionBuffer> pathPositionBuffer = PathBufferLookup[entity];
 
@@ -369,7 +369,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
                 PathIndexLookup[entity] = pathIndex;
 
                 // Set request tag to disabled so it won't be processed again next frame
-                EcbWriter.SetComponentEnabled<PathFindingRequestTag>(index, entity, false);
+                EcbWriter.SetComponentEnabled<PathfindingRequestTag>(index, entity, false);
 
                 // Set PathSyncRequestTag to notify the Path Sync System to sync the path to MonoBehaviour world
                 EcbWriter.SetComponentEnabled<PathSyncRequestTag>(index, entity, true);
