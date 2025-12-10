@@ -70,7 +70,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
         /// pathfinding request is sent. The method should be called periodically to update the pathfinding target as
         /// needed.</remarks>
         /// <param name="targetVector3">The target position in world coordinates to which the pathfinding algorithm should attempt to find a path.</param>
-        public void CalculatePathFinding(Vector3 targetVector3)
+        public void CalculatePathFinding(float targetPosX, float targetPosY)
         {
             _checkTimer -= Time.deltaTime;
             if (_checkTimer > 0f)
@@ -82,7 +82,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
             if (!UtilsClass.IsComponentEnabledByEntity<PathfindingRequestTag>(_pathfinderEntity))
             {
                 var newStartPosition = new float2(_boxCollider.bounds.center.x, _boxCollider.bounds.center.y);
-                var newEndPosition = new float2(targetVector3.x, targetVector3.y);
+                var newEndPosition = new float2(targetPosX, targetPosY);
 
                 var pathFindingParams = UtilsClass.GetComponentDataByEntity<PathfindingParams>(_pathfinderEntity);
                 var gridSize = TilemapInitializer.Instance.GridSize;
@@ -103,7 +103,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
                 }
 
                 // If the unit is already at the target position, do nothing
-                if (math.distance(newStartPosition, newEndPosition) <= 0.75f)
+                if (math.distance(newStartPosition, newEndPosition) <= 0.8f)
                 {
                     //Debug.Log("Already at target position.");
                     return;
@@ -189,7 +189,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
             Vector2 targetDir = (Vector2)targetPos - (Vector2)transform.position;
             targetDir = targetDir.normalized;
 
-            if (Vector3.Distance(new Vector2(_boxCollider.bounds.center.x, _boxCollider.bounds.center.y), targetPos) <= 0.5f)
+            if (Vector3.Distance(new Vector2(_boxCollider.bounds.center.x, _boxCollider.bounds.center.y), targetPos) <= 0.25f)
             {
                 if (_currentPathIndex > AstarDOTSJobSystem.PATH_POSITION_INDEX_INVALID) _currentPathIndex--;
 
