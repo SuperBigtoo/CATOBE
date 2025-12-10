@@ -117,15 +117,6 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
                     return;
                 }
 
-                // Check if start or end positions are on blocked nodes
-                var tileNodeArray = TilemapInitializer.Instance.TileNodes;
-                if (tileNodeArray[AstarDOTSJobSystem.CalculateIndex((int)newStartPosition.x, (int)newStartPosition.y, gridSize.x)] == AstarDOTSJobSystem.NODE_BLOCK
-                    || tileNodeArray[AstarDOTSJobSystem.CalculateIndex((int)newEndPosition.x, (int)newEndPosition.y, gridSize.x)] == AstarDOTSJobSystem.NODE_BLOCK)
-                {
-                    //Debug.Log("Start or End position is on a blocked node.");
-                    return;
-                }
-
                 // Send pathfinding request
                 UtilsClass.SetComponentDataByEntity<PathfindingParams>(_pathfinderEntity, pathFindingParams);
                 UtilsClass.SetComponentEnabledByEntity<PathfindingRequestTag>(_pathfinderEntity, true);
@@ -189,7 +180,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
             Vector2 targetDir = (Vector2)targetPos - (Vector2)transform.position;
             targetDir = targetDir.normalized;
 
-            if (Vector3.Distance(new Vector2(_boxCollider.bounds.center.x, _boxCollider.bounds.center.y), targetPos) <= 0.25f)
+            if (Vector3.Distance(new Vector2(_boxCollider.bounds.center.x, _boxCollider.bounds.center.y), targetPos) <= 0.5f)
             {
                 if (_currentPathIndex > AstarDOTSJobSystem.PATH_POSITION_INDEX_INVALID) _currentPathIndex--;
 

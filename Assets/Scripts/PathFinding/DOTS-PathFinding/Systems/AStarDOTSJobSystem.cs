@@ -234,7 +234,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
 
                 // 3.) make an segment area to limit the pathfinding search area
                 // create new grid size
-                int2 gridSizeNew = new int2(TR.x - DL.x + 1, TR.y - DL.y + 1);
+                int2 gridSizeNew = new(TR.x - DL.x + 1, TR.y - DL.y + 1);
                 //Debug.Log($"gridSizeNew: {gridSizeNew}");
 
                 // create new tile array
@@ -285,7 +285,12 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
                 var closedList = new NativeArray<bool>(newPathNodeArray.Length, Allocator.Temp, NativeArrayOptions.ClearMemory);
 
                 int endNodeIndex = CalculateReferenceIndex(endPos, DL, gridSize, gridSizeNew);
+                Node endNode = newPathNodeArray[endNodeIndex];
+                endNode.type = NODE_OPEN; // make sure the end node is walkable
+                newPathNodeArray[endNodeIndex] = endNode;
+
                 Node startNode = newPathNodeArray[CalculateReferenceIndex(startPos, DL, gridSize, gridSizeNew)];
+                startNode.type = NODE_OPEN; // make sure the start node is walkable
                 startNode.gCost = 0;
                 newPathNodeArray[startNode.index] = startNode;
 
@@ -347,7 +352,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
                     }
                 }
 
-                Node endNode = newPathNodeArray[endNodeIndex];
+                endNode = newPathNodeArray[endNodeIndex];
                 if (endNode.cameFromNodeIndex == NODE_INDEX_INVALID)
                 {
                     // Couldn't find a path

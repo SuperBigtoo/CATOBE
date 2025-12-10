@@ -44,10 +44,7 @@ namespace Assets.Scripts.Entities.HostileMob
             if (player == null)
                 return;
 
-            _unitPathfinder.CalculatePathFinding(
-                player.PlayerBoxCollider.bounds.center.x,
-                player.PlayerBoxCollider.bounds.min.y
-                );
+            _unitPathfinder.CalculatePathFinding(player.PlayerBoxCollider.bounds.center.x, player.PlayerBoxCollider.bounds.center.y);
             _unitPathfinder.CopyPathIfReady();
         }
 
