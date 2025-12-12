@@ -10,15 +10,15 @@ namespace Assets.Scripts.Entities.Player
     [RequireComponent(typeof(BoxCollider2D))]
     public class PlayerCharacter : MonoBehaviour
     {              
-        public Node curNode;
-
         public BoxCollider2D PlayerBoxCollider { get; private set; }
         public Rigidbody2D PlayerRigidbody { get; private set; }
         public Animator PlayerAnimator { get; private set; }
 
         [SerializeField] private float _movingSpeed = 3f;
         [SerializeField] private Vector2 _velocity = Vector2.zero;
+
         [SerializeField] private bool _isMoving;
+        [SerializeField] private bool _isAttacking;
 
         void Awake()
         {
@@ -39,6 +39,9 @@ namespace Assets.Scripts.Entities.Player
         // This method processes player inputs and updates the velocity vector
         private void ProcessInputs()
         {
+            var playerMoveDir = UtilsClass.GetComponentDataArray<PlayerMoveDirection>(Allocator.Temp);
+            _velocity = new Vector2(playerMoveDir[0].Value.x, playerMoveDir[0].Value.y).normalized;
+
             //// Get input from WASD or arrow keys
             //float moveX = Input.GetAxisRaw("Horizontal");
             //float moveY = Input.GetAxisRaw("Vertical");
@@ -48,11 +51,18 @@ namespace Assets.Scripts.Entities.Player
 
             // Update animation parameters
             _isMoving = _velocity.magnitude > 0;
+            _isAttacking = Input.GetMouseButton(0); // Left mouse button for attack
 
             // Set Animator parameters
-            PlayerAnimator.SetBool("isMoving", _isMoving);
-            PlayerAnimator.SetBool("isMovingUp", _isMoving && _velocity.y > 0);
-            PlayerAnimator.SetBool("isMovingDown", _isMoving && _velocity.y < 0);
+            PlayerAnimator.SetBool("IsMoving", _isMoving);
+            
+            PlayerAnimator.SetFloat("MovementX", _velocity.x);
+            PlayerAnimator.SetFloat("MovementY", _velocity.y);
+
+            PlayerAnimator.SetBool("IsAttacking", _isAttacking);
+            PlayerAnimator.SetBool("IsNormalAttack", _isAttacking);
+
+            playerMoveDir.Dispose();
         }
 
         // FixedUpdate is called every fixed framerate frame, if the MonoBehaviour is enabled
@@ -64,15 +74,8 @@ namespace Assets.Scripts.Entities.Player
         // This method handles player movement and animation
         private void Movement()
         {
-            var playerMoveDir = UtilsClass.GetComponentDataArray<PlayerMoveDirection>(Allocator.Temp);
-            _velocity = new Vector2(playerMoveDir[0].Value.x, playerMoveDir[0].Value.y).normalized;
-
             // Update the player's linear velocity instead of the obsolete velocity property
             PlayerRigidbody.linearVelocity = new Vector2(_velocity.x, _velocity.y) * _movingSpeed;
-
-            // Update the player's position based on the Rigidbody2D's position
-            //curNode = PathFindingManager.GetCurrentNode(myCollider.bounds.center);
-            playerMoveDir.Dispose();
         }
 
         // This method is called when the collider attached to this GameObject collides with another collider
