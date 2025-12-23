@@ -13,8 +13,8 @@ GameObject:
   - component: {fileID: 4249476043907403376}
   - component: {fileID: 2813588170672684010}
   - component: {fileID: 746744112064765951}
-  - component: {fileID: 3668474924333679394}
   - component: {fileID: 3592127642385219372}
+  - component: {fileID: 4090428827386893715}
   m_Layer: 7
   m_Name: PlayerObjectBase
   m_TagString: Player
@@ -181,22 +181,6 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
---- !u!114 &3668474924333679394
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5963462478469512996}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0bc0f01fd089ae8478fdc32a74a65c7b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  _movingSpeed: 5
-  _velocity: {x: 0, y: 0}
-  _isMoving: 0
-  _isAttacking: 0
 --- !u!114 &3592127642385219372
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -249,3 +233,21 @@ MonoBehaviour:
     RefIds:
     - rid: -2
       type: {class: , ns: , asm: }
+--- !u!114 &4090428827386893715
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5963462478469512996}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0bc0f01fd089ae8478fdc32a74a65c7b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Assets.Scripts.Entities.Player.PlayerCharacter
+  GameInputSystemSO: {fileID: 11400000, guid: 3c3299e2b0bf79645b422f0f070e3b38, type: 2}
+  _movingSpeed: 5
+  _isMoving: 0
+  _isAttacking: 0
+  _attackCooldownInterval: 0.5
+  _attackCooldownTimer: 0

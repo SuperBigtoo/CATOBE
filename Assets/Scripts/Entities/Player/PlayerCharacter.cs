@@ -1,6 +1,8 @@
 using Assets.Scripts.ComponentDatas;
 using Assets.Scripts.PathFinding.DOTS_PathFinding;
+using Assets.Scripts.Systems;
 using Unity.Collections;
+using Unity.VisualScripting;
 using UnityEngine;
 
 namespace Assets.Scripts.Entities.Player
@@ -9,74 +11,128 @@ namespace Assets.Scripts.Entities.Player
     [RequireComponent(typeof(Animator))]
     [RequireComponent(typeof(CapsuleCollider2D))]
     public class PlayerCharacter : MonoBehaviour
-    {              
+    {
         public CapsuleCollider2D PlayerBoxCollider { get; private set; }
         public Rigidbody2D PlayerRigidbody { get; private set; }
         public Animator PlayerAnimator { get; private set; }
 
-        [SerializeField] private float _movingSpeed = 3f;
-        [SerializeField] private Vector2 _velocity = Vector2.zero;
+        [Header("InputSystem SO")]
+        public GameInputSystemSO GameInputSystemSO;
 
+        [Header("Movement")]
+        private Vector2 _moveInput = Vector2.zero;
+        [SerializeField] private float _movingSpeed = 5f;      
         [SerializeField] private bool _isMoving;
-        [SerializeField] private bool _isAttacking;
+
+        [Header("Attack")]
+        [SerializeField] private bool _isAttacking = false;
+        [SerializeField] private float _attackCooldownInterval = 0.5f;
+        [SerializeField] private float _attackCooldownTimer = 0f;
 
         void Awake()
         {
             PlayerBoxCollider = GetComponent<CapsuleCollider2D>();
             PlayerRigidbody = GetComponent<Rigidbody2D>();
-            PlayerAnimator = GetComponent<Animator>();         
+            PlayerAnimator = GetComponent<Animator>();
         }
 
         // Start is called once before the first execution of Update after the MonoBehaviour is created
         void Start() { }
 
+        void OnEnable()
+        {
+            SubscribeGameInputEvent();
+        }
+
+        void OnDisable()
+        {
+            UnsubscribeGameInputEvent();
+        }
+
+        #region Game Input Event Subscription
+
+        private void SubscribeGameInputEvent()
+        {
+            GameInputSystemSO.OnMoveEvent += OnMove;
+            GameInputSystemSO.OnAttackEvent += OnAttack;
+        }
+
+        private void UnsubscribeGameInputEvent()
+        {
+            GameInputSystemSO.OnMoveEvent -= OnMove;
+            GameInputSystemSO.OnAttackEvent -= OnAttack;
+        }
+
+        private void OnMove(Vector2 direction)
+        {
+            _moveInput = direction.normalized;
+        }
+
+        private void OnAttack()
+        {
+            if (!_isAttacking)
+            {
+                _isAttacking = true;
+                PlayerAnimator.SetTrigger("noah_attack_normal");
+            }
+        }
+
+        #endregion
+
         // Update is called once per frame
         void Update()
         {
-            ProcessInputs();
-        }
-
-        // This method processes player inputs and updates the velocity vector
-        private void ProcessInputs()
-        {
-            var playerMoveDir = UtilsClass.GetComponentDataArray<PlayerMoveDirection>(Allocator.Temp);
-            _velocity = new Vector2(playerMoveDir[0].Value.x, playerMoveDir[0].Value.y).normalized;
-
-            //// Get input from WASD or arrow keys
-            //float moveX = Input.GetAxisRaw("Horizontal");
-            //float moveY = Input.GetAxisRaw("Vertical");
-
-            // Normalize movement vector to prevent faster diagonal movement
-            //_velocity = new Vector2(moveX, moveY).normalized;
-
-            // Update animation parameters
-            _isMoving = _velocity.magnitude > 0;
-            _isAttacking = Input.GetMouseButton(0); // Left mouse button for attack
-
-            // Set Animator parameters
-            PlayerAnimator.SetBool("IsMoving", _isMoving);
-            
-            PlayerAnimator.SetFloat("MovementX", _velocity.x);
-            PlayerAnimator.SetFloat("MovementY", _velocity.y);
-
-            PlayerAnimator.SetBool("IsAttacking", _isAttacking);
-            PlayerAnimator.SetBool("IsNormalAttack", _isAttacking);
-
-            playerMoveDir.Dispose();
+            UpdateAnimation();
+            UpdateAttackCooldown();
         }
 
         // FixedUpdate is called every fixed framerate frame, if the MonoBehaviour is enabled
         void FixedUpdate()
         {
-            Movement();
+            UpdateMovementInput();
+        }
+
+        #region Update Methods
+
+        // This method updates the player's animation based on movement and attack states
+        private void UpdateAnimation()
+        {
+            // Update animation parameters
+            PlayerAnimator.SetBool("IsMoving", _isMoving);
+            PlayerAnimator.SetFloat("MovementX", _moveInput.x);
+            PlayerAnimator.SetFloat("MovementY", _moveInput.y);
+        }
+
+        private void UpdateAttackCooldown()
+        {
+            if (_isAttacking)
+            {
+                _attackCooldownTimer += Time.deltaTime;
+                if (_attackCooldownTimer >= _attackCooldownInterval)
+                {
+                    _isAttacking = false;
+                    _attackCooldownTimer = 0f;
+                }
+            }
         }
 
         // This method handles player movement and animation
-        private void Movement()
+        private void UpdateMovementInput()
         {
+            if (_isAttacking)
+            {
+                // Prevent movement while attacking
+                PlayerRigidbody.linearVelocity = Vector2.zero;
+                return;
+            }
+
+            _isMoving = _moveInput.magnitude > 0;
+
             // Update the player's linear velocity instead of the obsolete velocity property
-            PlayerRigidbody.linearVelocity = new Vector2(_velocity.x, _velocity.y) * _movingSpeed;
+            PlayerRigidbody.linearVelocity = new Vector2(_moveInput.x, _moveInput.y) * _movingSpeed;
         }
+
+        #endregion
 
         // This method is called when the collider attached to this GameObject collides with another collider
         void OnCollisionEnter2D(Collision2D collision)

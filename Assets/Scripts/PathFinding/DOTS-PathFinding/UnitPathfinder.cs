@@ -55,7 +55,6 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
             _boxCollider = GetComponent<CapsuleCollider2D>();
             _rigidbody = GetComponent<Rigidbody2D>();
 
-
             // Initialize DOTS Pathfinding components
             _checkTimer = _checkInterval;
             _currentPath = new List<Vector2>();

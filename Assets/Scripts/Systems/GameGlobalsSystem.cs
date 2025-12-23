@@ -28,7 +28,7 @@ namespace Assets.Scripts.Systems
         protected override void OnStartRunning()
         {
             // Create Player Move Direction Singleton
-            CreatePlayerMoveDirectionSigleton();
+            //CreatePlayerMoveDirectionSigleton();
         }
 
         protected override void OnUpdate() { }
@@ -75,14 +75,14 @@ namespace Assets.Scripts.Systems
         //});
 
         // Create singleton entity with PlayerMoveDirection component
-        private void CreatePlayerMoveDirectionSigleton()
-        {
-            EntityManager.CreateSingleton(new PlayerMoveDirection
-            {
-                Value = float2.zero
-            });
+        //private void CreatePlayerMoveDirectionSigleton()
+        //{
+        //    EntityManager.CreateSingleton(new PlayerMoveDirection
+        //    {
+        //        Value = float2.zero
+        //    });
 
-            //Debug.Log("PlayerMoveDirection singleton created.");
-        }
+        //    //Debug.Log("PlayerMoveDirection singleton created.");
+        //}
     }
 }
