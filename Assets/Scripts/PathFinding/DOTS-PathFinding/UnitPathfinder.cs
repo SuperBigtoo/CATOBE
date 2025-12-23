@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Assets.Scripts.PathFinding.DOTS_PathFinding
 {
-    [RequireComponent(typeof(BoxCollider2D))]
+    [RequireComponent(typeof(CapsuleCollider2D))]
     [RequireComponent(typeof(Rigidbody2D))]
     /// <summary>
     /// MonoBehaviour that interfaces with the DOTS-based pathfinding system.
@@ -14,10 +14,11 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
     /// </summary>
     public class UnitPathfinder : MonoBehaviour
     {
-        private BoxCollider2D _boxCollider;
+        private CapsuleCollider2D _boxCollider;
         private Rigidbody2D _rigidbody;
 
         // Pathfinding variables
+        [Header("Pathfinding")]
         /// <summary>
         /// Current index into the path list indicating the next waypoint to move toward.
         /// Decrements as waypoints are reached.
@@ -45,13 +46,15 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
         /// </summary>
         private Entity _pathfinderEntity;
 
+        [SerializeField] private float _distanceThreshold = 0.6f; // Distance threshold to consider a waypoint reached
         private readonly float _checkInterval = 0.2f; // 1 check per 12 frames at 60 FPS
         private float _checkTimer;
 
         void Awake()
         {
-            _boxCollider = GetComponent<BoxCollider2D>();
+            _boxCollider = GetComponent<CapsuleCollider2D>();
             _rigidbody = GetComponent<Rigidbody2D>();
+
 
             // Initialize DOTS Pathfinding components
             _checkTimer = _checkInterval;
@@ -103,17 +106,25 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
                 }
 
                 // If the unit is already at the target position, do nothing
-                if (math.distance(newStartPosition, newEndPosition) <= 0.8f)
+                if (math.distance(newStartPosition, newEndPosition) <= _distanceThreshold)
                 {
                     //Debug.Log("Already at target position.");
                     return;
                 }
 
                 // Check if start position is inside the grid
-
                 if (!AstarDOTSJobSystem.IsPositionInsideGrid(newEndPosition, gridSize))
                 {
                     //Debug.Log("Target position is outside the grid.");
+                    return;
+                }
+
+                // Check if start or end positions are on blocked nodes
+                var tileNodeArray = TilemapInitializer.Instance.TileNodes;
+                if (tileNodeArray[AstarDOTSJobSystem.CalculateIndex((int)newStartPosition.x, (int)newStartPosition.y, gridSize.x)] == AstarDOTSJobSystem.NODE_BLOCK
+                    || tileNodeArray[AstarDOTSJobSystem.CalculateIndex((int)newEndPosition.x, (int)newEndPosition.y, gridSize.x)] == AstarDOTSJobSystem.NODE_BLOCK)
+                {
+                    //Debug.Log("Start or End position is on a blocked node.");
                     return;
                 }
 
@@ -180,7 +191,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
             Vector2 targetDir = (Vector2)targetPos - (Vector2)transform.position;
             targetDir = targetDir.normalized;
 
-            if (Vector3.Distance(new Vector2(_boxCollider.bounds.center.x, _boxCollider.bounds.center.y), targetPos) <= 0.5f)
+            if (Vector3.Distance(new Vector2(_boxCollider.bounds.center.x, _boxCollider.bounds.center.y), targetPos) <= _distanceThreshold)
             {
                 if (_currentPathIndex > AstarDOTSJobSystem.PATH_POSITION_INDEX_INVALID) _currentPathIndex--;
 

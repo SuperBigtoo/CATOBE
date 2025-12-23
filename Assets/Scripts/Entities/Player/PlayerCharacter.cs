@@ -7,10 +7,10 @@ namespace Assets.Scripts.Entities.Player
 {
     [RequireComponent(typeof(Rigidbody2D))]
     [RequireComponent(typeof(Animator))]
-    [RequireComponent(typeof(BoxCollider2D))]
+    [RequireComponent(typeof(CapsuleCollider2D))]
     public class PlayerCharacter : MonoBehaviour
     {              
-        public BoxCollider2D PlayerBoxCollider { get; private set; }
+        public CapsuleCollider2D PlayerBoxCollider { get; private set; }
         public Rigidbody2D PlayerRigidbody { get; private set; }
         public Animator PlayerAnimator { get; private set; }
 
@@ -22,9 +22,9 @@ namespace Assets.Scripts.Entities.Player
 
         void Awake()
         {
+            PlayerBoxCollider = GetComponent<CapsuleCollider2D>();
             PlayerRigidbody = GetComponent<Rigidbody2D>();
-            PlayerAnimator = GetComponent<Animator>();
-            PlayerBoxCollider = GetComponent<BoxCollider2D>();
+            PlayerAnimator = GetComponent<Animator>();         
         }
 
         // Start is called once before the first execution of Update after the MonoBehaviour is created

@@ -15,13 +15,15 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
     /// conjunction with pathfinding or grid-based logic.</remarks>
     public class TilemapInitializer : MonoBehaviour
     {
-        private const int NODE_OPEN = AstarDOTSJobSystem.NODE_OPEN;
         private const int NODE_BLOCK = AstarDOTSJobSystem.NODE_BLOCK;
+        private const int NODE_OPEN = AstarDOTSJobSystem.NODE_OPEN;
+        private const int NODE_ALLOWABLE = AstarDOTSJobSystem.NODE_ALLOWABLE;
 
         [SerializeField] private GridLayout gridLayout;
         [SerializeField] private Tilemap nodeGound;
-        [SerializeField] private Tile openTile;
         [SerializeField] private Tile blockTile;
+        [SerializeField] private Tile openTile;
+        [SerializeField] private Tile allowableTile;
         [SerializeField] private bool isTestInitialize = false;
 
         public Vector3 OriginPosition { get; private set; } = new(0, 0, 0);
@@ -58,13 +60,17 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
             {
                 TileBase curTile = nodeGound.GetTile(pos);
 
-                if (curTile == openTile)
+                if (curTile == blockTile)
                 {
-                    TileNodes[index++] = NODE_OPEN; // Open node
+                    TileNodes[index++] = NODE_BLOCK; // Open node
                 }
-                else if (curTile == blockTile)
+                else if (curTile == openTile)
                 {
-                    TileNodes[index++] = NODE_BLOCK; // Blocked node
+                    TileNodes[index++] = NODE_OPEN; // Blocked node
+                }
+                else if (curTile == allowableTile)
+                {
+                    TileNodes[index++] = NODE_ALLOWABLE; // Allowable node
                 }
             }
         }

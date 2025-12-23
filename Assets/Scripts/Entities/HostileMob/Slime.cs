@@ -6,16 +6,17 @@ using UnityEngine;
 namespace Assets.Scripts.Entities.HostileMob
 {
     [RequireComponent(typeof(Rigidbody2D))]
-    [RequireComponent(typeof(BoxCollider2D))]
+    [RequireComponent(typeof(CapsuleCollider2D))]
     [RequireComponent(typeof(Animator))]
     [RequireComponent(typeof(UnitPathfinder))]
     public class Slime : MonoBehaviour
     {
+        [Header("Movement")]
         public bool isAllowedToMove = false;
         public float movingSpeed = 1f;
         public bool isMoving;
 
-        private BoxCollider2D _slimeCollider;
+        private CapsuleCollider2D _slimeCollider;
         private Rigidbody2D _slimeRigidbody;
         private Animator _slimeAnimator;
 
@@ -26,7 +27,7 @@ namespace Assets.Scripts.Entities.HostileMob
         void Awake()
         {
             _slimeRigidbody = GetComponent<Rigidbody2D>();
-            _slimeCollider = GetComponent<BoxCollider2D>();
+            _slimeCollider = GetComponent<CapsuleCollider2D>();
             _slimeAnimator = GetComponent<Animator>();
             _unitPathfinder = GetComponent<UnitPathfinder>();
         }

@@ -10,8 +10,8 @@ GameObject:
   m_Component:
   - component: {fileID: 3685464246121635934}
   - component: {fileID: 4922002964844762477}
-  - component: {fileID: 5075851726410694016}
   - component: {fileID: 4181127373378336161}
+  - component: {fileID: 7112223925116247063}
   - component: {fileID: 4953321535411990939}
   - component: {fileID: 810240024329585588}
   - component: {fileID: 6359405293931323007}
@@ -96,8 +96,35 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 1
---- !u!61 &5075851726410694016
-BoxCollider2D:
+--- !u!50 &4181127373378336161
+Rigidbody2D:
+  serializedVersion: 5
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4914212988547161065}
+  m_BodyType: 0
+  m_Simulated: 1
+  m_UseFullKinematicContacts: 0
+  m_UseAutoMass: 0
+  m_Mass: 10
+  m_LinearDamping: 10
+  m_AngularDamping: 0.05
+  m_GravityScale: 0
+  m_Material: {fileID: 6200000, guid: 46bee0dbdd3dfcd4bad4335c0a413a90, type: 2}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_Interpolate: 1
+  m_SleepingMode: 1
+  m_CollisionDetection: 0
+  m_Constraints: 4
+--- !u!70 &7112223925116247063
+CapsuleCollider2D:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -130,45 +157,9 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: -0.007, y: 0.024}
-  m_SpriteTilingProperty:
-    border: {x: 0, y: 0, z: 0, w: 0}
-    pivot: {x: 0.5, y: 0.26}
-    oldSize: {x: 1.5, y: 1.25}
-    newSize: {x: 1.5, y: 1.25}
-    adaptiveTilingThreshold: 0.5
-    drawMode: 0
-    adaptiveTiling: 0
-  m_AutoTiling: 0
-  m_Size: {x: 0.215, y: 0.085}
-  m_EdgeRadius: 0
---- !u!50 &4181127373378336161
-Rigidbody2D:
-  serializedVersion: 5
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4914212988547161065}
-  m_BodyType: 0
-  m_Simulated: 1
-  m_UseFullKinematicContacts: 0
-  m_UseAutoMass: 1
-  m_Mass: 0.018275
-  m_LinearDamping: 10
-  m_AngularDamping: 0.05
-  m_GravityScale: 0
-  m_Material: {fileID: 6200000, guid: 46bee0dbdd3dfcd4bad4335c0a413a90, type: 2}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_Interpolate: 1
-  m_SleepingMode: 1
-  m_CollisionDetection: 0
-  m_Constraints: 4
+  m_Offset: {x: 0, y: 0.03}
+  m_Size: {x: 0.5, y: 0.1}
+  m_Direction: 1
 --- !u!95 &4953321535411990939
 Animator:
   serializedVersion: 7
@@ -270,4 +261,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ce48cc95e5d6f5b47b77b3091bd673d3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Assets.Scripts.PathFinding.DOTS_PathFinding.UnitPathfinder
+  _currentPathIndex: 0
+  _currentPath: []
+  _isRequestingPath: 0
   _pathSyncDataId: 0
+  _distanceThreshold: 0.4

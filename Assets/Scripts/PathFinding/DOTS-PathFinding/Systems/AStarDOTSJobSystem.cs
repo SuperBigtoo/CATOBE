@@ -16,8 +16,9 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
     public partial struct AstarDOTSJobSystem : ISystem
     {
         // AStar Pathfinding Constants
-        public const int NODE_OPEN = 1; // Represents an open node in the grid
         public const int NODE_BLOCK = 0; // Represents a block in the grid
+        public const int NODE_OPEN = 1; // Represents an open node in the grid
+        public const int NODE_ALLOWABLE = 2; // Represents an walkable node if it's a starting point or ending point
         public const int NODE_INDEX_INVALID = int.MaxValue; // Represents the start node in the grid
         public const float MOVE_STRAIGHT_COST = 10f; // Cost for horizontal movement
         public const float MOVE_DIAGONAL_COST = 14f; // Cost for vertical movement
@@ -331,7 +332,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
 
                         // check if the neighbourNode is walkable
                         Node neighbourNode = newPathNodeArray[neighbourNodeIndex];
-                        if (neighbourNode.type == NODE_BLOCK)
+                        if (neighbourNode.type == NODE_BLOCK || neighbourNode.type == NODE_ALLOWABLE)
                         {
                             // not walkable
                             continue;
