@@ -1,8 +1,5 @@
-using Assets.Scripts.ComponentDatas;
-using Assets.Scripts.PathFinding.DOTS_PathFinding;
+using Assets.Scripts.AudioScripts;
 using Assets.Scripts.Systems;
-using Unity.Collections;
-using Unity.VisualScripting;
 using UnityEngine;
 
 namespace Assets.Scripts.Entities.Player
@@ -17,12 +14,15 @@ namespace Assets.Scripts.Entities.Player
         public Animator PlayerAnimator { get; private set; }
 
         [Header("InputSystem SO")]
-        public GameInputSystemSO GameInputSystemSO;
+        public GameInputReaderSO GameInputReader;
 
-        [Header("Movement")]
-        private Vector2 _moveInput = Vector2.zero;
-        [SerializeField] private float _movingSpeed = 5f;      
+        [Header("Audio")]
+        public AudioClip PlayerAttackSoundFX;
+
+        [Header("Movement")]      
+        [SerializeField] private float _movingSpeed = 5f;
         [SerializeField] private bool _isMoving;
+        private Vector2 _moveInput = Vector2.zero;
 
         [Header("Attack")]
         [SerializeField] private bool _isAttacking = false;
@@ -34,6 +34,11 @@ namespace Assets.Scripts.Entities.Player
             PlayerBoxCollider = GetComponent<CapsuleCollider2D>();
             PlayerRigidbody = GetComponent<Rigidbody2D>();
             PlayerAnimator = GetComponent<Animator>();
+
+            if (GameInputReader == null)
+            {
+                Debug.LogError("GameInputReader is not assigned!");
+            }
         }
 
         // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -49,36 +54,6 @@ namespace Assets.Scripts.Entities.Player
             UnsubscribeGameInputEvent();
         }
 
-        #region Game Input Event Subscription
-
-        private void SubscribeGameInputEvent()
-        {
-            GameInputSystemSO.OnMoveEvent += OnMove;
-            GameInputSystemSO.OnAttackEvent += OnAttack;
-        }
-
-        private void UnsubscribeGameInputEvent()
-        {
-            GameInputSystemSO.OnMoveEvent -= OnMove;
-            GameInputSystemSO.OnAttackEvent -= OnAttack;
-        }
-
-        private void OnMove(Vector2 direction)
-        {
-            _moveInput = direction.normalized;
-        }
-
-        private void OnAttack()
-        {
-            if (!_isAttacking)
-            {
-                _isAttacking = true;
-                PlayerAnimator.SetTrigger("noah_attack_normal");
-            }
-        }
-
-        #endregion
-
         // Update is called once per frame
         void Update()
         {
@@ -93,7 +68,6 @@ namespace Assets.Scripts.Entities.Player
         }
 
         #region Update Methods
-
         // This method updates the player's animation based on movement and attack states
         private void UpdateAnimation()
         {
@@ -131,7 +105,36 @@ namespace Assets.Scripts.Entities.Player
             // Update the player's linear velocity instead of the obsolete velocity property
             PlayerRigidbody.linearVelocity = new Vector2(_moveInput.x, _moveInput.y) * _movingSpeed;
         }
+        #endregion
 
+        #region Game Input Event Subscription
+        private void SubscribeGameInputEvent()
+        {
+            GameInputReader.OnMoveEvent += OnMove;
+            GameInputReader.OnAttackEvent += OnAttack;
+        }
+
+        private void UnsubscribeGameInputEvent()
+        {
+            GameInputReader.OnMoveEvent -= OnMove;
+            GameInputReader.OnAttackEvent -= OnAttack;
+        }
+
+        private void OnMove(Vector2 direction)
+        {
+            _moveInput = direction.normalized;
+        }
+
+        private void OnAttack()
+        {
+            if (!_isAttacking)
+            {
+                _isAttacking = true;
+                PlayerAnimator.SetTrigger("noah_attack_normal");
+
+                SoundManagerSO.PlaySoundFXClip(PlayerAttackSoundFX, transform.position, 0.7f);
+            }
+        }
         #endregion
 
         // This method is called when the collider attached to this GameObject collides with another collider

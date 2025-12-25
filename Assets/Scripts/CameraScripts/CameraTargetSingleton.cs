@@ -1,6 +1,6 @@
 ﻿using UnityEngine;
 
-namespace Assets.Scripts.Singletons
+namespace Assets.Scripts.CameraScripts
 {
     public class CameraTargetSingleton : MonoBehaviour
     {    

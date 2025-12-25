@@ -5,9 +5,10 @@ TagManager:
   serializedVersion: 3
   tags:
   - Entity
-  - Wall
   - GameObject
   - Manager
+  - CameraTarget
+  - SoundObject
   layers:
   - Default
   - TransparentFX

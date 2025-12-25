@@ -4,8 +4,8 @@ using UnityEngine.InputSystem;
 
 namespace Assets.Scripts.Systems
 {
-    [CreateAssetMenu(fileName = "GameInputSystemSO", menuName = "Scriptable Objects/GameInputSystemSO")]
-    public class GameInputSystemSO : ScriptableObject, GameInput.IPlaySceneActions
+    [CreateAssetMenu(fileName = "InputReaderSO", menuName = "Scriptable Objects/Input Reader")]
+    public class GameInputReaderSO : ScriptableObject, GameInput.IPlaySceneActions
     {
         public event UnityAction<Vector2> OnMoveEvent;
         public event UnityAction OnAttackEvent;
