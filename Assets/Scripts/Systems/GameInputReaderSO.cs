@@ -12,8 +12,31 @@ namespace Assets.Scripts.Systems
 
         private GameInput _gameInput;
 
-        private void OnEnable()
-        {     
+        void OnEnable()
+        {
+            Initialize();
+        }
+
+        void OnDisable()
+        {
+            DisableInput();
+        }
+
+        /// <summary>
+        /// Call this method when a new scene loads to ensure input is re-enabled.
+        /// </summary>
+        public void EnableInput()
+        {
+            Initialize();
+        }
+
+        public void DisableInput()
+        {
+            _gameInput?.Disable();
+        }
+
+        private void Initialize()
+        {
             if (_gameInput == null)
             {
                 _gameInput = new GameInput();
@@ -21,11 +44,6 @@ namespace Assets.Scripts.Systems
             }
 
             _gameInput.Enable();
-        }
-
-        private void OnDisable()
-        {
-            _gameInput.Disable();
         }
 
         #region PlayScene Input Action Callbacks

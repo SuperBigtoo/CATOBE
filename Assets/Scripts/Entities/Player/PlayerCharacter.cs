@@ -42,7 +42,10 @@ namespace Assets.Scripts.Entities.Player
         }
 
         // Start is called once before the first execution of Update after the MonoBehaviour is created
-        void Start() { }
+        void Start()
+        {
+            GameInputReader.EnableInput();
+        }
 
         void OnEnable()
         {
@@ -140,16 +143,16 @@ namespace Assets.Scripts.Entities.Player
         // This method is called when the collider attached to this GameObject collides with another collider
         void OnCollisionEnter2D(Collision2D collision)
         {
-            if (collision.gameObject.CompareTag("Wall"))
-            {
-                Debug.Log("Player collided with Entity!");
+            //if (collision.gameObject.CompareTag("Wall"))
+            //{
+            //    Debug.Log("Player collided with Entity!");
 
-                // Calculate direction away from wall
-                Vector2 pushDirection = collision.contacts[0].normal;
+            //    // Calculate direction away from wall
+            //    Vector2 pushDirection = collision.contacts[0].normal;
 
-                // Apply a subtle manual pushback
-                PlayerRigidbody.position += pushDirection * 0.05f; // Tweak 0.05f for feel
-            }
+            //    // Apply a subtle manual pushback
+            //    PlayerRigidbody.position += pushDirection * 0.05f; // Tweak 0.05f for feel
+            //}
         }
     }
 }
