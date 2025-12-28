@@ -1,4 +1,4 @@
-﻿namespace Assets.Scripts.TaskSetupCleanup.TaskHandlers
+﻿namespace Assets.Scripts.Systems.TaskSetupCleanup.TaskHandlers
 {
     // Base Task Handler act as the root handler for the handler chain
     public class TaskHandler : ITaskHandler

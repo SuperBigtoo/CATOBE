@@ -2,6 +2,8 @@ using Assets.Scripts.PathFinding.DOTS_PathFinding;
 using Assets.Scripts.Entities.Player;
 using System.Linq;
 using UnityEngine;
+using UnityEngine.Pool;
+using Assets.Scripts.Systems.Spawners;
 
 namespace Assets.Scripts.Entities.HostileMob
 {
@@ -16,18 +18,25 @@ namespace Assets.Scripts.Entities.HostileMob
         public float movingSpeed = 1f;
         public bool isMoving;
 
-        private CapsuleCollider2D _slimeCollider;
+        private CapsuleCollider2D _slimeColisionCollider;
         private Rigidbody2D _slimeRigidbody;
         private Animator _slimeAnimator;
 
+        [Header("Attacker")]
+        public CapsuleCollider2D slimeHitBox;
+        public CircleCollider2D slimeAttackRange;
+
         // Pathfinding variables
         private UnitPathfinder _unitPathfinder;
+
+        // Spawner reference
+        private ObjectPool<Slime> _pool;
 
         // Awake is called when the script instance is being loaded before any Start functions
         void Awake()
         {
             _slimeRigidbody = GetComponent<Rigidbody2D>();
-            _slimeCollider = GetComponent<CapsuleCollider2D>();
+            _slimeColisionCollider = GetComponent<CapsuleCollider2D>();
             _slimeAnimator = GetComponent<Animator>();
             _unitPathfinder = GetComponent<UnitPathfinder>();
         }
@@ -45,7 +54,7 @@ namespace Assets.Scripts.Entities.HostileMob
             if (player == null)
                 return;
 
-            _unitPathfinder.CalculatePathFinding(player.PlayerBoxCollider.bounds.center.x, player.PlayerBoxCollider.bounds.center.y);
+            _unitPathfinder.CalculatePathFinding(player.playerCollider.bounds.center.x, player.playerCollider.bounds.center.y);
             _unitPathfinder.CopyPathIfReady();
         }
 
@@ -55,6 +64,12 @@ namespace Assets.Scripts.Entities.HostileMob
                 return;
 
             _unitPathfinder.PathFollowMoving(movingSpeed);
+        }
+
+        // This method is called by the Object Pool to set the pool reference
+        public void SetPool<T>(ObjectPool<T> objectPool) where T : MonoBehaviour
+        {
+            _pool = objectPool as ObjectPool<Slime>;
         }
     }
 }

@@ -4,7 +4,7 @@ using Unity.Entities;
 using Unity.Mathematics;
 using UnityEngine;
 
-namespace Assets.Scripts.TaskSetupCleanup.Tasks
+namespace Assets.Scripts.Systems.TaskSetupCleanup.Tasks
 {
     public class CreateTilemapBlobAssetTask : TaskRoot
     {

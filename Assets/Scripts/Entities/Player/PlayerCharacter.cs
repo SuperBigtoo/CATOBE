@@ -1,39 +1,46 @@
 using Assets.Scripts.AudioScripts;
 using Assets.Scripts.Systems;
+using System.Collections;
 using UnityEngine;
 
 namespace Assets.Scripts.Entities.Player
 {
     [RequireComponent(typeof(Rigidbody2D))]
     [RequireComponent(typeof(Animator))]
-    [RequireComponent(typeof(CapsuleCollider2D))]
     public class PlayerCharacter : MonoBehaviour
     {
-        public CapsuleCollider2D PlayerBoxCollider { get; private set; }
         public Rigidbody2D PlayerRigidbody { get; private set; }
         public Animator PlayerAnimator { get; private set; }
 
         [Header("InputSystem SO")]
         public GameInputReaderSO GameInputReader;
-
-        [Header("Audio")]
-        public AudioClip PlayerAttackSoundFX;
-
-        [Header("Movement")]      
+        
+        [Header("Movement")]
+        public CapsuleCollider2D playerCollider;
         [SerializeField] private float _movingSpeed = 5f;
         [SerializeField] private bool _isMoving;
         private Vector2 _moveInput = Vector2.zero;
 
-        [Header("Attack")]
+        [Header("Attacker")]
+        public CapsuleCollider2D playerHitBox;
+        public CircleCollider2D playerAttackRange;
+        public AudioClip PlayerAttackerSoundFX;
+        [SerializeField] private LayerMask _enemyLayerMask;
         [SerializeField] private bool _isAttacking = false;
         [SerializeField] private float _attackCooldownInterval = 0.5f;
         [SerializeField] private float _attackCooldownTimer = 0f;
+        [SerializeField] private float _attackDelayTime = 0.13f;
+
+        // Cache WaitForSeconds to avoid GC allocation each attack
+        private WaitForSeconds _attackDelayWait;
 
         void Awake()
         {
-            PlayerBoxCollider = GetComponent<CapsuleCollider2D>();
             PlayerRigidbody = GetComponent<Rigidbody2D>();
             PlayerAnimator = GetComponent<Animator>();
+
+            // Cache the WaitForSeconds object
+            _attackDelayWait = new WaitForSeconds(_attackDelayTime);
 
             if (GameInputReader == null)
             {
@@ -133,12 +140,45 @@ namespace Assets.Scripts.Entities.Player
             if (!_isAttacking)
             {
                 _isAttacking = true;
+
+                // Trigger attack animation
                 PlayerAnimator.SetTrigger("noah_attack_normal");
 
-                SoundManagerSO.PlaySoundFXClip(PlayerAttackSoundFX, transform.position, 0.7f);
+                // Play attack sound effect
+                SoundManagerSO.PlaySoundFXClip(PlayerAttackerSoundFX, transform.position, 0.7f);
+
+                // Check for enemies in range and apply damage
+                StartCoroutine(CheckAttackOverlapCoroutine());
             }
         }
         #endregion
+
+        // This method checks for overlaps between the player's attack range and enemy hitboxes
+        private IEnumerator CheckAttackOverlapCoroutine()
+        {
+            // Use cached WaitForSeconds to avoid GC allocation
+            yield return _attackDelayWait;
+
+            // Use LayerMask to filter only enemy colliders (reduces iterations)
+            Collider2D[] hitColliders = Physics2D.OverlapCircleAll(
+                playerAttackRange.bounds.center,
+                playerAttackRange.radius,
+                _enemyLayerMask
+            );
+
+            for (int i = 0; i < hitColliders.Length; i++)
+            {
+                // TryGetComponent is faster and avoids null checks
+                if (hitColliders[i].TryGetComponent<HostileMob.Slime>(out var slime))
+                {
+                    // Direct component check - slime's hitbox is on the slime itself
+                    if (hitColliders[i] == slime.slimeHitBox)
+                    {
+                        Debug.Log($"Player attack hit Slime: {slime.gameObject.name}");
+                    }
+                }
+            }
+        }
 
         // This method is called when the collider attached to this GameObject collides with another collider
         void OnCollisionEnter2D(Collision2D collision)

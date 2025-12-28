@@ -1,4 +1,4 @@
-﻿using Assets.Scripts.TaskSetupCleanup.TaskHandlers;
+﻿using Assets.Scripts.Systems.TaskSetupCleanup.TaskHandlers;
 using UnityEngine;
 
 namespace Assets.Scripts.PathFinding.DOTS_PathFinding

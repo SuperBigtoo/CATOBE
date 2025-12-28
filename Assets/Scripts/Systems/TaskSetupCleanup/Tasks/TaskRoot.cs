@@ -1,4 +1,4 @@
-﻿namespace Assets.Scripts.TaskSetupCleanup.Tasks
+﻿namespace Assets.Scripts.Systems.TaskSetupCleanup.Tasks
 {
     // the root task act as the starting point for the task chain
     public class TaskRoot : ITask

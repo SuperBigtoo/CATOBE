@@ -1,5 +1,5 @@
 using Assets.Scripts.ComponentDatas;
-using Assets.Scripts.TaskSetupCleanup.TaskHandlers;
+using Assets.Scripts.Systems.TaskSetupCleanup.TaskHandlers;
 using System;
 using Unity.Entities;
 using Unity.Mathematics;

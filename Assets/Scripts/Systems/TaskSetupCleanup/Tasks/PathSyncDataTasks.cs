@@ -1,6 +1,6 @@
 ﻿using Assets.Scripts.PathFinding.DOTS_PathFinding;
 
-namespace Assets.Scripts.TaskSetupCleanup.Tasks
+namespace Assets.Scripts.Systems.TaskSetupCleanup.Tasks
 {
     public class InitializePathSyncDataTask : TaskRoot
     {

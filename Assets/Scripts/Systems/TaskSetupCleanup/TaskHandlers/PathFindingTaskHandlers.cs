@@ -1,6 +1,6 @@
-﻿using Assets.Scripts.TaskSetupCleanup.Tasks;
+﻿using Assets.Scripts.Systems.TaskSetupCleanup.Tasks;
 
-namespace Assets.Scripts.TaskSetupCleanup.TaskHandlers
+namespace Assets.Scripts.Systems.TaskSetupCleanup.TaskHandlers
 {
     public class PathFindingSetupHandler : TaskHandler
     {
