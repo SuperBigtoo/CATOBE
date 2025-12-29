@@ -4,46 +4,49 @@ using UnityEngine.Pool;
 
 namespace Assets.Scripts.Systems.Spawners
 {
-    public class SlimeSpawner : MonoBehaviour, IObjectPool
+    public class SlimeSpawner : MonoBehaviour, IObjectPool<Slime>
     {
-        public Slime slimePrefab;
-        public ObjectPool<Slime> objectPool;
+        [SerializeField] private Slime slimePrefab;
+        [SerializeField] private int defaultCapacity = 10;
+        [SerializeField] private int maxSize = 20;
 
-        void Start()
+        public ObjectPool<Slime> Pool { get; private set; }
+
+        void Awake()
         {
-            objectPool = new ObjectPool<Slime>(
-                OnCreateObject<Slime>,
-                OnGetObject<Slime>,
-                OnReleaseObject<Slime>,
-                OnDestroyObject<Slime>,
+            Pool = new ObjectPool<Slime>(
+                createFunc: OnCreateObject,
+                actionOnGet: OnGetObject,
+                actionOnRelease: OnReleaseObject,
+                actionOnDestroy: OnDestroyObject,
                 collectionCheck: true,
-                defaultCapacity: 10,
-                maxSize: 20
+                defaultCapacity: defaultCapacity,
+                maxSize: maxSize
             );
         }
 
-        public T OnCreateObject<T>() where T : MonoBehaviour
+        public Slime OnCreateObject()
         {
             // Create a new instance of the Slime prefab
             Slime slime = Instantiate(slimePrefab);
 
             // assign the spawner reference
-            slime.SetPool<Slime>(objectPool);
+            slime.SetPool(Pool);
 
-            return slime as T;
+            return slime;
         }
 
-        public void OnGetObject<T>(T obj) where T : MonoBehaviour
+        public void OnGetObject(Slime obj)
         {
             obj.gameObject.SetActive(true);
         }
 
-        public void OnReleaseObject<T>(T obj) where T : MonoBehaviour
+        public void OnReleaseObject(Slime obj)
         {
             obj.gameObject.SetActive(false);
         }
 
-        public void OnDestroyObject<T>(T obj) where T : MonoBehaviour
+        public void OnDestroyObject(Slime obj)
         {
             Destroy(obj.gameObject);
         }

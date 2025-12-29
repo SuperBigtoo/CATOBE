@@ -2,8 +2,8 @@ using Assets.Scripts.PathFinding.DOTS_PathFinding;
 using Assets.Scripts.Entities.Player;
 using System.Linq;
 using UnityEngine;
-using UnityEngine.Pool;
 using Assets.Scripts.Systems.Spawners;
+using UnityEngine.Pool;
 
 namespace Assets.Scripts.Entities.HostileMob
 {

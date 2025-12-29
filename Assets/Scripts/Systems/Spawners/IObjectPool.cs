@@ -2,14 +2,18 @@
 
 namespace Assets.Scripts.Systems.Spawners
 {
-    public interface IObjectPool
+    /// <summary>
+    /// Generic object pool interface for spawners.
+    /// </summary>
+    /// <typeparam name="T">The MonoBehaviour type to pool.</typeparam>
+    public interface IObjectPool<T> where T : MonoBehaviour
     {
-        T OnCreateObject<T>() where T : MonoBehaviour;
+        T OnCreateObject();
 
-        void OnGetObject<T>(T obj) where T : MonoBehaviour;
+        void OnGetObject(T obj);
 
-        void OnReleaseObject<T>(T obj) where T : MonoBehaviour;
+        void OnReleaseObject(T obj);
 
-        void OnDestroyObject<T>(T obj) where T : MonoBehaviour;
+        void OnDestroyObject(T obj);
     }
 }
