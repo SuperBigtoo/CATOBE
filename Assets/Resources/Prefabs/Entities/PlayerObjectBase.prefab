@@ -253,10 +253,14 @@ MonoBehaviour:
   _isMoving: 0
   playerHitBox: {fileID: 8007350562103558685}
   playerAttackRange: {fileID: 7359590696560894707}
-  PlayerAttackerSoundFX: {fileID: 8300000, guid: ecb04ab320a4f374f9c375cc419c17d7, type: 3}
+  attackerSoundFX: {fileID: 8300000, guid: ecb04ab320a4f374f9c375cc419c17d7, type: 3}
+  _enemyLayerMask:
+    serializedVersion: 2
+    m_Bits: 256
   _isAttacking: 0
   _attackCooldownInterval: 0.5
   _attackCooldownTimer: 0
+  _attackDelayTime: 0.13
 --- !u!70 &8007350562103558685
 CapsuleCollider2D:
   m_ObjectHideFlags: 0

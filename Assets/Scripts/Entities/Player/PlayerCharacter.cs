@@ -1,5 +1,6 @@
 using Assets.Scripts.AudioScripts;
 using Assets.Scripts.Systems;
+using Assets.Scripts.Systems.Spawners;
 using System.Collections;
 using UnityEngine;
 
@@ -7,7 +8,7 @@ namespace Assets.Scripts.Entities.Player
 {
     [RequireComponent(typeof(Rigidbody2D))]
     [RequireComponent(typeof(Animator))]
-    public class PlayerCharacter : MonoBehaviour, IMobEntity
+    public class PlayerCharacter : MonoBehaviour, IAttackerEntity
     {
         public Rigidbody2D PlayerRigidbody { get; private set; }
         public Animator PlayerAnimator { get; private set; }
@@ -22,17 +23,17 @@ namespace Assets.Scripts.Entities.Player
         private Vector2 _moveInput = Vector2.zero;
 
         [Header("Attacker")]
-        public CapsuleCollider2D playerHitBox;
-        public CircleCollider2D playerAttackRange;
-        public AudioClip PlayerAttackerSoundFX;
-        [SerializeField] private LayerMask _enemyLayerMask;
+        [SerializeField] private CapsuleCollider2D playerHitBox;
+        [SerializeField] private CircleCollider2D playerAttackRange;
+        [SerializeField] private AudioClip attackerSoundFX;
+        [SerializeField] private LayerMask _targetLayerMask;
         [SerializeField] private bool _isAttacking = false;
         [SerializeField] private float _attackCooldownInterval = 0.5f;
         [SerializeField] private float _attackCooldownTimer = 0f;
         [SerializeField] private float _attackDelayTime = 0.13f;
+        private WaitForSeconds _attackDelayWait; // Cache WaitForSeconds to avoid GC allocation each attack
 
-        // Cache WaitForSeconds to avoid GC allocation each attack
-        private WaitForSeconds _attackDelayWait;
+        public MobSpawner SlimeSpawner;
 
         void Awake()
         {
@@ -139,23 +140,23 @@ namespace Assets.Scripts.Entities.Player
         {
             if (!_isAttacking)
             {
-                _isAttacking = true;
-
-                // Trigger attack animation
-                PlayerAnimator.SetTrigger("noah_attack_normal");
-
-                // Play attack sound effect
-                SoundManagerSO.PlaySoundFXClip(PlayerAttackerSoundFX, transform.position, 0.7f);
-
                 // Check for enemies in range and apply damage
-                StartCoroutine(CheckAttackOverlapCoroutine());
+                StartCoroutine(DoAttack());
+
+                SlimeSpawner.Pool.Get(); // Spawn a slime for testing
             }
         }
+
         #endregion
 
-        // This method checks for overlaps between the player's attack range and enemy hitboxes
-        private IEnumerator CheckAttackOverlapCoroutine()
+        #region IAttackerEntity Implementation
+
+        public IEnumerator DoAttack()
         {
+            _isAttacking = true;
+            PlayerAnimator.SetTrigger("noah_attack_normal");
+            SoundManagerSO.PlaySoundFXClip(attackerSoundFX, transform.position, 0.7f);
+
             // Use cached WaitForSeconds to avoid GC allocation
             yield return _attackDelayWait;
 
@@ -163,22 +164,39 @@ namespace Assets.Scripts.Entities.Player
             Collider2D[] hitColliders = Physics2D.OverlapCircleAll(
                 playerAttackRange.bounds.center,
                 playerAttackRange.radius,
-                _enemyLayerMask
+                _targetLayerMask
             );
 
             for (int i = 0; i < hitColliders.Length; i++)
             {
                 // TryGetComponent is faster and avoids null checks
-                if (hitColliders[i].TryGetComponent<IMobEntity>(out var mobEntity))
+                if (hitColliders[i].TryGetComponent<IAttackerEntity>(out var mobEntity))
                 {
                     // Direct component check - slime's hitbox is on the slime itself
                     if (hitColliders[i] == mobEntity.GetHitBoxCollider())
                     {
-                        Debug.Log($"Player attack hit Slime: {mobEntity}");
+                        Debug.Log($"{gameObject.name} attack hit: {mobEntity.GetAttackerName()}");
                     }
                 }
             }
         }
+
+        public CapsuleCollider2D GetHitBoxCollider()
+        {
+            return playerHitBox;
+        }
+
+        public CircleCollider2D GetAttackRangeCollider()
+        {
+            return playerAttackRange;
+        }
+
+        public string GetAttackerName()
+        {
+            return gameObject.name;
+        }
+
+        #endregion
 
         // This method is called when the collider attached to this GameObject collides with another collider
         void OnCollisionEnter2D(Collision2D collision)
@@ -193,11 +211,6 @@ namespace Assets.Scripts.Entities.Player
             //    // Apply a subtle manual pushback
             //    PlayerRigidbody.position += pushDirection * 0.05f; // Tweak 0.05f for feel
             //}
-        }
-
-        public CapsuleCollider2D GetHitBoxCollider()
-        {
-            return playerHitBox;
         }
     }
 }

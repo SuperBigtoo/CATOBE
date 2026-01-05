@@ -253,6 +253,13 @@ MonoBehaviour:
   isMoving: 0
   slimeHitBox: {fileID: 2306452795839252379}
   slimeAttackRange: {fileID: 3574129804237236275}
+  attackerSoundFX: {fileID: 8300000, guid: 30526619e857ae7479e232fc3af92d8f, type: 3}
+  _playerLayerMask:
+    serializedVersion: 2
+    m_Bits: 128
+  _isAttacking: 0
+  _attackCooldownInterval: 1
+  _attackDelayTime: 0.33
 --- !u!114 &1162520828549654708
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -300,7 +307,7 @@ CapsuleCollider2D:
   m_CallbackLayers:
     serializedVersion: 2
     m_Bits: 4294967295
-  m_IsTrigger: 0
+  m_IsTrigger: 1
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
@@ -337,9 +344,9 @@ CircleCollider2D:
   m_CallbackLayers:
     serializedVersion: 2
     m_Bits: 4294967295
-  m_IsTrigger: 0
+  m_IsTrigger: 1
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
   m_Offset: {x: 0, y: 0.3000002}
-  m_Radius: 0.75
+  m_Radius: 0.9

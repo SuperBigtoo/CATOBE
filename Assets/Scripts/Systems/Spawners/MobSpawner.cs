@@ -4,11 +4,11 @@ using UnityEngine.Pool;
 
 namespace Assets.Scripts.Systems.Spawners
 {
-    public class SlimeSpawner : MonoBehaviour, IObjectPool<Slime>
+    public class MobSpawner : MonoBehaviour, IObjectPool<Slime>
     {
         [SerializeField] private Slime slimePrefab;
-        [SerializeField] private int defaultCapacity = 10;
-        [SerializeField] private int maxSize = 20;
+        [SerializeField] private int maxSize = 10;
+        [SerializeField] private Vector3[] spawnPoint;
 
         public ObjectPool<Slime> Pool { get; private set; }
 
@@ -20,7 +20,7 @@ namespace Assets.Scripts.Systems.Spawners
                 actionOnRelease: OnReleaseObject,
                 actionOnDestroy: OnDestroyObject,
                 collectionCheck: true,
-                defaultCapacity: defaultCapacity,
+                defaultCapacity: maxSize,
                 maxSize: maxSize
             );
         }
@@ -28,7 +28,7 @@ namespace Assets.Scripts.Systems.Spawners
         public Slime OnCreateObject()
         {
             // Create a new instance of the Slime prefab
-            Slime slime = Instantiate(slimePrefab);
+            var slime = Instantiate(slimePrefab, spawnPoint[Random.Range(0, spawnPoint.Length - 1)], Quaternion.identity);
 
             // assign the spawner reference
             slime.SetPool(Pool);

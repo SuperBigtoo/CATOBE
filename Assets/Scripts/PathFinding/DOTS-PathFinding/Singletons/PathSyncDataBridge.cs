@@ -10,16 +10,27 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
         private int _entityCount = 0;
 
         /// <summary>
-        /// Singleton Entity Count for PathSyncData, increments on each access
+        /// Singleton Entity Count for PathSyncData, increments on each access and adds a new element to the list
         /// </summary>
-        public int EntityCount { get => _entityCount++; private set => _entityCount = value;}
+        public int EntityCount
+        {
+            get
+            {
+                if (_pathSyncDataList.IsCreated)
+                {
+                    _pathSyncDataList.Add(new PathSyncData());
+                }
+                return _entityCount++;
+            }
+            private set => _entityCount = value;
+        }
 
-        private NativeArray<PathSyncData> _pathSyncDataList;
+        private NativeList<PathSyncData> _pathSyncDataList;
 
         /// <summary>
-        /// Singleton NativeArray of PathSyncData to sync pathfinding results from DOTS to managed code
+        /// Singleton NativeList of PathSyncData to sync pathfinding results from DOTS to managed code
         /// </summary>
-        public NativeArray<PathSyncData> PathSyncDataList { get => _pathSyncDataList; private set => _pathSyncDataList = value; }
+        public NativeList<PathSyncData> PathSyncDataList { get => _pathSyncDataList; private set => _pathSyncDataList = value; }
 
         public static PathSyncDataBridge Instance
         {
@@ -36,10 +47,11 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
         /// </summary>
         public void Initialze()
         {
-            _pathSyncDataList = new NativeArray<PathSyncData>(_entityCount, Allocator.Persistent);
+            _pathSyncDataList = new NativeList<PathSyncData>(_entityCount, Allocator.Persistent);
+
             for (int i = 0; i < _entityCount; i++)
             {
-                _pathSyncDataList[i] = new PathSyncData();
+                _pathSyncDataList.Add(new PathSyncData());
             }
 
             //Debug.Log($"PathSyncDataBridge initialized with {_entityCount} entities.");

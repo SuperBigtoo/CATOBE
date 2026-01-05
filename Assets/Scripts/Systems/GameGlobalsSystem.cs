@@ -39,7 +39,7 @@ namespace Assets.Scripts.Systems
         protected override void OnStopRunning()
         {
             // Dispose of singleton entities and their resources
-            DisposeSingletonEntity<PlayerMoveDirection>();
+            //DisposeSingletonEntity<PlayerMoveDirection>();
 
             // Dispose of Task Cleanup Handler
             _taskCleanupHandler.SetNext(new PathFindingCleanupHandler());
