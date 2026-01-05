@@ -11,7 +11,7 @@ namespace Assets.Scripts.Entities.HostileMob
     [RequireComponent(typeof(CapsuleCollider2D))]
     [RequireComponent(typeof(Animator))]
     [RequireComponent(typeof(UnitPathfinder))]
-    public class Slime : MonoBehaviour
+    public class Slime : MonoBehaviour, IMobEntity
     {
         [Header("Movement")]
         public bool isAllowedToMove = false;
@@ -70,6 +70,11 @@ namespace Assets.Scripts.Entities.HostileMob
         public void SetPool<T>(ObjectPool<T> objectPool) where T : MonoBehaviour
         {
             _pool = objectPool as ObjectPool<Slime>;
+        }
+
+        public CapsuleCollider2D GetHitBoxCollider()
+        {
+            return slimeHitBox;
         }
     }
 }

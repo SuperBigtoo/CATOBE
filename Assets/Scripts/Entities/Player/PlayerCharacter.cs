@@ -7,7 +7,7 @@ namespace Assets.Scripts.Entities.Player
 {
     [RequireComponent(typeof(Rigidbody2D))]
     [RequireComponent(typeof(Animator))]
-    public class PlayerCharacter : MonoBehaviour
+    public class PlayerCharacter : MonoBehaviour, IMobEntity
     {
         public Rigidbody2D PlayerRigidbody { get; private set; }
         public Animator PlayerAnimator { get; private set; }
@@ -169,12 +169,12 @@ namespace Assets.Scripts.Entities.Player
             for (int i = 0; i < hitColliders.Length; i++)
             {
                 // TryGetComponent is faster and avoids null checks
-                if (hitColliders[i].TryGetComponent<HostileMob.Slime>(out var slime))
+                if (hitColliders[i].TryGetComponent<IMobEntity>(out var mobEntity))
                 {
                     // Direct component check - slime's hitbox is on the slime itself
-                    if (hitColliders[i] == slime.slimeHitBox)
+                    if (hitColliders[i] == mobEntity.GetHitBoxCollider())
                     {
-                        Debug.Log($"Player attack hit Slime: {slime.gameObject.name}");
+                        Debug.Log($"Player attack hit Slime: {mobEntity}");
                     }
                 }
             }
@@ -193,6 +193,11 @@ namespace Assets.Scripts.Entities.Player
             //    // Apply a subtle manual pushback
             //    PlayerRigidbody.position += pushDirection * 0.05f; // Tweak 0.05f for feel
             //}
+        }
+
+        public CapsuleCollider2D GetHitBoxCollider()
+        {
+            return playerHitBox;
         }
     }
 }
