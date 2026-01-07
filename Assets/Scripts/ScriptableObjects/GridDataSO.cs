@@ -3,7 +3,7 @@ using UnityEngine;
 namespace Assets.Scripts.ScriptableObjects
 {
     [CreateAssetMenu(menuName = "Scriptable Objects/Systems/Grid")]
-    public class GridSO : ScriptableObject
+    public class GridDataSO : ScriptableObject
     {
         [field: SerializeField]
         public int GridWidth { get; private set; } = 10;
@@ -13,7 +13,7 @@ namespace Assets.Scripts.ScriptableObjects
 
         [field: SerializeField]
         [field: Range(1f, 10f)]
-        public float GridCellSize { get; private set; } = 10f;
+        public float GridCellSize { get; private set; } = 1f;
 
         public void Initial(int gridWidth, int gridHeight, float gridCellSize)
         {
@@ -22,9 +22,9 @@ namespace Assets.Scripts.ScriptableObjects
             GridCellSize = gridCellSize;
         }
 
-        public static GridSO CreateInstance(int gridWidth, int gridHeight, float gridCellSize)
+        public static GridDataSO CreateInstance(int gridWidth, int gridHeight, float gridCellSize)
         {
-            var data = CreateInstance<GridSO>();
+            var data = CreateInstance<GridDataSO>();
             data.Initial(gridWidth, gridHeight, gridCellSize);
             return data;
         }

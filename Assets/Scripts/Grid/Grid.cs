@@ -5,7 +5,7 @@ namespace Assets.Scripts.Grid
 {
     public class Grid
     {
-        private readonly GridSO gridData;
+        private readonly GridDataSO gridData;
 
         private readonly int width;
         private readonly int height;
@@ -17,7 +17,7 @@ namespace Assets.Scripts.Grid
 
         const float drawLineDuration = 360f;
 
-        public Grid(GridSO gridData, Vector3 originPosition, int[] tileNodes)
+        public Grid(GridDataSO gridData, Vector3 originPosition, int[] tileNodes)
         {
             this.gridData = gridData;
             this.originPosition = originPosition;

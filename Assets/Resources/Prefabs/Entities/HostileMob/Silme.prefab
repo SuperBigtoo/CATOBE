@@ -18,7 +18,7 @@ GameObject:
   - component: {fileID: 1162520828549654708}
   - component: {fileID: 2306452795839252379}
   - component: {fileID: 3574129804237236275}
-  m_Layer: 8
+  m_Layer: 9
   m_Name: Silme
   m_TagString: Entity
   m_Icon: {fileID: 0}
@@ -254,9 +254,9 @@ MonoBehaviour:
   slimeHitBox: {fileID: 2306452795839252379}
   slimeAttackRange: {fileID: 3574129804237236275}
   attackerSoundFX: {fileID: 8300000, guid: 30526619e857ae7479e232fc3af92d8f, type: 3}
-  _playerLayerMask:
+  _targetLayerMask:
     serializedVersion: 2
-    m_Bits: 128
+    m_Bits: 384
   _isAttacking: 0
   _attackCooldownInterval: 1
   _attackDelayTime: 0.33

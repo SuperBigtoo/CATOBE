@@ -7,7 +7,7 @@ namespace Assets.Scripts.Grid
 {
     public class GridManager : MonoBehaviour
     {
-        [SerializeField] private GridSO gridData;
+        [SerializeField] private GridDataSO gridData;
         private int gridWidth;
         private int gridHeight;
         private float gridCellSize = 1f;
@@ -44,7 +44,7 @@ namespace Assets.Scripts.Grid
                     originPosY = query[0].Value.Value.originPosition.y;
 
                     _grid = new(
-                        GridSO.CreateInstance(gridWidth, gridHeight, gridCellSize),
+                        GridDataSO.CreateInstance(gridWidth, gridHeight, gridCellSize),
                         new Vector3(originPosX, originPosY),
                         query[0].Value.Value.tileTypeArray.ToArray());
                 }
@@ -58,10 +58,10 @@ namespace Assets.Scripts.Grid
             //    _grid.SetValue(UtilsClass.GetMouseWorldPosition(), 13);
             //}
 
-            if (Input.GetMouseButtonDown(1))
-            {
-                Debug.Log(_grid.GetValue(UtilsClass.GetMouseWorldPosition()));
-            }
+            //if (Input.GetMouseButtonDown(1))
+            //{
+            //    Debug.Log(_grid.GetValue(UtilsClass.GetMouseWorldPosition()));
+            //}
         }
     }
 }

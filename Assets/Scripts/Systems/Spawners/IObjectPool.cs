@@ -21,5 +21,11 @@ namespace Assets.Scripts.Systems.Spawners
         void OnReleaseObject(T obj);
 
         void OnDestroyObject(T obj);
+
+        void Initialize();
+
+        void Get();
+
+        void Release(T obj);
     }
 }

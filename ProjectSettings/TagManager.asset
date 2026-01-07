@@ -19,8 +19,8 @@ TagManager:
   - UI
   - Object
   - PlayerEntity
+  - CompanionEntity
   - MobEntity
-  - 
   - 
   - 
   - 

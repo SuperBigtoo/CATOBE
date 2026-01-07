@@ -1,4 +1,5 @@
 using Assets.Scripts.AudioScripts;
+using Assets.Scripts.Entities.HostileMob;
 using Assets.Scripts.Systems;
 using Assets.Scripts.Systems.Spawners;
 using System.Collections;
@@ -70,6 +71,11 @@ namespace Assets.Scripts.Entities.Player
         {
             UpdateAnimation();
             UpdateAttackCooldown();
+
+            if (Input.GetMouseButtonDown(1))
+            {
+                SlimeSpawner.Get(); // Spawn a slime for testing
+            }
         }
 
         // FixedUpdate is called every fixed framerate frame, if the MonoBehaviour is enabled
@@ -143,7 +149,7 @@ namespace Assets.Scripts.Entities.Player
                 // Check for enemies in range and apply damage
                 StartCoroutine(DoAttack());
 
-                SlimeSpawner.Pool.Get(); // Spawn a slime for testing
+                //SlimeSpawner.Pool.Get(); // Spawn a slime for testing
             }
         }
 
@@ -175,10 +181,17 @@ namespace Assets.Scripts.Entities.Player
                     // Direct component check - slime's hitbox is on the slime itself
                     if (hitColliders[i] == mobEntity.GetHitBoxCollider())
                     {
-                        Debug.Log($"{gameObject.name} attack hit: {mobEntity.GetAttackerName()}");
+                        ApplyDamageTo(mobEntity);
                     }
                 }
             }
+        }
+
+        public void ApplyDamageTo(IAttackerEntity target)
+        {
+            // Implement damage application logic here
+            Debug.Log($"{gameObject.name} applied damage to {target.GetAttackerName()}");
+            SlimeSpawner.Release(target as Slime); // For testing, release the slime back to the pool
         }
 
         public CapsuleCollider2D GetHitBoxCollider()

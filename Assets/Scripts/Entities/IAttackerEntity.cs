@@ -14,6 +14,8 @@ namespace Assets.Scripts.Entities
     {
         IEnumerator DoAttack();
 
+        void ApplyDamageTo(IAttackerEntity target);
+
         CapsuleCollider2D GetHitBoxCollider();
 
         CircleCollider2D GetAttackRangeCollider();

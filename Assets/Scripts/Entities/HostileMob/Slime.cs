@@ -12,7 +12,7 @@ namespace Assets.Scripts.Entities.HostileMob
     [RequireComponent(typeof(CapsuleCollider2D))]
     [RequireComponent(typeof(Animator))]
     [RequireComponent(typeof(UnitPathfinder))]
-    public class Slime : MonoBehaviour, IAttackerEntity, IMobSpawnId
+    public class Slime : MonoBehaviour, IAttackerEntity, IEntitySpawning
     {
         [Header("Movement")]
         public bool isAllowedToMove = false;
@@ -39,7 +39,7 @@ namespace Assets.Scripts.Entities.HostileMob
         // Spawner reference
         private ObjectPool<Slime> _pool;
 
-        public int MobSpawnId { get; set; }
+        [field: SerializeField] public int SpawnIndexTable { get; set; }
 
         // Awake is called when the script instance is being loaded before any Start functions
         void Awake()
@@ -123,6 +123,13 @@ namespace Assets.Scripts.Entities.HostileMob
 
             yield return new WaitForSeconds(_attackCooldownInterval); // Cooldown period
             _isAttacking = false;
+        }
+
+        public void ApplyDamageTo(IAttackerEntity target)
+        {
+            // Implementation for applying damage to the target entity
+            // This could involve reducing health, triggering effects, etc.
+            Debug.Log($"{gameObject.name} applies damage to {target.GetAttackerName()}");
         }
 
         public CapsuleCollider2D GetHitBoxCollider()
