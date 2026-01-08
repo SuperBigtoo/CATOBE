@@ -32,21 +32,21 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
         [SerializeField] private List<Vector2> _currentPath;
 
         /// <summary>
-        /// Indicates whether a pathfinding request has been sent and the component is awaiting a computed path.
-        /// </summary>
-        [SerializeField] private bool _isRequestingPath = false;
-
-        /// <summary>
         /// The identifier used to synchronize path data between this MonoBehaviour and the DOTS side via <see cref="PathSyncDataBridge"/>.
         /// </summary>
         [SerializeField] private int _pathSyncDataId;
+
+        /// <summary>
+        /// Indicates whether a pathfinding request has been sent and the component is awaiting a computed path.
+        /// </summary>
+        private bool _isRequestingPath = false;
 
         /// <summary>
         /// The DOTS entity representing this unit in the pathfinding system.
         /// </summary>
         private Entity _pathfinderEntity;
 
-        [SerializeField] private float _distanceThreshold = 0.6f; // Distance threshold to consider a waypoint reached
+        private float _distanceThreshold = 0.6f; // Distance threshold to consider a waypoint reached
         private readonly float _checkInterval = 0.2f; // 1 check per 12 frames at 60 FPS
         private float _checkTimer;
 
@@ -163,7 +163,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
                 }
                 _currentPathIndex = pathData.PathIndex;
                 //Debug.Log("Copying path from DOTS to MonoBehaviour.");
-                _isRequestingPath = false;              
+                _isRequestingPath = false;
             }
         }
 
@@ -200,6 +200,22 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
                 _rigidbody.linearVelocity = targetDir * movingSpeed;
 
             return true;
+        }
+
+        /// <summary>
+        /// Clears the current navigation path and resets related pathfinding state for the object.
+        /// </summary>
+        /// <remarks>Call this method to remove any active path and reset the object's pathfinding
+        /// progress. This is typically used when the current path is no longer valid or a new pathfinding request will
+        /// be initiated. After calling this method, the object will have no assigned path until a new one is
+        /// set.</remarks>
+        public void ResetPathfinder()
+        {
+            // Clear local path data
+            _currentPath.Clear();
+            _currentPathIndex = AstarDOTSJobSystem.PATH_POSITION_INDEX_INVALID;
+            _rigidbody.linearVelocity = Vector2.zero;
+            _isRequestingPath = false;
         }
     }
 }

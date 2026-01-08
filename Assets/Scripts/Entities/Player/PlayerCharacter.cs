@@ -148,8 +148,6 @@ namespace Assets.Scripts.Entities.Player
             {
                 // Check for enemies in range and apply damage
                 StartCoroutine(DoAttack());
-
-                //SlimeSpawner.Pool.Get(); // Spawn a slime for testing
             }
         }
 

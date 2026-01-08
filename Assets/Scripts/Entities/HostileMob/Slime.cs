@@ -52,8 +52,16 @@ namespace Assets.Scripts.Entities.HostileMob
             _attackDelayWait = new WaitForSeconds(_attackDelayTime);
         }
 
+        void OnEnable()
+        {
+            Debug.Log($"{gameObject.name} spawned with SpawnIndexTable: {SpawnIndexTable} (OnEnable)");
+        }
+
         // Start is called once before the first execution of Update after the MonoBehaviour is created
-        void Start() { }
+        void Start()
+        {
+            Debug.Log($"{gameObject.name} spawned with SpawnIndexTable: {SpawnIndexTable} (Start)");
+        }
 
         // Update is called once per frame
         void Update()
@@ -153,6 +161,13 @@ namespace Assets.Scripts.Entities.HostileMob
         public void SetPool<T>(ObjectPool<T> objectPool) where T : MonoBehaviour
         {
             _pool = objectPool as ObjectPool<Slime>;
+        }
+
+        public void ResetPathfinder()
+        {
+            isAllowedToMove = true;
+            _isAttacking = false;
+            _unitPathfinder.ResetPathfinder();
         }
     }
 }

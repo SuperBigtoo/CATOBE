@@ -38,6 +38,13 @@ namespace Assets.Scripts.Systems.Spawners
             Initialize();
         }
 
+        void OnDisable()
+        {
+            // Clean up the pool when the spawner is disabled
+            _pool.Clear();
+            _activeObjects.Clear();
+        }
+
         public Slime OnCreateObject()
         {
             if (_currentSpawnIndex >= _mobSpawningTable.Length)
@@ -67,6 +74,11 @@ namespace Assets.Scripts.Systems.Spawners
                 return;
             }
 
+            // re-initialize the mob's position based on its spawn data
+            var mobData = _mobSpawningTable[obj.SpawnIndexTable];
+            obj.transform.position = mobData.SpawnPosition;
+            //obj.ResetPathfinder();
+
             obj.gameObject.SetActive(true);
             _activeObjects.Add(obj.gameObject);
         }
@@ -76,10 +88,7 @@ namespace Assets.Scripts.Systems.Spawners
             Debug.Log("Releasing mob back to pool: " + obj.GetAttackerName());
 
             obj.gameObject.SetActive(false);
-
-            // reset position
-            var mobData = _mobSpawningTable[obj.SpawnIndexTable];
-            obj.transform.position = mobData.SpawnPosition;
+            obj.ResetPathfinder();
         }
 
         public void OnDestroyObject(Slime obj)
@@ -97,7 +106,7 @@ namespace Assets.Scripts.Systems.Spawners
         {
             // Pre-instantiate all mobs defined in the spawning table
             _currentSpawnIndex = 0;
-            
+            _activeObjects.Clear();
 
             for (int i = 0; i < _mobSpawningTable.Length; i++)
             {

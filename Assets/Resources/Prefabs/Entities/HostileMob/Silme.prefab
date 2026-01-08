@@ -260,6 +260,7 @@ MonoBehaviour:
   _isAttacking: 0
   _attackCooldownInterval: 1
   _attackDelayTime: 0.33
+  <SpawnIndexTable>k__BackingField: 0
 --- !u!114 &1162520828549654708
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -276,7 +277,7 @@ MonoBehaviour:
   _currentPath: []
   _isRequestingPath: 0
   _pathSyncDataId: 0
-  _distanceThreshold: 0.4
+  _distanceThreshold: 0.6
 --- !u!70 &2306452795839252379
 CapsuleCollider2D:
   m_ObjectHideFlags: 0
