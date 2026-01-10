@@ -1,5 +1,4 @@
 ﻿using Assets.Scripts.Entities;
-using Assets.Scripts.Entities.HostileMob;
 using UnityEngine;
 
 namespace Assets.Scripts.ScriptableObjects
@@ -8,7 +7,7 @@ namespace Assets.Scripts.ScriptableObjects
     public class MobSpawningSO : ScriptableObject
     {
         [field: SerializeField]
-        public int SpawnId { get; private set; } = IEntitySpawning.MOB_SPAWN_ID_INVALID;
+        public int SpawnId { get; private set; } = IEntityRespawn<MonoBehaviour>.MOB_SPAWN_ID_INVALID;
 
         [field: SerializeField]
         [field: Range(1f, 10f)]
@@ -18,6 +17,6 @@ namespace Assets.Scripts.ScriptableObjects
         public Vector3 SpawnPosition { get; private set; }
 
         [field: SerializeField]
-        public Slime MobPrefab { get; private set; }
+        public EntityBase MobPrefab { get; private set; }
     }
 }

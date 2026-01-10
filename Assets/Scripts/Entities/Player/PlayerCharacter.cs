@@ -9,7 +9,7 @@ namespace Assets.Scripts.Entities.Player
 {
     [RequireComponent(typeof(Rigidbody2D))]
     [RequireComponent(typeof(Animator))]
-    public class PlayerCharacter : EntityBase, IAttacker, IDamageable
+    public class PlayerCharacter : CharacterBase, IAttacker, IDamageable
     {
         [Header("InputSystem SO")]
         public GameInputReaderSO GameInputReader;
@@ -108,14 +108,14 @@ namespace Assets.Scripts.Entities.Player
             if (_isAttacking)
             {
                 // Prevent movement while attacking
-                _entityRigidbody.linearVelocity = Vector2.zero;
+                _rigidbody.linearVelocity = Vector2.zero;
                 return;
             }
 
             isMoving = _moveInput.magnitude > 0;
 
             // Update the player's linear velocity instead of the obsolete velocity property
-            _entityRigidbody.linearVelocity = new Vector2(_moveInput.x, _moveInput.y) * movingSpeed;
+            _rigidbody.linearVelocity = new Vector2(_moveInput.x, _moveInput.y) * movingSpeed;
         }
 
         #endregion

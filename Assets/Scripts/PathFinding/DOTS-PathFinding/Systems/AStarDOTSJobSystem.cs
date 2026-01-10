@@ -189,8 +189,8 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
         [BurstCompile]
         public struct AstarDOTSJob : IJobParallelFor
         {
-            [ReadOnly] public NativeArray<Entity> Entities;
-            [ReadOnly] public BlobAssetReference<TilemapCellBounds> BlobRef;
+            [Unity.Collections.ReadOnly] public NativeArray<Entity> Entities;
+            [Unity.Collections.ReadOnly] public BlobAssetReference<TilemapCellBounds> BlobRef;
 
             [NativeDisableParallelForRestriction] public ComponentLookup<PathfindingParams> PathParamsLookup;
             [NativeDisableParallelForRestriction] public ComponentLookup<PathPositionIndex> PathIndexLookup;

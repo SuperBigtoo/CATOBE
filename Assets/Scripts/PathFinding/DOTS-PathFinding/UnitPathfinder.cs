@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using Assets.Scripts.PropertyDrawers;
+using System.Collections.Generic;
 using Unity.Entities;
 using Unity.Mathematics;
 using UnityEngine;
@@ -36,7 +37,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
         /// <summary>
         /// The identifier used to synchronize path data between this MonoBehaviour and the DOTS side via <see cref="PathSyncDataBridge"/>.
         /// </summary>
-        [SerializeField] private int _pathSyncDataId;
+        [SerializeField] [ReadOnly] private int _pathSyncDataId = -1;
 
         /// <summary>
         /// Indicates whether a pathfinding request has been sent and the component is awaiting a computed path.

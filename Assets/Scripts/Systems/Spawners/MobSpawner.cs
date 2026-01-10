@@ -1,4 +1,4 @@
-﻿using Assets.Scripts.Entities.HostileMob;
+﻿using Assets.Scripts.Entities;
 using Assets.Scripts.ScriptableObjects;
 using System.Collections.Generic;
 using UnityEngine;
@@ -6,14 +6,13 @@ using UnityEngine.Pool;
 
 namespace Assets.Scripts.Systems.Spawners
 {
-    public class MobSpawner : MonoBehaviour, IObjectPool<Slime>
+    public class MobSpawner : MonoBehaviour, IObjectPool<EntityBase>
     {
         [Header("Mob Spawner Settings")]
-        public GameObject _mobPrefab;
         [SerializeField] private MobSpawningSO[] _mobSpawningTable;
 
         private int _currentSpawnIndex = 0;
-        private ObjectPool<Slime> _pool;
+        private ObjectPool<EntityBase> _pool;
         private HashSet<GameObject> _activeObjects; // The Registry: Only objects in this list are allowed back in
 
         void Awake()
@@ -22,7 +21,7 @@ namespace Assets.Scripts.Systems.Spawners
 
             _activeObjects = new HashSet<GameObject>();
 
-            _pool = new ObjectPool<Slime>(
+            _pool = new ObjectPool<EntityBase>(
                 createFunc: OnCreateObject,
                 actionOnGet: OnGetObject,
                 actionOnRelease: OnReleaseObject,
@@ -45,7 +44,7 @@ namespace Assets.Scripts.Systems.Spawners
             _activeObjects.Clear();
         }
 
-        public Slime OnCreateObject()
+        public EntityBase OnCreateObject()
         {
             if (_currentSpawnIndex >= _mobSpawningTable.Length)
             {
@@ -57,16 +56,19 @@ namespace Assets.Scripts.Systems.Spawners
             var mobData = _mobSpawningTable[_currentSpawnIndex++];
 
             // Create a new instance of the Slime prefab
-            var slime = Instantiate(mobData.MobPrefab, mobData.SpawnPosition, Quaternion.identity);
+            var entity = Instantiate(mobData.MobPrefab, mobData.SpawnPosition, Quaternion.identity);
 
-            // assign the spawner reference
-            slime.SpawnTableIndex = mobData.SpawnId;
-            slime.SetPool(_pool);
+            if (entity.TryGetComponent<UnitRespawner>(out var unitRespawner))
+            {
+                // assign the spawner reference
+                unitRespawner.SpawnTableIndex = mobData.SpawnId;
+                unitRespawner.SetPool(_pool);
+            }      
 
-            return slime;
+            return entity;
         }
 
-        public void OnGetObject(Slime obj)
+        public void OnGetObject(EntityBase obj)
         {
             if (obj == null)
             {
@@ -74,22 +76,25 @@ namespace Assets.Scripts.Systems.Spawners
                 return;
             }
 
-            // re-initialize the mob's position based on its spawn data
-            var mobData = _mobSpawningTable[obj.SpawnTableIndex];
-            obj.transform.position = mobData.SpawnPosition;
+            if (obj.TryGetComponent<UnitRespawner>(out var unitRespawner))
+            {
+                // re-initialize the mob's position based on its spawn data
+                var mobData = _mobSpawningTable[unitRespawner.SpawnTableIndex];
+                obj.transform.position = mobData.SpawnPosition;
 
-            obj.gameObject.SetActive(true);
-            _activeObjects.Add(obj.gameObject);
+                obj.gameObject.SetActive(true);
+                _activeObjects.Add(obj.gameObject);
+            }
         }
 
-        public void OnReleaseObject(Slime obj)
+        public void OnReleaseObject(EntityBase obj)
         {
             //Debug.Log("Releasing mob back to pool: " + obj.GetAttackerName());
 
             obj.gameObject.SetActive(false);          
         }
 
-        public void OnDestroyObject(Slime obj)
+        public void OnDestroyObject(EntityBase obj)
         {
             if (obj == null)
             {
@@ -117,7 +122,7 @@ namespace Assets.Scripts.Systems.Spawners
             _pool.Get();
         }
 
-        public void Release(Slime obj)
+        public void Release(EntityBase obj)
         {
             if (_activeObjects.Contains(obj.gameObject))
             {

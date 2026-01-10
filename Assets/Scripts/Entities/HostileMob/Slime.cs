@@ -4,12 +4,12 @@ using Assets.Scripts.PathFinding.DOTS_PathFinding;
 using System.Collections;
 using System.Linq;
 using UnityEngine;
-using UnityEngine.Pool;
 
 namespace Assets.Scripts.Entities.HostileMob
 {
     [RequireComponent(typeof(UnitPathfinder))]
-    public class Slime : EntityBase, IAttacker, IDamageable, IEntitySpawning
+    [RequireComponent(typeof(UnitRespawner))]
+    public class Slime : CharacterBase, IAttacker, IDamageable
     {
         [Header("Attacker")]
         [SerializeField] private CircleCollider2D slimeAttackRange;
@@ -20,13 +20,11 @@ namespace Assets.Scripts.Entities.HostileMob
         [SerializeField] private float _attackDelayTime = 0.2f;
         private WaitForSeconds _attackDelayWait;
 
-        // Pathfinding variables
+        // Pathfindinr component
         private UnitPathfinder _unitPathfinder;
 
-        // Spawner reference
-        private ObjectPool<Slime> _pool;
-
-        [field: SerializeField] public int SpawnTableIndex { get; set; }
+        // Respawner component
+        private UnitRespawner _unitRespawner;
 
         // Awake is called when the script instance is being loaded before any Start functions
         protected override void Awake()
@@ -35,6 +33,9 @@ namespace Assets.Scripts.Entities.HostileMob
 
             // Pathfinding component
             _unitPathfinder = GetComponent<UnitPathfinder>();
+
+            // Respawner component
+            _unitRespawner = GetComponent<UnitRespawner>();
 
             // Attacker setup
             _attackDelayWait = new WaitForSeconds(_attackDelayTime);
@@ -86,7 +87,7 @@ namespace Assets.Scripts.Entities.HostileMob
             if (!isAllowedToMove || _isAttacking)
             {
                 // Stop movement while attacking
-                _entityRigidbody.linearVelocity = Vector2.zero;
+                _rigidbody.linearVelocity = Vector2.zero;
                 return;
             }
 
@@ -157,10 +158,10 @@ namespace Assets.Scripts.Entities.HostileMob
         #endregion
 
         // This method is called by the Object Pool to set the pool reference
-        public void SetPool<T>(ObjectPool<T> objectPool) where T : MonoBehaviour
-        {
-            _pool = objectPool as ObjectPool<Slime>;
-        }
+        //public void SetPool<T>(ObjectPool<T> objectPool) where T : MonoBehaviour
+        //{
+        //    _pool = objectPool as ObjectPool<Slime>;
+        //}
 
         public void ClearLocalPathfinder()
         {
