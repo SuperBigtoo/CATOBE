@@ -21,13 +21,13 @@ namespace Assets.Scripts.Systems.Spawners
             int size = _mobSpawningTable.Length;
 
             _activeObjects = new HashSet<GameObject>();
-            
+
             _pool = new ObjectPool<Slime>(
                 createFunc: OnCreateObject,
                 actionOnGet: OnGetObject,
                 actionOnRelease: OnReleaseObject,
                 actionOnDestroy: OnDestroyObject,
-                collectionCheck: true,
+                collectionCheck: false,
                 defaultCapacity: size,
                 maxSize: size
             );
@@ -60,7 +60,7 @@ namespace Assets.Scripts.Systems.Spawners
             var slime = Instantiate(mobData.MobPrefab, mobData.SpawnPosition, Quaternion.identity);
 
             // assign the spawner reference
-            slime.SpawnIndexTable = mobData.SpawnId;
+            slime.SpawnTableIndex = mobData.SpawnId;
             slime.SetPool(_pool);
 
             return slime;
@@ -70,14 +70,13 @@ namespace Assets.Scripts.Systems.Spawners
         {
             if (obj == null)
             {
-                Debug.LogWarning("Attempted to get a null object from the pool.");
+                //Debug.LogWarning("Attempted to get a null object from the pool.");
                 return;
             }
 
             // re-initialize the mob's position based on its spawn data
-            var mobData = _mobSpawningTable[obj.SpawnIndexTable];
+            var mobData = _mobSpawningTable[obj.SpawnTableIndex];
             obj.transform.position = mobData.SpawnPosition;
-            //obj.ResetPathfinder();
 
             obj.gameObject.SetActive(true);
             _activeObjects.Add(obj.gameObject);
@@ -85,17 +84,16 @@ namespace Assets.Scripts.Systems.Spawners
 
         public void OnReleaseObject(Slime obj)
         {
-            Debug.Log("Releasing mob back to pool: " + obj.GetAttackerName());
+            //Debug.Log("Releasing mob back to pool: " + obj.GetAttackerName());
 
-            obj.gameObject.SetActive(false);
-            obj.ResetPathfinder();
+            obj.gameObject.SetActive(false);          
         }
 
         public void OnDestroyObject(Slime obj)
         {
             if (obj == null)
             {
-                Debug.LogWarning("Attempted to destroy a null object from the pool.");
+                //Debug.LogWarning("Attempted to destroy a null object from the pool.");
                 return;
             }
 

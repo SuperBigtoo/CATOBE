@@ -5,13 +5,15 @@ using UnityEngine;
 
 namespace Assets.Scripts.PathFinding.DOTS_PathFinding
 {
-    [RequireComponent(typeof(CapsuleCollider2D))]
-    [RequireComponent(typeof(Rigidbody2D))]
     /// <summary>
-    /// MonoBehaviour that interfaces with the DOTS-based pathfinding system.
-    /// Manages pathfinding requests, synchronizes computed paths from DOTS to MonoBehaviour state,
-    /// and moves the unit along the received path using its <see cref="Rigidbody2D"/>.
+    /// Provides pathfinding and path-following functionality for a unit using DOTS-based pathfinding, integrating with
+    /// Unity's MonoBehaviour system.
     /// </summary>
+    /// <remarks>This component manages the process of requesting, receiving, and following navigation paths
+    /// for a unit in a 2D environment. It synchronizes path data between the MonoBehaviour and the DOTS pathfinding
+    /// system, handling path requests, path updates, and movement along calculated paths. Attach this component to a
+    /// GameObject to enable automated navigation using DOTS pathfinding. The component assumes the presence of required
+    /// physics components such as CapsuleCollider2D and Rigidbody2D.</remarks>
     public class UnitPathfinder : MonoBehaviour
     {
         private CapsuleCollider2D _boxCollider;
@@ -26,10 +28,10 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
         [SerializeField] private int _currentPathIndex;
 
         /// <summary>
-        /// The current path represented as an ordered list of world-space positions (waypoints).
+        /// The local path represented as an ordered list of world-space positions (waypoints).
         /// Populated from the DOTS pathfinding result.
         /// </summary>
-        [SerializeField] private List<Vector2> _currentPath;
+        [SerializeField] private List<Vector2> _localPath;
 
         /// <summary>
         /// The identifier used to synchronize path data between this MonoBehaviour and the DOTS side via <see cref="PathSyncDataBridge"/>.
@@ -46,7 +48,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
         /// </summary>
         private Entity _pathfinderEntity;
 
-        private float _distanceThreshold = 0.6f; // Distance threshold to consider a waypoint reached
+        private readonly float _distanceThreshold = 0.6f; // Distance threshold to consider a waypoint reached
         private readonly float _checkInterval = 0.2f; // 1 check per 12 frames at 60 FPS
         private float _checkTimer;
 
@@ -57,7 +59,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
 
             // Initialize DOTS Pathfinding components
             _checkTimer = _checkInterval;
-            _currentPath = new List<Vector2>();
+            _localPath = new List<Vector2>();
             _pathSyncDataId = PathSyncDataBridge.Instance.EntityCount;
             _pathfinderEntity = UtilsClass.CreatePathfindingEntity(gameObject, _pathSyncDataId, _boxCollider.bounds.center);
         }
@@ -156,10 +158,10 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
             if (pathData.IsPathReady)
             {
                 // Copy path to local variables
-                _currentPath.Clear();
+                _localPath.Clear();
                 for (int i = 0; i < pathData.PathPositions.Length; i++)
                 {
-                    _currentPath.Add(pathData.PathPositions[i]);
+                    _localPath.Add(pathData.PathPositions[i]);
                 }
                 _currentPathIndex = pathData.PathIndex;
                 //Debug.Log("Copying path from DOTS to MonoBehaviour.");
@@ -179,13 +181,13 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
         public bool PathFollowMoving(float movingSpeed)
         {
             int index = _currentPathIndex > AstarDOTSJobSystem.PATH_POSITION_INDEX_INVALID ? _currentPathIndex : 0;
-            if (index >= _currentPath.Count || _currentPath.Count == 0)
+            if (index >= _localPath.Count || _localPath.Count == 0)
             {
                 _rigidbody.linearVelocity = Vector2.zero;
                 return false;
             }
 
-            Vector2 pathPos = _currentPath[index];
+            Vector2 pathPos = _localPath[index];
             Vector3 targetPos = new(pathPos.x, pathPos.y);
             Vector2 targetDir = (Vector2)targetPos - (Vector2)transform.position;
             targetDir = targetDir.normalized;
@@ -194,7 +196,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
             {
                 if (_currentPathIndex > AstarDOTSJobSystem.PATH_POSITION_INDEX_INVALID) _currentPathIndex--;
 
-                if (_currentPathIndex == AstarDOTSJobSystem.PATH_POSITION_INDEX_INVALID) _currentPath.Clear();
+                if (_currentPathIndex == AstarDOTSJobSystem.PATH_POSITION_INDEX_INVALID) _localPath.Clear();
             }
             else
                 _rigidbody.linearVelocity = targetDir * movingSpeed;
@@ -209,10 +211,10 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
         /// progress. This is typically used when the current path is no longer valid or a new pathfinding request will
         /// be initiated. After calling this method, the object will have no assigned path until a new one is
         /// set.</remarks>
-        public void ResetPathfinder()
+        public void ClearLocalPath()
         {
             // Clear local path data
-            _currentPath.Clear();
+            _localPath.Clear();
             _currentPathIndex = AstarDOTSJobSystem.PATH_POSITION_INDEX_INVALID;
             _rigidbody.linearVelocity = Vector2.zero;
             _isRequestingPath = false;

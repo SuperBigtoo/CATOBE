@@ -7,7 +7,7 @@ namespace Assets.Scripts.Entities
     {
         public const int MOB_SPAWN_ID_INVALID = -1;
 
-        int SpawnIndexTable { get; }
+        int SpawnTableIndex { get; }
 
         void SetPool<T>(ObjectPool<T> objectPool) where T : MonoBehaviour;
     }

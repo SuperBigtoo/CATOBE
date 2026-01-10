@@ -10,12 +10,12 @@ GameObject:
   m_Component:
   - component: {fileID: 6269691369683716004}
   - component: {fileID: 6673151336054275552}
+  - component: {fileID: 746744112064765951}
   - component: {fileID: 4249476043907403376}
   - component: {fileID: 2813588170672684010}
-  - component: {fileID: 746744112064765951}
+  - component: {fileID: 8007350562103558685}
   - component: {fileID: 3592127642385219372}
   - component: {fileID: 4090428827386893715}
-  - component: {fileID: 8007350562103558685}
   - component: {fileID: 7359590696560894707}
   m_Layer: 7
   m_Name: PlayerObjectBase
@@ -97,6 +97,28 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 1
+--- !u!95 &746744112064765951
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5963462478469512996}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 4de662c993681c74cb0ebbd9c325937e, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!50 &4249476043907403376
 Rigidbody2D:
   serializedVersion: 5
@@ -161,28 +183,43 @@ CapsuleCollider2D:
   m_Offset: {x: 0, y: 0.1}
   m_Size: {x: 0.4, y: 0.2}
   m_Direction: 1
---- !u!95 &746744112064765951
-Animator:
-  serializedVersion: 7
+--- !u!70 &8007350562103558685
+CapsuleCollider2D:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 5963462478469512996}
   m_Enabled: 1
-  m_Avatar: {fileID: 0}
-  m_Controller: {fileID: 9100000, guid: 4de662c993681c74cb0ebbd9c325937e, type: 2}
-  m_CullingMode: 0
-  m_UpdateMode: 0
-  m_ApplyRootMotion: 0
-  m_LinearVelocityBlending: 0
-  m_StabilizeFeet: 0
-  m_AnimatePhysics: 0
-  m_WarningMessage: 
-  m_HasTransformHierarchy: 1
-  m_AllowConstantClipSamplingOptimization: 1
-  m_KeepAnimatorStateOnDisable: 0
-  m_WriteDefaultValuesOnDisable: 0
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 1
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: -0.02, y: 1}
+  m_Size: {x: 0.7, y: 2}
+  m_Direction: 0
 --- !u!114 &3592127642385219372
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -247,11 +284,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0bc0f01fd089ae8478fdc32a74a65c7b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Assets.Scripts.Entities.Player.PlayerCharacter
+  _colisionCollider: {fileID: 0}
+  _hitBoxCollider: {fileID: 0}
+  isAllowedToMove: 1
+  isMoving: 0
+  movingSpeed: 5
   GameInputReader: {fileID: 11400000, guid: cf5de187e16adc945859bdcf00bda384, type: 2}
-  playerCollider: {fileID: 2813588170672684010}
-  _movingSpeed: 5
-  _isMoving: 0
-  playerHitBox: {fileID: 8007350562103558685}
   playerAttackRange: {fileID: 7359590696560894707}
   attackerSoundFX: {fileID: 8300000, guid: ecb04ab320a4f374f9c375cc419c17d7, type: 3}
   _targetLayerMask:
@@ -262,43 +300,6 @@ MonoBehaviour:
   _attackCooldownTimer: 0
   _attackDelayTime: 0.13
   SlimeSpawner: {fileID: 0}
---- !u!70 &8007350562103558685
-CapsuleCollider2D:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5963462478469512996}
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Density: 1
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_ForceSendLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_ForceReceiveLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_ContactCaptureLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_CallbackLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_IsTrigger: 1
-  m_UsedByEffector: 0
-  m_CompositeOperation: 0
-  m_CompositeOrder: 0
-  m_Offset: {x: -0.02, y: 1}
-  m_Size: {x: 0.7, y: 2}
-  m_Direction: 0
 --- !u!58 &7359590696560894707
 CircleCollider2D:
   m_ObjectHideFlags: 0

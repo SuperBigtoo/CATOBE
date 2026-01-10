@@ -8,23 +8,10 @@ using UnityEngine.Pool;
 
 namespace Assets.Scripts.Entities.HostileMob
 {
-    [RequireComponent(typeof(Rigidbody2D))]
-    [RequireComponent(typeof(CapsuleCollider2D))]
-    [RequireComponent(typeof(Animator))]
     [RequireComponent(typeof(UnitPathfinder))]
-    public class Slime : MonoBehaviour, IAttackerEntity, IEntitySpawning
+    public class Slime : EntityBase, IAttacker, IDamageable, IEntitySpawning
     {
-        [Header("Movement")]
-        public bool isAllowedToMove = false;
-        public float movingSpeed = 1f;
-        public bool isMoving;
-
-        private CapsuleCollider2D _slimeColisionCollider;
-        private Rigidbody2D _slimeRigidbody;
-        private Animator _slimeAnimator;
-
         [Header("Attacker")]
-        [SerializeField] private CapsuleCollider2D slimeHitBox;
         [SerializeField] private CircleCollider2D slimeAttackRange;
         [SerializeField] private AudioClip attackerSoundFX;
         [SerializeField] private LayerMask _targetLayerMask;
@@ -39,28 +26,35 @@ namespace Assets.Scripts.Entities.HostileMob
         // Spawner reference
         private ObjectPool<Slime> _pool;
 
-        [field: SerializeField] public int SpawnIndexTable { get; set; }
+        [field: SerializeField] public int SpawnTableIndex { get; set; }
 
         // Awake is called when the script instance is being loaded before any Start functions
-        void Awake()
+        protected override void Awake()
         {
-            _slimeRigidbody = GetComponent<Rigidbody2D>();
-            _slimeColisionCollider = GetComponent<CapsuleCollider2D>();
-            _slimeAnimator = GetComponent<Animator>();
+            base.Awake();
+
+            // Pathfinding component
             _unitPathfinder = GetComponent<UnitPathfinder>();
 
+            // Attacker setup
             _attackDelayWait = new WaitForSeconds(_attackDelayTime);
         }
 
         void OnEnable()
         {
-            Debug.Log($"{gameObject.name} spawned with SpawnIndexTable: {SpawnIndexTable} (OnEnable)");
+            //Debug.Log($"{gameObject.name} spawned with SpawnIndexTable: {SpawnIndexTable} (OnEnable)");
+        }
+
+        void OnDisable()
+        {
+            //Debug.Log($"{gameObject.name} spawned with SpawnIndexTable: {SpawnIndexTable} (OnEnable)");
+            ClearLocalPathfinder();
         }
 
         // Start is called once before the first execution of Update after the MonoBehaviour is created
         void Start()
         {
-            Debug.Log($"{gameObject.name} spawned with SpawnIndexTable: {SpawnIndexTable} (Start)");
+            //Debug.Log($"{gameObject.name} spawned with SpawnIndexTable: {SpawnIndexTable} (Start)");
         }
 
         // Update is called once per frame
@@ -83,7 +77,7 @@ namespace Assets.Scripts.Entities.HostileMob
             if (!isAllowedToMove)
                 return;
            
-            _unitPathfinder.CalculatePathFinding(player.playerCollider.bounds.center.x, player.playerCollider.bounds.center.y);
+            _unitPathfinder.CalculatePathFinding(player.CollisionCollider.bounds.center.x, player.CollisionCollider.bounds.center.y);
             _unitPathfinder.CopyPathIfReady();
         }
 
@@ -92,7 +86,7 @@ namespace Assets.Scripts.Entities.HostileMob
             if (!isAllowedToMove || _isAttacking)
             {
                 // Stop movement while attacking
-                _slimeRigidbody.linearVelocity = Vector2.zero;
+                _entityRigidbody.linearVelocity = Vector2.zero;
                 return;
             }
 
@@ -100,11 +94,10 @@ namespace Assets.Scripts.Entities.HostileMob
         }
 
         #region IAttackerEntity Implementation
-
         public IEnumerator DoAttack()
         {
             _isAttacking = true;
-            _slimeAnimator.SetTrigger("slime_attack");
+            _entityAnimator.SetTrigger("slime_attack");
             SoundManagerSO.PlaySoundFXClip(attackerSoundFX, transform.position, 0.7f);
 
             yield return _attackDelayWait; // Wait for the attack animation to reach the impact frame
@@ -118,13 +111,14 @@ namespace Assets.Scripts.Entities.HostileMob
 
             foreach (var hitCollider in hitColliders)
             {
-                if (hitCollider.TryGetComponent<IAttackerEntity>(out var entity))
+                if (hitCollider.TryGetComponent<EntityBase>(out var entity))
                 {
                     // Check if the collider is the player's specific hitbox
-                    if (hitCollider == entity.GetHitBoxCollider())
+                    if (hitCollider == entity.HitBoxCollider)
                     {
                         //Debug.Log($"{gameObject.name} attack hit: {entity.GetAttackerName()}");
                         // TODO: Apply damage to the player here
+                        CalculateDamageTo(entity);
                     }
                 }
             }
@@ -133,16 +127,16 @@ namespace Assets.Scripts.Entities.HostileMob
             _isAttacking = false;
         }
 
-        public void ApplyDamageTo(IAttackerEntity target)
+        public void CalculateDamageTo(EntityBase target)
         {
             // Implementation for applying damage to the target entity
             // This could involve reducing health, triggering effects, etc.
-            Debug.Log($"{gameObject.name} applies damage to {target.GetAttackerName()}");
-        }
+            Debug.Log($"{EntityName} applies damage to {target.EntityName}");
 
-        public CapsuleCollider2D GetHitBoxCollider()
-        {
-            return slimeHitBox;
+            if (target is IDamageable damageableTarget)
+            {
+                damageableTarget.TakeDamage(10); // Example damage amount
+            }
         }
 
         public CircleCollider2D GetAttackRangeCollider()
@@ -150,9 +144,14 @@ namespace Assets.Scripts.Entities.HostileMob
             return slimeAttackRange;
         }
 
-        public string GetAttackerName()
+        #endregion
+
+        #region IDamageable Implementation
+        public void TakeDamage(int damageAmount)
         {
-            return gameObject.name;
+            // Implementation for taking damage
+            // This could involve reducing health, playing hit animations, etc.
+            Debug.Log($"{EntityName} takes {damageAmount} damage.");
         }
 
         #endregion
@@ -163,11 +162,11 @@ namespace Assets.Scripts.Entities.HostileMob
             _pool = objectPool as ObjectPool<Slime>;
         }
 
-        public void ResetPathfinder()
+        public void ClearLocalPathfinder()
         {
             isAllowedToMove = true;
             _isAttacking = false;
-            _unitPathfinder.ResetPathfinder();
+            _unitPathfinder.ClearLocalPath();
         }
     }
 }

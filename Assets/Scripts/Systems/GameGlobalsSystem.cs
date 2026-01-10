@@ -21,14 +21,15 @@ namespace Assets.Scripts.Systems
 
         protected override void OnCreate()
         {
+            Debug.Log("GameGlobalsSystem created.");
+
             // Setup Task Cleanup Handler
             _taskCleanupHandler = new();
         }
 
         protected override void OnStartRunning()
         {
-            // Create Player Move Direction Singleton
-            //CreatePlayerMoveDirectionSigleton();
+            Debug.Log("GameGlobalsSystem started running.");
         }
 
         protected override void OnUpdate() { }
@@ -38,15 +39,17 @@ namespace Assets.Scripts.Systems
         /// </summary>
         protected override void OnStopRunning()
         {
-            // Dispose of singleton entities and their resources
-            //DisposeSingletonEntity<PlayerMoveDirection>();
+            Debug.Log("GameGlobalsSystem stopping...");
 
             // Dispose of Task Cleanup Handler
             _taskCleanupHandler.SetNext(new PathFindingCleanupHandler());
             _taskCleanupHandler.Handle();
         }
 
-        protected override void OnDestroy() { }
+        protected override void OnDestroy()
+        {
+            Debug.Log("GameGlobalsSystem destroyed.");
+        }
 
         /// <summary>
         /// Disposes the singleton component of type <typeparamref name="T"/> and removes it from the entity manager.
