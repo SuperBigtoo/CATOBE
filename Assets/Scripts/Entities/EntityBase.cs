@@ -3,23 +3,24 @@
 namespace Assets.Scripts.Entities
 {
     /// <summary>
-    /// Provides a base class for 2D game entities with common components and properties.
+    /// Provides a base class for 2D game entities, encapsulating common components and properties such as rigidbody,
+    /// colliders, and entity name.
     /// </summary>
-    /// <remarks>This abstract class is intended to be inherited by specific entity types in a Unity 2D game.
-    /// It initializes and exposes references to key physics and collision components, such as Rigidbody2D and
-    /// CapsuleCollider2D, to facilitate consistent entity behavior. Derived classes can override initialization logic
-    /// as needed.</remarks>
+    /// <remarks>Inherit from this class to implement custom entity behavior in Unity. The base class
+    /// automatically initializes references to the Rigidbody2D and CapsuleCollider2D components attached to the
+    /// GameObject. Ensure that the GameObject has at least two CapsuleCollider2D components for correct
+    /// initialization.</remarks>
     public abstract class EntityBase : MonoBehaviour
     {
         // Base components
         protected Rigidbody2D _rigidbody;
-        protected CapsuleCollider2D _colisionCollider;   
+        protected CapsuleCollider2D _colisionCollider;
         protected CapsuleCollider2D _hitBoxCollider;    
 
-        public string EntityName { get; protected set; }
         public Rigidbody2D EntityRigidbody => _rigidbody;
         public CapsuleCollider2D CollisionCollider => _colisionCollider;
-        public CapsuleCollider2D HitBoxCollider => _hitBoxCollider;    
+        public CapsuleCollider2D HitBoxCollider => _hitBoxCollider;
+        public string EntityName { get; protected set; }
 
         protected virtual void Awake()
         {

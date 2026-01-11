@@ -13,7 +13,10 @@ namespace Assets.Scripts.Systems
     /// </summary>
     [UpdateInGroup(typeof(InitializationSystemGroup))]
     public partial class GameGlobalsSystem : SystemBase
-    {   
+    {
+        // Instance of the GameGlobalsSystem
+        public static GameGlobalsSystem Instance { get; private set; }
+
         // Default EntityManager
         public static new EntityManager EntityManager { get => World.DefaultGameObjectInjectionWorld.EntityManager; }
 
@@ -22,6 +25,9 @@ namespace Assets.Scripts.Systems
         protected override void OnCreate()
         {
             Debug.Log("GameGlobalsSystem created.");
+
+            // Set the singleton instance
+            Instance = this;
 
             // Setup Task Cleanup Handler
             _taskCleanupHandler = new();

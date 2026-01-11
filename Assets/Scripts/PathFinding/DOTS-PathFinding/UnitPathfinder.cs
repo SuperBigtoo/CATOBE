@@ -17,27 +17,27 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
     /// physics components such as CapsuleCollider2D and Rigidbody2D.</remarks>
     public class UnitPathfinder : MonoBehaviour
     {
-        private CapsuleCollider2D _boxCollider;
         private Rigidbody2D _rigidbody;
+        private CapsuleCollider2D _boxCollider;
 
         // Pathfinding variables
         [Header("Pathfinding")]
         /// <summary>
+        /// The identifier used to synchronize path data between this MonoBehaviour and the DOTS side via <see cref="PathSyncDataBridge"/>.
+        /// </summary>
+        [SerializeField, ReadOnly] private int _pathSyncDataId = -1;
+
+        /// <summary>
         /// Current index into the path list indicating the next waypoint to move toward.
         /// Decrements as waypoints are reached.
         /// </summary>
-        [SerializeField] private int _currentPathIndex;
+        [SerializeField, ReadOnly] private int _currentPathIndex;
 
         /// <summary>
         /// The local path represented as an ordered list of world-space positions (waypoints).
         /// Populated from the DOTS pathfinding result.
         /// </summary>
-        [SerializeField] private List<Vector2> _localPath;
-
-        /// <summary>
-        /// The identifier used to synchronize path data between this MonoBehaviour and the DOTS side via <see cref="PathSyncDataBridge"/>.
-        /// </summary>
-        [SerializeField] [ReadOnly] private int _pathSyncDataId = -1;
+        [SerializeField, ReadOnly] private List<Vector2> _localPath;
 
         /// <summary>
         /// Indicates whether a pathfinding request has been sent and the component is awaiting a computed path.
@@ -49,14 +49,14 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
         /// </summary>
         private Entity _pathfinderEntity;
 
-        private readonly float _distanceThreshold = 0.6f; // Distance threshold to consider a waypoint reached
+        private const float DISTANCE_THRESHOLE = 0.4f; // Distance threshold to consider a waypoint reached
         private readonly float _checkInterval = 0.2f; // 1 check per 12 frames at 60 FPS
         private float _checkTimer;
 
         void Awake()
         {
-            _boxCollider = GetComponent<CapsuleCollider2D>();
             _rigidbody = GetComponent<Rigidbody2D>();
+            _boxCollider = GetComponent<CapsuleCollider2D>();        
 
             // Initialize DOTS Pathfinding components
             _checkTimer = _checkInterval;
@@ -108,7 +108,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
                 }
 
                 // If the unit is already at the target position, do nothing
-                if (math.distance(newStartPosition, newEndPosition) <= _distanceThreshold)
+                if (math.distance(newStartPosition, newEndPosition) <= DISTANCE_THRESHOLE)
                 {
                     //Debug.Log("Already at target position.");
                     return;
@@ -193,7 +193,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
             Vector2 targetDir = (Vector2)targetPos - (Vector2)transform.position;
             targetDir = targetDir.normalized;
 
-            if (Vector3.Distance(new Vector2(_boxCollider.bounds.center.x, _boxCollider.bounds.center.y), targetPos) <= _distanceThreshold)
+            if (Vector3.Distance(new Vector2(_boxCollider.bounds.center.x, _boxCollider.bounds.center.y), targetPos) <= DISTANCE_THRESHOLE)
             {
                 if (_currentPathIndex > AstarDOTSJobSystem.PATH_POSITION_INDEX_INVALID) _currentPathIndex--;
 

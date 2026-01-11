@@ -1,7 +1,7 @@
 ﻿using UnityEngine;
 using UnityEngine.Pool;
 
-namespace Assets.Scripts.Entities
+namespace Assets.Scripts.Entities.UnitComponents
 {
     public interface IEntityRespawn<T> where T : MonoBehaviour
     {

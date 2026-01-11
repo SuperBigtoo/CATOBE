@@ -1,4 +1,5 @@
 ﻿using Assets.Scripts.Entities;
+using Assets.Scripts.Entities.UnitComponents;
 using UnityEngine;
 
 namespace Assets.Scripts.ScriptableObjects
@@ -17,6 +18,6 @@ namespace Assets.Scripts.ScriptableObjects
         public Vector3 SpawnPosition { get; private set; }
 
         [field: SerializeField]
-        public EntityBase MobPrefab { get; private set; }
+        public CharacterBase MobPrefab { get; private set; }
     }
 }

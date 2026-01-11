@@ -1,4 +1,5 @@
 ﻿using Assets.Scripts.Entities;
+using Assets.Scripts.Entities.UnitComponents;
 using Assets.Scripts.ScriptableObjects;
 using System.Collections.Generic;
 using UnityEngine;
@@ -6,13 +7,14 @@ using UnityEngine.Pool;
 
 namespace Assets.Scripts.Systems.Spawners
 {
-    public class MobSpawner : MonoBehaviour, IObjectPool<EntityBase>
+    // Spanwer that uses Object Pooling to manage mob instances
+    public class MobSpawner : MonoBehaviour, IObjectPool<CharacterBase>
     {
         [Header("Mob Spawner Settings")]
         [SerializeField] private MobSpawningSO[] _mobSpawningTable;
 
         private int _currentSpawnIndex = 0;
-        private ObjectPool<EntityBase> _pool;
+        private ObjectPool<CharacterBase> _pool;
         private HashSet<GameObject> _activeObjects; // The Registry: Only objects in this list are allowed back in
 
         void Awake()
@@ -21,7 +23,7 @@ namespace Assets.Scripts.Systems.Spawners
 
             _activeObjects = new HashSet<GameObject>();
 
-            _pool = new ObjectPool<EntityBase>(
+            _pool = new ObjectPool<CharacterBase>(
                 createFunc: OnCreateObject,
                 actionOnGet: OnGetObject,
                 actionOnRelease: OnReleaseObject,
@@ -44,7 +46,7 @@ namespace Assets.Scripts.Systems.Spawners
             _activeObjects.Clear();
         }
 
-        public EntityBase OnCreateObject()
+        public CharacterBase OnCreateObject()
         {
             if (_currentSpawnIndex >= _mobSpawningTable.Length)
             {
@@ -68,7 +70,7 @@ namespace Assets.Scripts.Systems.Spawners
             return entity;
         }
 
-        public void OnGetObject(EntityBase obj)
+        public void OnGetObject(CharacterBase obj)
         {
             if (obj == null)
             {
@@ -87,14 +89,14 @@ namespace Assets.Scripts.Systems.Spawners
             }
         }
 
-        public void OnReleaseObject(EntityBase obj)
+        public void OnReleaseObject(CharacterBase obj)
         {
             //Debug.Log("Releasing mob back to pool: " + obj.GetAttackerName());
 
             obj.gameObject.SetActive(false);          
         }
 
-        public void OnDestroyObject(EntityBase obj)
+        public void OnDestroyObject(CharacterBase obj)
         {
             if (obj == null)
             {
@@ -122,7 +124,7 @@ namespace Assets.Scripts.Systems.Spawners
             _pool.Get();
         }
 
-        public void Release(EntityBase obj)
+        public void Release(CharacterBase obj)
         {
             if (_activeObjects.Contains(obj.gameObject))
             {

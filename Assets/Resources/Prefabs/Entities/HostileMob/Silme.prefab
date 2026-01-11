@@ -17,8 +17,9 @@ GameObject:
   - component: {fileID: 810240024329585588}
   - component: {fileID: 6359405293931323007}
   - component: {fileID: 1162520828549654708}
-  - component: {fileID: 3574129804237236275}
   - component: {fileID: 2602866104125247020}
+  - component: {fileID: 3574129804237236275}
+  - component: {fileID: 2774208983787259328}
   m_Layer: 9
   m_Name: Silme
   m_TagString: Entity
@@ -286,17 +287,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e1118828194ae7f4aa7ad73e0c1442d8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _rigidbody: {fileID: 4181127373378336161}
+  _colisionCollider: {fileID: 7112223925116247063}
+  _hitBoxCollider: {fileID: 2306452795839252379}
+  _entityAnimator: {fileID: 4953321535411990939}
   isAllowedToMove: 1
   isMoving: 0
   movingSpeed: 1.5
-  slimeAttackRange: {fileID: 3574129804237236275}
-  attackerSoundFX: {fileID: 8300000, guid: 30526619e857ae7479e232fc3af92d8f, type: 3}
-  _targetLayerMask:
-    serializedVersion: 2
-    m_Bits: 384
-  _isAttacking: 0
-  _attackCooldownInterval: 1
-  _attackDelayTime: 0.33
+  _unitPathfinder: {fileID: 1162520828549654708}
+  _unitRespawner: {fileID: 2602866104125247020}
+  _unitAttacker: {fileID: 2774208983787259328}
 --- !u!114 &1162520828549654708
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -312,6 +312,19 @@ MonoBehaviour:
   _currentPathIndex: 0
   _localPath: []
   _pathSyncDataId: 0
+--- !u!114 &2602866104125247020
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4914212988547161065}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 21535b618d23d884dab89563adc72752, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Assets.Scripts.Entities.UnitRespawner
+  <SpawnTableIndex>k__BackingField: -1
 --- !u!58 &3574129804237236275
 CircleCollider2D:
   m_ObjectHideFlags: 0
@@ -348,7 +361,7 @@ CircleCollider2D:
   m_CompositeOrder: 0
   m_Offset: {x: 0, y: 0.3000002}
   m_Radius: 0.9
---- !u!114 &2602866104125247020
+--- !u!114 &2774208983787259328
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -357,7 +370,16 @@ MonoBehaviour:
   m_GameObject: {fileID: 4914212988547161065}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 21535b618d23d884dab89563adc72752, type: 3}
+  m_Script: {fileID: 11500000, guid: c63d0544f464aa949a0949872a1b402c, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Assets.Scripts.Entities.UnitRespawner
-  <SpawnTableIndex>k__BackingField: -1
+  m_EditorClassIdentifier: Assembly-CSharp::Assets.Scripts.Entities.UnitComponents.UnitAttacker
+  _attackRangeCollider: {fileID: 3574129804237236275}
+  _targetLayerMask:
+    serializedVersion: 2
+    m_Bits: 384
+  _isAttacking: 0
+  _animationName: slime_attack
+  _soundFXAttackClip: {fileID: 8300000, guid: 30526619e857ae7479e232fc3af92d8f, type: 3}
+  _soundFXAttackVolume: 0.7
+  _attackDelayTime: 0.2
+  _attackCooldownInterval: 1.5

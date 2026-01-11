@@ -1,5 +1,6 @@
 using Assets.Scripts.AudioScripts;
 using Assets.Scripts.Entities.HostileMob;
+using Assets.Scripts.Entities.UnitComponents;
 using Assets.Scripts.Systems;
 using Assets.Scripts.Systems.Spawners;
 using System.Collections;
@@ -7,37 +8,29 @@ using UnityEngine;
 
 namespace Assets.Scripts.Entities.Player
 {
-    [RequireComponent(typeof(Rigidbody2D))]
-    [RequireComponent(typeof(Animator))]
-    public class PlayerCharacter : CharacterBase, IAttacker, IDamageable
+    public class PlayerCharacter : CharacterBase, IDamageable
     {
         [Header("InputSystem SO")]
         public GameInputReaderSO GameInputReader;
         private Vector2 _moveInput = Vector2.zero;
 
-        //[Header("Movement")]
-        //public CapsuleCollider2D playerCollider;
-        //[SerializeField] private float _movingSpeed = 5f;
-        //[SerializeField] private bool _isMoving;    
+        //[Header("Attacker")]
+        //[SerializeField] private CircleCollider2D _attackRangeCollider;
+        //[SerializeField] private AudioClip _soundFXAttack;
+        //[SerializeField] private LayerMask _targetLayerMask;
+        //[SerializeField] private bool _isAttacking = false;
+        //[SerializeField] private float _attackCooldownInterval = 0.5f;
+        //[SerializeField] private float _attackDelayTime = 0.13f;
+        //private WaitForSeconds _attackDelayWait;
 
-        [Header("Attacker")]
-        [SerializeField] private CircleCollider2D playerAttackRange;
-        [SerializeField] private AudioClip attackerSoundFX;
-        [SerializeField] private LayerMask _targetLayerMask;
-        [SerializeField] private bool _isAttacking = false;
-        [SerializeField] private float _attackCooldownInterval = 0.5f;
-        [SerializeField] private float _attackCooldownTimer = 0f;
-        [SerializeField] private float _attackDelayTime = 0.13f;
-        private WaitForSeconds _attackDelayWait; // Cache WaitForSeconds to avoid GC allocation each attack
+        [Header("Attacker Component")]
+        [SerializeField] private UnitAttacker _unitAttacker;
 
         public MobSpawner SlimeSpawner;
 
         protected override void Awake()
         {
             base.Awake();
-
-            // Cache the WaitForSeconds object
-            _attackDelayWait = new WaitForSeconds(_attackDelayTime);
 
             if (GameInputReader == null)
             {
@@ -65,8 +58,8 @@ namespace Assets.Scripts.Entities.Player
         void Update()
         {
             UpdateAnimation();
-            UpdateAttackCooldown();
 
+            // Testing: Spawn a slime on right mouse button click
             if (Input.GetMouseButtonDown(1))
             {
                 SlimeSpawner.Get(); // Spawn a slime for testing
@@ -89,23 +82,10 @@ namespace Assets.Scripts.Entities.Player
             _entityAnimator.SetFloat("MovementY", _moveInput.y);
         }
 
-        private void UpdateAttackCooldown()
-        {
-            if (_isAttacking)
-            {
-                _attackCooldownTimer += Time.deltaTime;
-                if (_attackCooldownTimer >= _attackCooldownInterval)
-                {
-                    _isAttacking = false;
-                    _attackCooldownTimer = 0f;
-                }
-            }
-        }
-
         // This method handles player movement and animation
         private void UpdateMovementInput()
         {
-            if (_isAttacking)
+            if (_unitAttacker.IsAttacking)
             {
                 // Prevent movement while attacking
                 _rigidbody.linearVelocity = Vector2.zero;
@@ -140,64 +120,66 @@ namespace Assets.Scripts.Entities.Player
 
         private void OnAttack()
         {
-            if (!_isAttacking)
+            if (!_unitAttacker.IsAttacking)
             {
                 // Check for enemies in range and apply damage
-                StartCoroutine(DoAttack());
+                StartCoroutine(_unitAttacker.DoAttack());
+                isMoving = false;
             }
         }
 
         #endregion
 
         #region IAttackerEntity Implementation
-        public IEnumerator DoAttack()
-        {
-            // Set attacking state and trigger animation
-            _isAttacking = true;
-            _entityAnimator.SetTrigger("noah_attack_normal");
-            SoundManagerSO.PlaySoundFXClip(attackerSoundFX, transform.position, 0.7f);
+        //public CircleCollider2D AttackRangeCollider => _attackRangeCollider;
+        //public bool IsAttacking => _isAttacking;
 
-            // Use cached WaitForSeconds to avoid GC allocation
-            yield return _attackDelayWait;
+        //public IEnumerator DoAttack()
+        //{
+        //    // Set attacking state and trigger animation
+        //    _isAttacking = true;
+        //    _entityAnimator.SetTrigger("noah_attack_normal");
+        //    SoundManagerSO.PlaySoundFXClip(_soundFXAttack, transform.position, 0.7f);
 
-            // Use LayerMask to filter only enemy colliders (reduces iterations)
-            Collider2D[] hitColliders = Physics2D.OverlapCircleAll(
-                playerAttackRange.bounds.center,
-                playerAttackRange.radius,
-                _targetLayerMask
-            );
+        //    // Use cached WaitForSeconds to avoid GC allocation
+        //    yield return _attackDelayWait;
 
-            for (int i = 0; i < hitColliders.Length; i++)
-            {
-                // TryGetComponent is faster and avoids null checks
-                if (hitColliders[i].TryGetComponent<EntityBase>(out var entity))
-                {
-                    // Direct component check - slime's hitbox is on the slime itself
-                    if (hitColliders[i] == entity.HitBoxCollider)
-                    {
-                        CalculateDamageTo(entity);
-                    }
-                }
-            }
-        }
+        //    // Use LayerMask to filter only enemy colliders (reduces iterations)
+        //    Collider2D[] hitColliders = Physics2D.OverlapCircleAll(
+        //        _attackRangeCollider.bounds.center,
+        //        _attackRangeCollider.radius,
+        //        _targetLayerMask
+        //    );
 
-        public void CalculateDamageTo(EntityBase target)
-        {
-            // Implement damage application logic here
-            Debug.Log($"{EntityName} applied damage to {target.EntityName}");
+        //    // Check each hit collider
+        //    for (int i = 0; i < hitColliders.Length; i++)
+        //    {
+        //        // TryGetComponent is faster and avoids null checks
+        //        if (hitColliders[i].TryGetComponent<EntityBase>(out var entity))
+        //        {
+        //            // Check if the hit collider is the entity's hitbox
+        //            if (hitColliders[i] == entity.HitBoxCollider)
+        //            {
+        //                CalculateDamageTo(entity);
+        //            }
+        //        }
+        //    }
 
-            if (target is IDamageable damageableTarget)
-            {
-                damageableTarget.TakeDamage(10); // Example damage amount
-                SlimeSpawner.Release(target as Slime); // For testing, release the slime back to the pool
-            }  
-        }
+        //    yield return new WaitForSeconds(_attackCooldownInterval); // Cooldown period
+        //    _isAttacking = false;
+        //}
 
-        public CircleCollider2D GetAttackRangeCollider()
-        {
-            return playerAttackRange;
-        }
+        //public void CalculateDamageTo(EntityBase target)
+        //{
+        //    // Implement damage application logic here
+        //    Debug.Log($"{EntityName} applied damage to {target.EntityName}");
 
+        //    if (target is IDamageable damageableTarget)
+        //    {
+        //        damageableTarget.TakeDamage(10); // Example damage amount
+        //        //SlimeSpawner.Release(target as CharacterBase); // For testing, release the slime back to the pool
+        //    }  
+        //}
         #endregion
 
         #region IDamageable Implementation

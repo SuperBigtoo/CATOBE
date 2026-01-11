@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using Assets.Scripts.PropertyDrawers;
+using UnityEngine;
 
 namespace Assets.Scripts.Entities
 {
@@ -11,13 +12,13 @@ namespace Assets.Scripts.Entities
     /// logic.</remarks>
     public abstract class CharacterBase : EntityBase
     {
-        protected Animator _entityAnimator;
+        [SerializeField] protected Animator _entityAnimator;
 
         public Animator EntityAnimator => _entityAnimator;
 
         [Header("Movement")]
         public bool isAllowedToMove = true;
-        public bool isMoving = false;
+        [ReadOnly] public bool isMoving = false;
         public float movingSpeed = 1f;
 
         protected override void Awake()
