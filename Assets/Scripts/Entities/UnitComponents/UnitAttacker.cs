@@ -6,6 +6,8 @@ using UnityEngine;
 
 namespace Assets.Scripts.Entities.UnitComponents
 {
+    [RequireComponent(typeof(Animator))]
+    [RequireComponent(typeof(CircleCollider2D))]
     public class UnitAttacker : MonoBehaviour, IAttacker
     {
         private Animator _entityAnimator;
@@ -89,6 +91,7 @@ namespace Assets.Scripts.Entities.UnitComponents
         {
             //Debug.Log($"{gameObject.name} applies damage to {target.EntityName}");
 
+            // Check if the target implements IDamageable and apply damage
             if (target is IDamageable damageableTarget)
             {
                 damageableTarget.TakeDamage(10); // Example damage amount

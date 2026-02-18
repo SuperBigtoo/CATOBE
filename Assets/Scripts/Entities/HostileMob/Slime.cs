@@ -8,8 +8,6 @@ using UnityEngine;
 
 namespace Assets.Scripts.Entities.HostileMob
 {
-    [RequireComponent(typeof(UnitPathfinder))]
-    [RequireComponent(typeof(UnitRespawner))]
     public class Slime : CharacterBase, IDamageable
     {
         // Pathfindinr component
@@ -63,10 +61,12 @@ namespace Assets.Scripts.Entities.HostileMob
             }
 
             // Simple distance check to decide between moving and attacking
-            if (_unitAttacker.CheckIfTargetInRange(player, _unitAttacker.AttackRangeCollider) && !_unitAttacker.IsAttacking)
             {
-                StartCoroutine(_unitAttacker.DoAttack());
-                isMoving = false;
+                if (_unitAttacker.CheckIfTargetInRange(player, _unitAttacker.AttackRangeCollider) && !_unitAttacker.IsAttacking)
+                {
+                    StartCoroutine(_unitAttacker.DoAttack());
+                    isMoving = false;
+                }
             }
 
             if (!isAllowedToMove)
@@ -89,11 +89,13 @@ namespace Assets.Scripts.Entities.HostileMob
         }
 
         #region IDamageable Implementation
+        public bool IsAllowDamage { get; set; } = true;
+
         public void TakeDamage(int damageAmount)
         {
             // Implementation for taking damage
             // This could involve reducing health, playing hit animations, etc.
-            Debug.Log($"{EntityName} takes {damageAmount} damage.");
+            //Debug.Log($"{EntityName} takes {damageAmount} damage.");
         }
         #endregion
 

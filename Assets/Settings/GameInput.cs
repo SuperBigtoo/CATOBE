@@ -109,6 +109,15 @@ public partial class @GameInput: IInputActionCollection2, IDisposable
                     ""processors"": """",
                     ""interactions"": """",
                     ""initialStateCheck"": false
+                },
+                {
+                    ""name"": ""TargetSelect"",
+                    ""type"": ""Button"",
+                    ""id"": ""f05b26bc-4725-494f-8892-999eb7eb032a"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false
                 }
             ],
             ""bindings"": [
@@ -232,6 +241,17 @@ public partial class @GameInput: IInputActionCollection2, IDisposable
                     ""action"": ""Attack"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""9a4831b2-67f0-4f31-ab6d-68450a57fb73"",
+                    ""path"": ""<Mouse>/rightButton"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""TargetSelect"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
                 }
             ]
         }
@@ -242,6 +262,7 @@ public partial class @GameInput: IInputActionCollection2, IDisposable
         m_PlayScene = asset.FindActionMap("PlayScene", throwIfNotFound: true);
         m_PlayScene_Move = m_PlayScene.FindAction("Move", throwIfNotFound: true);
         m_PlayScene_Attack = m_PlayScene.FindAction("Attack", throwIfNotFound: true);
+        m_PlayScene_TargetSelect = m_PlayScene.FindAction("TargetSelect", throwIfNotFound: true);
     }
 
     ~@GameInput()
@@ -324,6 +345,7 @@ public partial class @GameInput: IInputActionCollection2, IDisposable
     private List<IPlaySceneActions> m_PlaySceneActionsCallbackInterfaces = new List<IPlaySceneActions>();
     private readonly InputAction m_PlayScene_Move;
     private readonly InputAction m_PlayScene_Attack;
+    private readonly InputAction m_PlayScene_TargetSelect;
     /// <summary>
     /// Provides access to input actions defined in input action map "PlayScene".
     /// </summary>
@@ -343,6 +365,10 @@ public partial class @GameInput: IInputActionCollection2, IDisposable
         /// Provides access to the underlying input action "PlayScene/Attack".
         /// </summary>
         public InputAction @Attack => m_Wrapper.m_PlayScene_Attack;
+        /// <summary>
+        /// Provides access to the underlying input action "PlayScene/TargetSelect".
+        /// </summary>
+        public InputAction @TargetSelect => m_Wrapper.m_PlayScene_TargetSelect;
         /// <summary>
         /// Provides access to the underlying input action map instance.
         /// </summary>
@@ -375,6 +401,9 @@ public partial class @GameInput: IInputActionCollection2, IDisposable
             @Attack.started += instance.OnAttack;
             @Attack.performed += instance.OnAttack;
             @Attack.canceled += instance.OnAttack;
+            @TargetSelect.started += instance.OnTargetSelect;
+            @TargetSelect.performed += instance.OnTargetSelect;
+            @TargetSelect.canceled += instance.OnTargetSelect;
         }
 
         /// <summary>
@@ -392,6 +421,9 @@ public partial class @GameInput: IInputActionCollection2, IDisposable
             @Attack.started -= instance.OnAttack;
             @Attack.performed -= instance.OnAttack;
             @Attack.canceled -= instance.OnAttack;
+            @TargetSelect.started -= instance.OnTargetSelect;
+            @TargetSelect.performed -= instance.OnTargetSelect;
+            @TargetSelect.canceled -= instance.OnTargetSelect;
         }
 
         /// <summary>
@@ -446,5 +478,12 @@ public partial class @GameInput: IInputActionCollection2, IDisposable
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnAttack(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "TargetSelect" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnTargetSelect(InputAction.CallbackContext context);
     }
 }

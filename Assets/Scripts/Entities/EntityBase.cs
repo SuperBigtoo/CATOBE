@@ -20,7 +20,7 @@ namespace Assets.Scripts.Entities
         public Rigidbody2D EntityRigidbody => _rigidbody;
         public CapsuleCollider2D CollisionCollider => _colisionCollider;
         public CapsuleCollider2D HitBoxCollider => _hitBoxCollider;
-        public string EntityName { get; protected set; }
+        public string EntityName { get; set; }
 
         protected virtual void Awake()
         {

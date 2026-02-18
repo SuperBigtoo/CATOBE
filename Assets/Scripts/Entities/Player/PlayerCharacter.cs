@@ -5,6 +5,7 @@ using Assets.Scripts.Systems;
 using Assets.Scripts.Systems.Spawners;
 using System.Collections;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace Assets.Scripts.Entities.Player
 {
@@ -14,17 +15,13 @@ namespace Assets.Scripts.Entities.Player
         public GameInputReaderSO GameInputReader;
         private Vector2 _moveInput = Vector2.zero;
 
-        //[Header("Attacker")]
-        //[SerializeField] private CircleCollider2D _attackRangeCollider;
-        //[SerializeField] private AudioClip _soundFXAttack;
-        //[SerializeField] private LayerMask _targetLayerMask;
-        //[SerializeField] private bool _isAttacking = false;
-        //[SerializeField] private float _attackCooldownInterval = 0.5f;
-        //[SerializeField] private float _attackDelayTime = 0.13f;
-        //private WaitForSeconds _attackDelayWait;
-
         [Header("Attacker Component")]
         [SerializeField] private UnitAttacker _unitAttacker;
+
+        // Target Selector
+        public EntityBase SelectedTarget { get; private set; }
+        [SerializeField] private LayerMask _selectableLayerMask;
+        private Camera _mainCamera;
 
         public MobSpawner SlimeSpawner;
 
@@ -33,9 +30,10 @@ namespace Assets.Scripts.Entities.Player
             base.Awake();
 
             if (GameInputReader == null)
-            {
                 Debug.LogError("GameInputReader is not assigned!");
-            }
+
+            if (_mainCamera == null)
+                _mainCamera = Camera.main;
         }
 
         // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -59,8 +57,8 @@ namespace Assets.Scripts.Entities.Player
         {
             UpdateAnimation();
 
-            // Testing: Spawn a slime on right mouse button click
-            if (Input.GetMouseButtonDown(1))
+            // Temporary testing code to spawn a slime when space is pressed
+            if (Input.GetKeyDown(KeyCode.Space))
             {
                 SlimeSpawner.Get(); // Spawn a slime for testing
             }
@@ -105,12 +103,14 @@ namespace Assets.Scripts.Entities.Player
         {
             GameInputReader.OnMoveEvent += OnMove;
             GameInputReader.OnAttackEvent += OnAttack;
+            GameInputReader.OntargetSelectEvent += OnTargetSelect;
         }
 
         private void UnsubscribeGameInputEvent()
         {
             GameInputReader.OnMoveEvent -= OnMove;
             GameInputReader.OnAttackEvent -= OnAttack;
+            GameInputReader.OntargetSelectEvent -= OnTargetSelect;
         }
 
         private void OnMove(Vector2 direction)
@@ -128,66 +128,48 @@ namespace Assets.Scripts.Entities.Player
             }
         }
 
-        #endregion
+        private void OnTargetSelect()
+        {
+            TrySelectTarget();
+        }
+        private void TrySelectTarget()
+        {
+            Vector2 mousePosition = Mouse.current.position.ReadValue();
 
-        #region IAttackerEntity Implementation
-        //public CircleCollider2D AttackRangeCollider => _attackRangeCollider;
-        //public bool IsAttacking => _isAttacking;
+            // Convert mouse screen position to world position
+            Vector2 worldPoint = _mainCamera.ScreenToWorldPoint(mousePosition);
 
-        //public IEnumerator DoAttack()
-        //{
-        //    // Set attacking state and trigger animation
-        //    _isAttacking = true;
-        //    _entityAnimator.SetTrigger("noah_attack_normal");
-        //    SoundManagerSO.PlaySoundFXClip(_soundFXAttack, transform.position, 0.7f);
+            // Get all colliders at the click point, filtered by layer
+            Collider2D[] hits = Physics2D.OverlapPointAll(worldPoint, _selectableLayerMask);
 
-        //    // Use cached WaitForSeconds to avoid GC allocation
-        //    yield return _attackDelayWait;
+            foreach (var hit in hits)
+            {
+                if (hit.TryGetComponent<EntityBase>(out var entity))
+                {
+                    // Only select if we clicked on the entity's HitBoxCollider
+                    if (hit == entity.HitBoxCollider)
+                    {
+                        SelectedTarget = entity;
+                        Debug.Log($"Selected target: {entity.EntityName}");
+                        return;
+                    }
+                }
+            }
 
-        //    // Use LayerMask to filter only enemy colliders (reduces iterations)
-        //    Collider2D[] hitColliders = Physics2D.OverlapCircleAll(
-        //        _attackRangeCollider.bounds.center,
-        //        _attackRangeCollider.radius,
-        //        _targetLayerMask
-        //    );
-
-        //    // Check each hit collider
-        //    for (int i = 0; i < hitColliders.Length; i++)
-        //    {
-        //        // TryGetComponent is faster and avoids null checks
-        //        if (hitColliders[i].TryGetComponent<EntityBase>(out var entity))
-        //        {
-        //            // Check if the hit collider is the entity's hitbox
-        //            if (hitColliders[i] == entity.HitBoxCollider)
-        //            {
-        //                CalculateDamageTo(entity);
-        //            }
-        //        }
-        //    }
-
-        //    yield return new WaitForSeconds(_attackCooldownInterval); // Cooldown period
-        //    _isAttacking = false;
-        //}
-
-        //public void CalculateDamageTo(EntityBase target)
-        //{
-        //    // Implement damage application logic here
-        //    Debug.Log($"{EntityName} applied damage to {target.EntityName}");
-
-        //    if (target is IDamageable damageableTarget)
-        //    {
-        //        damageableTarget.TakeDamage(10); // Example damage amount
-        //        //SlimeSpawner.Release(target as CharacterBase); // For testing, release the slime back to the pool
-        //    }  
-        //}
+            // Clicked on empty space — deselect
+            SelectedTarget = null;
+            Debug.Log("Target deselected.");
+        }
         #endregion
 
         #region IDamageable Implementation
+        public bool IsAllowDamage { get; set; } = true;
+
         public void TakeDamage(int damageAmount)
         {
             // Implementation for taking damage
             // This could involve reducing health, playing hit animations, etc.
-            Debug.Log($"{EntityName} takes {damageAmount} damage.");
+            //Debug.Log($"{EntityName} takes {damageAmount} damage.");
         }
 
         #endregion

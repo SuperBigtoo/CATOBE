@@ -2,6 +2,8 @@
 {
     public interface IDamageable
     {
+        public bool IsAllowDamage { get; }
+
         void TakeDamage(int damageAmount);
     }
 }

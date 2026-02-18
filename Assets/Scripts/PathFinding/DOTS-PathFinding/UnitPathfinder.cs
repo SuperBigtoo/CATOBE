@@ -6,6 +6,8 @@ using UnityEngine;
 
 namespace Assets.Scripts.PathFinding.DOTS_PathFinding
 {
+    [RequireComponent(typeof(Rigidbody2D))]
+    [RequireComponent(typeof(CapsuleCollider2D))]
     /// <summary>
     /// Provides pathfinding and path-following functionality for a unit using DOTS-based pathfinding, integrating with
     /// Unity's MonoBehaviour system.

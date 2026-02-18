@@ -9,6 +9,7 @@ namespace Assets.Scripts.Systems
     {
         public event UnityAction<Vector2> OnMoveEvent;
         public event UnityAction OnAttackEvent;
+        public event UnityAction OntargetSelectEvent;
 
         private GameInput _gameInput;
 
@@ -47,7 +48,6 @@ namespace Assets.Scripts.Systems
         }
 
         #region PlayScene Input Action Callbacks
-
         public void OnMove(InputAction.CallbackContext context)
         {
             OnMoveEvent?.Invoke(context.ReadValue<Vector2>());
@@ -61,6 +61,13 @@ namespace Assets.Scripts.Systems
             }
         }
 
+        public void OnTargetSelect(InputAction.CallbackContext context)
+        {
+            if (context.started)
+            {
+                OntargetSelectEvent?.Invoke();
+            }
+        }
         #endregion
     }
 }

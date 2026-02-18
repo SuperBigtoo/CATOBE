@@ -65,7 +65,9 @@ namespace Assets.Scripts.Systems.Spawners
                 // assign the spawner reference
                 unitRespawner.SpawnTableIndex = mobData.SpawnId;
                 unitRespawner.SetPool(_pool);
-            }      
+            }
+
+            entity.EntityName = entity.EntityName + "_" + mobData.SpawnId; // Optional: Append spawn ID to the entity name for easier debugging 
 
             return entity;
         }
