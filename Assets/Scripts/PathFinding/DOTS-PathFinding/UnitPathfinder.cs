@@ -76,7 +76,8 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
         /// position. If the unit is already at the target position or the request conditions are not met, no
         /// pathfinding request is sent. The method should be called periodically to update the pathfinding target as
         /// needed.</remarks>
-        /// <param name="targetVector3">The target position in world coordinates to which the pathfinding algorithm should attempt to find a path.</param>
+        /// <param name="targetPosX">The target X position in world coordinates.</param>
+        /// <param name="targetPosY">The target Y position in world coordinates.</param>
         public void CalculatePathFinding(float targetPosX, float targetPosY)
         {
             _checkTimer -= Time.deltaTime;
@@ -85,28 +86,26 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
 
             _checkTimer = _checkInterval;
 
+            // If already requesting a path, do not send another request until the current one is resolved
+            if (_isRequestingPath)
+            {
+                //Debug.Log("Not currently requesting a path, sending new pathfinding request.");
+                return;
+            }
+
             // Do pathfinding check conditions here
-            if (!UtilsClass.IsComponentEnabledByEntity<PathfindingRequestTag>(_pathfinderEntity))
             {
                 var newStartPosition = new float2(_boxCollider.bounds.center.x, _boxCollider.bounds.center.y);
                 var newEndPosition = new float2(targetPosX, targetPosY);
 
-                var pathFindingParams = UtilsClass.GetComponentDataByEntity<PathfindingParams>(_pathfinderEntity);
                 var gridSize = TilemapInitializer.Instance.GridSize;
 
                 // If start and end positions have not changed, do nothing
-                if (AstarDOTSJobSystem.CalculateIndex((int)newStartPosition.x, (int)newStartPosition.y, gridSize.x)
-                    == AstarDOTSJobSystem.CalculateIndex((int)newEndPosition.x, (int)newEndPosition.y, gridSize.x))
+                if (AStarDOTSJobSystem.CalculateIndex((int)newStartPosition.x, (int)newStartPosition.y, gridSize.x)
+                    == AStarDOTSJobSystem.CalculateIndex((int)newEndPosition.x, (int)newEndPosition.y, gridSize.x))
                 {
                     //Debug.Log("Start and End positions have not changed.");
                     return;
-                }
-                else
-                {
-                    // Update start and end positions and set flag to find path
-                    pathFindingParams.startPosition = newStartPosition;
-                    pathFindingParams.endPosition = newEndPosition;
-                    pathFindingParams.isPathReady = false;
                 }
 
                 // If the unit is already at the target position, do nothing
@@ -117,7 +116,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
                 }
 
                 // Check if start position is inside the grid
-                if (!AstarDOTSJobSystem.IsPositionInsideGrid(newEndPosition, gridSize))
+                if (!AStarDOTSJobSystem.IsPositionInsideGrid(newEndPosition, gridSize))
                 {
                     //Debug.Log("Target position is outside the grid.");
                     return;
@@ -125,16 +124,15 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
 
                 // Check if start or end positions are on blocked nodes
                 var tileNodeArray = TilemapInitializer.Instance.TileNodes;
-                if (tileNodeArray[AstarDOTSJobSystem.CalculateIndex((int)newStartPosition.x, (int)newStartPosition.y, gridSize.x)] == AstarDOTSJobSystem.NODE_BLOCK
-                    || tileNodeArray[AstarDOTSJobSystem.CalculateIndex((int)newEndPosition.x, (int)newEndPosition.y, gridSize.x)] == AstarDOTSJobSystem.NODE_BLOCK)
+                if (tileNodeArray[AStarDOTSJobSystem.CalculateIndex((int)newStartPosition.x, (int)newStartPosition.y, gridSize.x)] == AStarDOTSJobSystem.NODE_BLOCK
+                    || tileNodeArray[AStarDOTSJobSystem.CalculateIndex((int)newEndPosition.x, (int)newEndPosition.y, gridSize.x)] == AStarDOTSJobSystem.NODE_BLOCK)
                 {
                     //Debug.Log("Start or End position is on a blocked node.");
                     return;
                 }
 
-                // Send pathfinding request
-                UtilsClass.SetComponentDataByEntity<PathfindingParams>(_pathfinderEntity, pathFindingParams);
-                UtilsClass.SetComponentEnabledByEntity<PathfindingRequestTag>(_pathfinderEntity, true);
+                // Enqueue pathfinding request via the PathSyncDataBridge to be processed by the DOTS pathfinding system
+                PathSyncDataBridge.Instance.EnqueuePathRequest(_pathSyncDataId, newStartPosition, newEndPosition);
                 _isRequestingPath = true;
                 //Debug.Log("Pathfinding request sent");
             }
@@ -183,7 +181,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
         /// <returns>true if the object is actively following the path; otherwise, false if the path is empty or completed.</returns>
         public bool PathFollowMoving(float movingSpeed)
         {
-            int index = _currentPathIndex > AstarDOTSJobSystem.PATH_POSITION_INDEX_INVALID ? _currentPathIndex : 0;
+            int index = _currentPathIndex > AStarDOTSJobSystem.PATH_POSITION_INDEX_INVALID ? _currentPathIndex : 0;
             if (index >= _localPath.Count || _localPath.Count == 0)
             {
                 _rigidbody.linearVelocity = Vector2.zero;
@@ -197,9 +195,9 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
 
             if (Vector3.Distance(new Vector2(_boxCollider.bounds.center.x, _boxCollider.bounds.center.y), targetPos) <= DISTANCE_THRESHOLE)
             {
-                if (_currentPathIndex > AstarDOTSJobSystem.PATH_POSITION_INDEX_INVALID) _currentPathIndex--;
+                if (_currentPathIndex > AStarDOTSJobSystem.PATH_POSITION_INDEX_INVALID) _currentPathIndex--;
 
-                if (_currentPathIndex == AstarDOTSJobSystem.PATH_POSITION_INDEX_INVALID) _localPath.Clear();
+                if (_currentPathIndex == AStarDOTSJobSystem.PATH_POSITION_INDEX_INVALID) _localPath.Clear();
             }
             else
                 _rigidbody.linearVelocity = targetDir * movingSpeed;
@@ -218,7 +216,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
         {
             // Clear local path data
             _localPath.Clear();
-            _currentPathIndex = AstarDOTSJobSystem.PATH_POSITION_INDEX_INVALID;
+            _currentPathIndex = AStarDOTSJobSystem.PATH_POSITION_INDEX_INVALID;
             _rigidbody.linearVelocity = Vector2.zero;
             _isRequestingPath = false;
         }

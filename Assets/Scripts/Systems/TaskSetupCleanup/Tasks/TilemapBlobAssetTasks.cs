@@ -46,10 +46,10 @@ namespace Assets.Scripts.Systems.TaskSetupCleanup.Tasks
                 {
                     Node pathNode = new()
                     {
-                        x = x + AstarDOTSJobSystem.NODE_TILE_OFFSET,
-                        y = y + AstarDOTSJobSystem.NODE_TILE_OFFSET,
-                        cameFromNodeIndex = AstarDOTSJobSystem.NODE_INDEX_INVALID,
-                        index = AstarDOTSJobSystem.CalculateIndex(x, y, gridSize.x)
+                        x = x + AStarDOTSJobSystem.NODE_TILE_OFFSET,
+                        y = y + AStarDOTSJobSystem.NODE_TILE_OFFSET,
+                        cameFromNodeIndex = AStarDOTSJobSystem.NODE_INDEX_INVALID,
+                        index = AStarDOTSJobSystem.CalculateIndex(x, y, gridSize.x)
                     };
                     pathNode.type = tileTypeArrayBuilder[pathNode.index];
                     pathNode.gCost = float.MaxValue;

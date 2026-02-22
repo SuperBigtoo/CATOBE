@@ -13,7 +13,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
     /// The A* Pathfinding System using DOTS and Jobs
     /// </summary>
     [BurstCompile]
-    public partial struct AstarDOTSJobSystem : ISystem
+    public partial struct AStarDOTSJobSystem : ISystem
     {
         // AStar Pathfinding Constants
         public const int NODE_BLOCK = 0; // Represents a block in the grid
@@ -72,7 +72,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
             var ecbSingleton = SystemAPI.GetSingleton<EndSimulationEntityCommandBufferSystem.Singleton>();
             var ecbWriter = ecbSingleton.CreateCommandBuffer(state.WorldUnmanaged).AsParallelWriter();
 
-            AstarDOTSJob aStarJob = new()
+            AStarDOTSJob aStarJob = new()
             {
                 Entities = entities,
                 EcbWriter = ecbWriter,
@@ -187,7 +187,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
 
         // The A* Pathfinding Job
         [BurstCompile]
-        public struct AstarDOTSJob : IJobParallelFor
+        public struct AStarDOTSJob : IJobParallelFor
         {
             [Unity.Collections.ReadOnly] public NativeArray<Entity> Entities;
             [Unity.Collections.ReadOnly] public BlobAssetReference<TilemapCellBounds> BlobRef;

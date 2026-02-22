@@ -182,7 +182,7 @@ namespace Assets.Scripts
             });       
             EntityManager.AddComponentData(entity, new PathPositionIndex()
             {
-                Value = AstarDOTSJobSystem.PATH_POSITION_INDEX_INVALID
+                Value = AStarDOTSJobSystem.PATH_POSITION_INDEX_INVALID
             });        
             EntityManager.AddBuffer<PathPositionBuffer>(entity);        
             EntityManager.AddComponentData(entity, new GameObjectPrefab()

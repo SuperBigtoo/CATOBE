@@ -5,11 +5,10 @@ using UnityEngine;
 
 namespace Assets.Scripts.PathFinding.DOTS_PathFinding
 {
-
     /// <summary>
     /// Syncs pathfinding results from ECS back to managed PathResultData structures
     /// </summary>
-    [UpdateAfter(typeof(AstarDOTSJobSystem))]
+    [UpdateAfter(typeof(AStarDOTSJobSystem))]
     public partial class PathSyncDataSystem : SystemBase
     {
         protected override void OnUpdate()

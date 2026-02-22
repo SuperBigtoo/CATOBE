@@ -1,4 +1,5 @@
 ﻿using Unity.Collections;
+using Unity.Mathematics;
 using UnityEngine;
 
 namespace Assets.Scripts.PathFinding.DOTS_PathFinding
@@ -6,6 +7,20 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
     public class PathSyncDataBridge
     {
         private static PathSyncDataBridge _instance;
+
+        private NativeList<PathSyncData> _pathSyncDataList;
+
+        /// <summary>
+        /// Singleton NativeList of PathSyncData to sync pathfinding results from DOTS to managed code
+        /// </summary>
+        public NativeList<PathSyncData> PathSyncDataList { get => _pathSyncDataList; private set => _pathSyncDataList = value; }
+
+        private NativeList<PathRequestData> _pathRequestDataList;
+
+        /// <summary>
+        /// Singleton NativeList of PathRequestData to send pathfinding requests from managed code to DOTS
+        /// </summary>
+        public NativeList<PathRequestData> PathRequestDataList { get => _pathRequestDataList; private set => _pathRequestDataList = value; }
 
         private int _entityCount = 0;
 
@@ -20,17 +35,14 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
                 {
                     _pathSyncDataList.Add(new PathSyncData());
                 }
+                if (_pathRequestDataList.IsCreated)
+                {
+                    _pathRequestDataList.Add(new PathRequestData());
+                }
                 return _entityCount++;
             }
             private set => _entityCount = value;
-        }
-
-        private NativeList<PathSyncData> _pathSyncDataList;
-
-        /// <summary>
-        /// Singleton NativeList of PathSyncData to sync pathfinding results from DOTS to managed code
-        /// </summary>
-        public NativeList<PathSyncData> PathSyncDataList { get => _pathSyncDataList; private set => _pathSyncDataList = value; }
+        } 
 
         public static PathSyncDataBridge Instance
         {
@@ -41,17 +53,18 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
             }
         }
 
-
         /// <summary>
         /// Initializes the PathSyncDataBridge with the current entity count
         /// </summary>
         public void Initialze()
         {
             _pathSyncDataList = new NativeList<PathSyncData>(_entityCount, Allocator.Persistent);
+            _pathRequestDataList = new NativeList<PathRequestData>(_entityCount, Allocator.Persistent);
 
             for (int i = 0; i < _entityCount; i++)
             {
                 _pathSyncDataList.Add(new PathSyncData());
+                _pathRequestDataList.Add(new PathRequestData());
             }
 
             //Debug.Log($"PathSyncDataBridge initialized with {_entityCount} entities.");
@@ -63,6 +76,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
         public void Clear()
         {
             _entityCount = 0;
+            // Clear and dispose sub NativeArray in each PathSyncData
             for (int i = 0; i < _pathSyncDataList.Length; i++)
             {
                 if (_pathSyncDataList[i].PathPositions.IsCreated)
@@ -72,7 +86,23 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
             if (_pathSyncDataList.IsCreated)
                 _pathSyncDataList.Dispose();
 
+            if (_pathRequestDataList.IsCreated)
+                _pathRequestDataList.Dispose();
+
             //Debug.Log("PathSyncDataBridge cleared and disposed.");
+        }
+
+        /// <summary>
+        /// Queues a pathfinding request for the entity identified by <paramref name="id"/>.
+        /// The request is consumed by <see cref="PathRequestSystem"/> on the next ECS update.
+        /// </summary>
+        public void EnqueuePathRequest(int index, float2 startPos, float2 endPos)
+        {
+            var request = _pathRequestDataList[index];
+            request.StartPosition = startPos;
+            request.EndPosition = endPos;
+            request.HasPendingRequest = true;
+            _pathRequestDataList[index] = request;
         }
     }
 }

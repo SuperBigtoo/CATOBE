@@ -15,9 +15,9 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
     /// conjunction with pathfinding or grid-based logic.</remarks>
     public class TilemapInitializer : MonoBehaviour
     {
-        private const int NODE_BLOCK = AstarDOTSJobSystem.NODE_BLOCK;
-        private const int NODE_OPEN = AstarDOTSJobSystem.NODE_OPEN;
-        private const int NODE_ALLOWABLE = AstarDOTSJobSystem.NODE_ALLOWABLE;
+        private const int NODE_BLOCK = AStarDOTSJobSystem.NODE_BLOCK;
+        private const int NODE_OPEN = AStarDOTSJobSystem.NODE_OPEN;
+        private const int NODE_ALLOWABLE = AStarDOTSJobSystem.NODE_ALLOWABLE;
 
         [SerializeField] private GridLayout gridLayout;
         [SerializeField] private Tilemap nodeGound;
