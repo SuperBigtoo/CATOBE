@@ -7,30 +7,35 @@ namespace Assets.Scripts.Editor
     [CustomEditor(typeof(MobSpawner))]
     public class MobSpawnerEditor : UnityEditor.Editor
     {
-        private SerializedProperty _mobSpawningTable;
+        private SerializedProperty _mobSpawningList;
 
         void OnEnable()
         {
-            _mobSpawningTable = serializedObject.FindProperty("_mobSpawningTable");
+            _mobSpawningList = serializedObject.FindProperty(MobSpawner.MobSpawningFieldName);
         }
 
         public override void OnInspectorGUI()
         {
             serializedObject.Update();
 
-            // Draw the array header with size control
-            EditorGUILayout.PropertyField(_mobSpawningTable, new GUIContent("Mob Spawning Table"), false);
+            var spawnerNameProp = serializedObject.FindProperty("SpawnerName");
+            var spawnerIdProp = serializedObject.FindProperty("SpawnerId");
 
-            if (_mobSpawningTable.isExpanded)
+            // Draw the array header with size control
+            EditorGUILayout.PropertyField(spawnerNameProp, new GUIContent("Spawner Name"));
+            EditorGUILayout.PropertyField(spawnerIdProp, new GUIContent("Spawner ID"));
+            EditorGUILayout.PropertyField(_mobSpawningList, new GUIContent("Mob Spawning List"), false);
+
+            if (_mobSpawningList.isExpanded)
             {
                 EditorGUI.indentLevel++;
 
                 // Array size field
-                _mobSpawningTable.arraySize = EditorGUILayout.IntField("Size", _mobSpawningTable.arraySize);
+                _mobSpawningList.arraySize = EditorGUILayout.IntField("Size", _mobSpawningList.arraySize);
 
-                for (int i = 0; i < _mobSpawningTable.arraySize; i++)
+                for (int i = 0; i < _mobSpawningList.arraySize; i++)
                 {
-                    var element = _mobSpawningTable.GetArrayElementAtIndex(i);
+                    var element = _mobSpawningList.GetArrayElementAtIndex(i);
 
                     EditorGUILayout.BeginVertical("box");
 

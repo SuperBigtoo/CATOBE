@@ -4,11 +4,11 @@ using UnityEngine;
 
 namespace Assets.Scripts.ScriptableObjects
 {
-    [CreateAssetMenu(menuName = "Scriptable Objects/Systems/Spawner/Mob Spawning")]
-    public class MobSpawningSO : ScriptableObject
+    [CreateAssetMenu(menuName = "Scriptable Objects/Systems/Spawner/Mob Spawn Data")]
+    public class MobSpawnDataSO : ScriptableObject
     {
-        [field: SerializeField]
-        public int SpawnId { get; private set; } = IEntityRespawn<MonoBehaviour>.MOB_SPAWN_ID_INVALID;
+        //[field: SerializeField]
+        //public int RespawnId { get; private set; } = IEntityRespawn<MonoBehaviour>.MOB_RESPAWN_ID_INVALID;
 
         [field: SerializeField]
         [field: Range(1f, 10f)]

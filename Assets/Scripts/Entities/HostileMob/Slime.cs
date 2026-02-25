@@ -96,6 +96,7 @@ namespace Assets.Scripts.Entities.HostileMob
             // Implementation for taking damage
             // This could involve reducing health, playing hit animations, etc.
             //Debug.Log($"{EntityName} takes {damageAmount} damage.");
+            _unitRespawner.Despawn();
         }
         #endregion
 

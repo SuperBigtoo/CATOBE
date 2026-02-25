@@ -6,8 +6,6 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
 {
     public class PathSyncDataBridge
     {
-        private static PathSyncDataBridge _instance;
-
         private NativeList<PathSyncData> _pathSyncDataList;
 
         /// <summary>
@@ -42,8 +40,9 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
                 return _entityCount++;
             }
             private set => _entityCount = value;
-        } 
+        }
 
+        private static PathSyncDataBridge _instance;
         public static PathSyncDataBridge Instance
         {
             get

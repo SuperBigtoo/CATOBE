@@ -48,7 +48,7 @@ namespace Assets.Scripts.Systems
             Debug.Log("GameGlobalsSystem stopping...");
 
             // Dispose of Task Cleanup Handler
-            _taskCleanupHandler.SetNext(new PathFindingCleanupHandler());
+            _taskCleanupHandler.SetNext(new PathfindingCleanupHandler());
             _taskCleanupHandler.Handle();
         }
 

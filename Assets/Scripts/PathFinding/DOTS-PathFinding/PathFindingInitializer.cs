@@ -20,7 +20,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
 
         void Start()
         {
-            _pathfindingSetupHandler.SetNext(new PathFindingSetupHandler());
+            _pathfindingSetupHandler.SetNext(new PathfindingSetupHandler());
             _pathfindingSetupHandler.Handle();
         }
     }

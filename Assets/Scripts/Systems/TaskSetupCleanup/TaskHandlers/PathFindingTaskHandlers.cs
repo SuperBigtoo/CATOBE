@@ -2,13 +2,13 @@
 
 namespace Assets.Scripts.Systems.TaskSetupCleanup.TaskHandlers
 {
-    public class PathFindingSetupHandler : TaskHandler
+    public class PathfindingSetupHandler : TaskHandler
     {
         private ITask _pathFindingSetupTask;
 
         public override void Handle()
         {
-            // Initialize the pathfinding tasks
+            // Initialize the pathfinding setup tasks
             _pathFindingSetupTask = new TaskRoot();
             _pathFindingSetupTask.SetNext(new CreateTilemapBlobAssetTask());
             _pathFindingSetupTask.SetNext(new InitializePathSyncDataTask());
@@ -19,7 +19,7 @@ namespace Assets.Scripts.Systems.TaskSetupCleanup.TaskHandlers
         }
     }
 
-    public class PathFindingCleanupHandler : TaskHandler
+    public class PathfindingCleanupHandler : TaskHandler
     {
         private ITask _pathFindingDisposeTask;
         public override void Handle()

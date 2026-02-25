@@ -23,8 +23,6 @@ namespace Assets.Scripts.Entities.Player
         [SerializeField] private LayerMask _selectableLayerMask;
         private Camera _mainCamera;
 
-        public MobSpawner SlimeSpawner;
-
         protected override void Awake()
         {
             base.Awake();
@@ -60,7 +58,7 @@ namespace Assets.Scripts.Entities.Player
             // Temporary testing code to spawn a slime when space is pressed
             if (Input.GetKeyDown(KeyCode.Space))
             {
-                SlimeSpawner.Get(); // Spawn a slime for testing
+                SpawnerManager.Instance.MobSpawnerList[0].Get();
             }
         }
 

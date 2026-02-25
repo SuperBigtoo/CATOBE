@@ -11,7 +11,7 @@ namespace Assets.Scripts.CameraScripts
 
         void Awake()
         {
-            if (Instance != null)
+            if (Instance != null && Instance != this)
             {
                 Debug.LogWarning("Multiple instances of CameraTargetSingleton detected. Destroying the new instance.", Instance);
                 Destroy(gameObject);

@@ -12,7 +12,7 @@ namespace Assets.Scripts.Systems.Spawners
     /// pooled objects. Implementers should ensure that objects are properly initialized and cleaned up as they are
     /// obtained from or returned to the pool.</remarks>
     /// <typeparam name="T">The type of object managed by the pool. Must derive from MonoBehaviour.</typeparam>
-    public interface IObjectPool<T> where T : MonoBehaviour
+    public interface IObjectSpawner<T> where T : MonoBehaviour
     {
         T OnCreateObject();
 
