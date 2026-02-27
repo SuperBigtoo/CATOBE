@@ -3,41 +3,28 @@ using Assets.Scripts.Entities.HostileMob;
 using Assets.Scripts.Entities.UnitComponents;
 using Assets.Scripts.Systems;
 using Assets.Scripts.Systems.Spawners;
-using System.Collections;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 namespace Assets.Scripts.Entities.Player
 {
     public class PlayerCharacter : CharacterBase, IDamageable
     {
-        [Header("InputSystem SO")]
-        public GameInputReaderSO GameInputReader;
-        private Vector2 _moveInput = Vector2.zero;
+        [Header("PlayerCharacter Setting")]
 
         [Header("Attacker Component")]
         [SerializeField] private UnitAttacker _unitAttacker;
 
-        // Target Selector
-        public EntityBase SelectedTarget { get; private set; }
-        [SerializeField] private LayerMask _selectableLayerMask;
-        private Camera _mainCamera;
+        // Local variables
+        private GameInputReaderSO _inputReader;
+        private Vector2 _moveInput = Vector2.zero;
 
         protected override void Awake()
         {
             base.Awake();
 
-            if (GameInputReader == null)
-                Debug.LogError("GameInputReader is not assigned!");
+            PlayerManager.Instance.RegisterPlayer(this);
 
-            if (_mainCamera == null)
-                _mainCamera = Camera.main;
-        }
-
-        // Start is called once before the first execution of Update after the MonoBehaviour is created
-        void Start()
-        {
-            GameInputReader.EnableInput();
+            _inputReader = PlayerManager.Instance.InputReader;
         }
 
         void OnEnable()
@@ -45,9 +32,16 @@ namespace Assets.Scripts.Entities.Player
             SubscribeGameInputEvent();
         }
 
+        // Called once after OnApplicationQuit() but before OnDestroy()
         void OnDisable()
         {
             UnsubscribeGameInputEvent();
+        }
+
+        // Start is called once before the first execution of Update after the MonoBehaviour is created
+        void Start()
+        {
+            _inputReader.EnableInput();
         }
 
         // Update is called once per frame
@@ -99,16 +93,16 @@ namespace Assets.Scripts.Entities.Player
         #region Game Input Event Subscription
         private void SubscribeGameInputEvent()
         {
-            GameInputReader.OnMoveEvent += OnMove;
-            GameInputReader.OnAttackEvent += OnAttack;
-            GameInputReader.OntargetSelectEvent += OnTargetSelect;
+            _inputReader.OnMoveEvent += OnMove;
+            _inputReader.OnAttackEvent += OnAttack;
+            _inputReader.OntargetSelectEvent += OnTargetSelect;
         }
 
         private void UnsubscribeGameInputEvent()
         {
-            GameInputReader.OnMoveEvent -= OnMove;
-            GameInputReader.OnAttackEvent -= OnAttack;
-            GameInputReader.OntargetSelectEvent -= OnTargetSelect;
+            _inputReader.OnMoveEvent -= OnMove;
+            _inputReader.OnAttackEvent -= OnAttack;
+            _inputReader.OntargetSelectEvent -= OnTargetSelect;
         }
 
         private void OnMove(Vector2 direction)
@@ -128,36 +122,8 @@ namespace Assets.Scripts.Entities.Player
 
         private void OnTargetSelect()
         {
-            TrySelectTarget();
-        }
-        private void TrySelectTarget()
-        {
-            Vector2 mousePosition = Mouse.current.position.ReadValue();
-
-            // Convert mouse screen position to world position
-            Vector2 worldPoint = _mainCamera.ScreenToWorldPoint(mousePosition);
-
-            // Get all colliders at the click point, filtered by layer
-            Collider2D[] hits = Physics2D.OverlapPointAll(worldPoint, _selectableLayerMask);
-
-            foreach (var hit in hits)
-            {
-                if (hit.TryGetComponent<EntityBase>(out var entity))
-                {
-                    // Only select if we clicked on the entity's HitBoxCollider
-                    if (hit == entity.HitBoxCollider)
-                    {
-                        SelectedTarget = entity;
-                        Debug.Log($"Selected target: {entity.EntityName}");
-                        return;
-                    }
-                }
-            }
-
-            // Clicked on empty space — deselect
-            SelectedTarget = null;
-            Debug.Log("Target deselected.");
-        }
+            PlayerManager.Instance.TrySelectTargetEntity();
+        }     
         #endregion
 
         #region IDamageable Implementation

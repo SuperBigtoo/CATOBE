@@ -2,14 +2,14 @@ using Assets.Scripts.AudioScripts;
 using Assets.Scripts.Entities.Player;
 using Assets.Scripts.Entities.UnitComponents;
 using Assets.Scripts.PathFinding.DOTS_PathFinding;
-using System.Collections;
-using System.Linq;
 using UnityEngine;
 
 namespace Assets.Scripts.Entities.HostileMob
 {
     public class Slime : CharacterBase, IDamageable
     {
+        [Header("Slime Setting")]
+
         // Pathfindinr component
         [Header("Pathfinder Component")]
         [SerializeField] private UnitPathfinder _unitPathfinder;
@@ -53,7 +53,7 @@ namespace Assets.Scripts.Entities.HostileMob
         // Update is called once per frame
         void Update()
         {
-            var player = FindObjectsByType<PlayerCharacter>(FindObjectsSortMode.None).FirstOrDefault();
+            var player = PlayerManager.Instance.PlayerCharacter;
             if (player == null)
             {
                 Debug.LogWarning("No PlayerCharacter found in the scene.");

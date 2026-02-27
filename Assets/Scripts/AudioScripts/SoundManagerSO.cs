@@ -5,17 +5,17 @@ namespace Assets.Scripts.AudioScripts
     [CreateAssetMenu(fileName = "SoundManager", menuName = "Scriptable Objects/Audio/Sound Manager")]
     public class SoundManagerSO : ScriptableObject
     {
-        private static SoundManagerSO instance;
+        private static SoundManagerSO _instance;
 
         public static SoundManagerSO Instance
         {
             get
             {
-                if (instance == null)
+                if (_instance == null)
                 {
-                    instance = Resources.Load<SoundManagerSO>("Audio/SoundManager");
+                    _instance = UtilsClass.LoadResource<SoundManagerSO>("Audio/SoundManager");
                 }
-                return instance;
+                return _instance;
             }
         }
 

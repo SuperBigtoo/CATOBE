@@ -12,8 +12,9 @@ namespace Assets.Scripts.Entities
     /// logic.</remarks>
     public abstract class CharacterBase : EntityBase
     {
-        [SerializeField] protected Animator _entityAnimator;
-
+        [Header("CharacterBase Setting")]
+        [SerializeField]
+        protected Animator _entityAnimator;
         public Animator EntityAnimator => _entityAnimator;
 
         [Header("Movement")]

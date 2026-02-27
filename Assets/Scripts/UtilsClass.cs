@@ -61,7 +61,6 @@ namespace Assets.Scripts
             return worldPosition;
         }
 
-
         // Entity Manager Helper
         /// <summary>
         /// Retrieves the component data of the specified type for a given entity.
@@ -173,18 +172,18 @@ namespace Assets.Scripts
             EntityManager.AddComponentData(entity, new PathSyncDataId()
             {
                 Value = pathSyncDataId
-            });          
+            });
             EntityManager.AddComponentData(entity, new PathfindingParams()
             {
                 startPosition = new float2(initPos.x, initPos.y),
                 endPosition = new float2(initPos.x, initPos.y),
                 isPathReady = false,
-            });       
+            });
             EntityManager.AddComponentData(entity, new PathPositionIndex()
             {
                 Value = AStarDOTSJobSystem.PATH_POSITION_INDEX_INVALID
-            });        
-            EntityManager.AddBuffer<PathPositionBuffer>(entity);        
+            });
+            EntityManager.AddBuffer<PathPositionBuffer>(entity);
             EntityManager.AddComponentData(entity, new GameObjectPrefab()
             {
                 Value = gameObject
@@ -192,6 +191,24 @@ namespace Assets.Scripts
 
             //Debug.Log($"Slime PathFing Entity Created: {entity.Index}");
             return entity;
+        }
+
+        /// <summary>
+        /// Loads a resource of the specified type from the Resources folder at the given path.
+        /// </summary>
+        /// <remarks>If the resource cannot be loaded, an error message is logged to the Unity console.
+        /// The path is case-sensitive and should not include the file extension.</remarks>
+        /// <typeparam name="T">The type of the resource to load. Must derive from UnityEngine.Object.</typeparam>
+        /// <param name="path">The relative path to the resource within the Resources folder, excluding the file extension.</param>
+        /// <returns>The loaded resource of type T if found; otherwise, null.</returns>
+        public static T LoadResource<T>(string path) where T : UnityEngine.Object
+        {
+            T resource = Resources.Load<T>(path);
+            if (resource == null)
+            {
+                Debug.LogError($"Failed to load resource at path: {path}");
+            }
+            return resource;
         }
     }
 }

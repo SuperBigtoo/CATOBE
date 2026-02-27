@@ -1,0 +1,111 @@
+﻿using Assets.Scripts.PropertyDrawers;
+using Assets.Scripts.Systems;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace Assets.Scripts.Entities.Player
+{
+    public class PlayerManager : MonoBehaviour
+    {
+        [SerializeField, ReadOnly, Header("Player Object")]
+        private PlayerCharacter _playerCharacter;
+
+        public PlayerCharacter PlayerCharacter
+        {
+            get
+            {
+                if (_playerCharacter == null)
+                    _playerCharacter = FindFirstObjectByType<PlayerCharacter>();
+
+                return _playerCharacter;
+            }
+        }
+
+        [SerializeField, ReadOnly, Header("Input Object")]
+        private GameInputReaderSO _inputReader;
+
+        public GameInputReaderSO InputReader
+        {
+            get
+            {
+                if (_inputReader == null)
+                    LoadGameInputReader();
+                return _inputReader;
+            }
+        }
+
+        [Header("Entity Target Selector")]
+        [SerializeField]
+        private LayerMask _selectableLayerMask;
+        [SerializeField, ReadOnly]
+        private EntityBase _selectedEntity;
+        private Camera _mainCamera;
+        public EntityBase SelectedTarget { get => _selectedEntity; private set => _selectedEntity = value; }
+
+        public static PlayerManager Instance { get; private set; }
+
+        void Awake()
+        {
+            if (Instance != null && Instance != this)
+            {
+                Debug.LogWarning("Multiple instances of PlayerManager detected. Destroying the new one.");
+                Destroy(gameObject);
+                return;
+            }
+            Instance = this;
+
+            // Load the GameInputReaderSO asset
+            LoadGameInputReader();
+
+            // Cache the main camera reference
+            if (_mainCamera == null)
+                _mainCamera = Camera.main;
+        }
+
+        public void RegisterPlayer(PlayerCharacter playerCharacter)
+        {
+            _playerCharacter = playerCharacter;
+        }
+
+        public void UnregisterPlayer(PlayerCharacter playerCharacter)
+        {
+            if (_playerCharacter == playerCharacter)
+                _playerCharacter = null;
+        }
+
+        private void LoadGameInputReader()
+        {
+            _inputReader = Resources.Load<GameInputReaderSO>("AssetsSO/InputReaderSO");
+        }
+
+        public bool TrySelectTargetEntity()
+        {
+            Vector2 mousePosition = Mouse.current.position.ReadValue();
+
+            // Convert mouse screen position to world position
+            Vector2 worldPoint = _mainCamera.ScreenToWorldPoint(mousePosition);
+
+            // Get all colliders at the click point, filtered by layer
+            Collider2D[] hits = Physics2D.OverlapPointAll(worldPoint, _selectableLayerMask);
+
+            foreach (var hit in hits)
+            {
+                if (hit.TryGetComponent<EntityBase>(out var entity))
+                {
+                    // Only select if we clicked on the entity's HitBoxCollider
+                    if (hit == entity.HitBoxCollider)
+                    {
+                        _selectedEntity = entity;
+                        Debug.Log($"Selected target: {entity.EntityName}");
+                        return true;
+                    }
+                }
+            }
+
+            // Clicked on empty space — deselect
+            _selectedEntity = null;
+            Debug.Log("Target deselected.");
+            return false;
+        }
+    }
+}
