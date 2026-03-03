@@ -1,6 +1,7 @@
 ﻿using UnityEngine;
 using UnityEditor;
 using Assets.Scripts.Systems.Spawners;
+using System.Collections.Generic;
 
 namespace Assets.Scripts.Editor
 {
@@ -10,11 +11,45 @@ namespace Assets.Scripts.Editor
         private SerializedProperty _mobSpawnerList;
         private SerializedProperty _waitlistMobs;
         private bool _showSpawnerElements = true;
+        private bool _showMobDataElements = true;
+
+        // Reusable GUIContent to avoid per-frame allocations
+        private readonly GUIContent _tempContent = new();
+
+        // Cached SerializedObjects keyed by their target to avoid re-creation
+        private readonly Dictionary<Object, SerializedObject> _soCache = new();
 
         void OnEnable()
         {
             _mobSpawnerList = serializedObject.FindProperty("_mobSpawnerList");
             _waitlistMobs = serializedObject.FindProperty("_waitlistMobs");
+            _soCache.Clear();
+        }
+
+        void OnDisable()
+        {
+            foreach (var so in _soCache.Values)
+                so.Dispose();
+            _soCache.Clear();
+        }
+
+        private SerializedObject GetCachedSO(Object obj)
+        {
+            if (obj == null) return null;
+            if (!_soCache.TryGetValue(obj, out var so) || so == null || so.targetObject == null)
+            {
+                so = new SerializedObject(obj);
+                _soCache[obj] = so;
+            }
+            return so;
+        }
+
+        private GUIContent TempLabel(string text)
+        {
+            _tempContent.text = text;
+            _tempContent.tooltip = null;
+            _tempContent.image = null;
+            return _tempContent;
         }
 
         public override void OnInspectorGUI()
@@ -23,17 +58,14 @@ namespace Assets.Scripts.Editor
 
             var manager = (SpawnerManager)target;
 
-            // Draw the list of mob spawners
-            EditorGUILayout.PropertyField(_mobSpawnerList, new GUIContent("Mob Spawners"), false);
+            EditorGUILayout.PropertyField(_mobSpawnerList, TempLabel("Mob Spawners"), false);
 
             if (_mobSpawnerList.isExpanded)
             {
                 EditorGUI.indentLevel++;
 
-                // Foldout toggle in front of Size
-                EditorGUILayout.BeginHorizontal();
-                _showSpawnerElements = EditorGUILayout.Foldout(_showSpawnerElements, $"Size   {_mobSpawnerList.arraySize}", true);
-                EditorGUILayout.EndHorizontal();
+                _showSpawnerElements = EditorGUILayout.Foldout(
+                    _showSpawnerElements, $"Size   {_mobSpawnerList.arraySize}", true);
 
                 if (_showSpawnerElements)
                 {
@@ -42,19 +74,17 @@ namespace Assets.Scripts.Editor
                         var element = _mobSpawnerList.GetArrayElementAtIndex(i);
 
                         EditorGUILayout.BeginVertical("box");
-
                         EditorGUILayout.BeginHorizontal();
-                        EditorGUILayout.PropertyField(element, new GUIContent($"Spawner [{i}]"));
 
-                        // Delete button for each element
+                        EditorGUILayout.PropertyField(element, TempLabel($"Spawner [{i}]"));
+
                         if (GUILayout.Button("X", GUILayout.Width(25)))
                         {
-                            // Destroy the MobSpawner component if it exists
                             if (element.objectReferenceValue != null)
                             {
+                                _soCache.Remove(element.objectReferenceValue);
                                 Undo.DestroyObjectImmediate(element.objectReferenceValue);
                             }
-
                             _mobSpawnerList.DeleteArrayElementAtIndex(i);
                             serializedObject.ApplyModifiedProperties();
                             GUIUtility.ExitGUI();
@@ -64,67 +94,75 @@ namespace Assets.Scripts.Editor
 
                         if (element.objectReferenceValue != null)
                         {
-                            var spawnerSO = new SerializedObject(element.objectReferenceValue);
+                            var spawnerSO = GetCachedSO(element.objectReferenceValue);
                             spawnerSO.Update();
 
-                            // Find the variables inside this MobSpawner
-                            var spawnerNameProp = spawnerSO.FindProperty("SpawnerName");
-                            var spawnerIdProp = spawnerSO.FindProperty("SpawnerId");
+                            var spawnerNameProp = spawnerSO.FindProperty("_spawnerName");
+                            var spawnerIdProp = spawnerSO.FindProperty("_spawnerId");
                             var mobSpawningList = spawnerSO.FindProperty(MobSpawner.MobSpawningFieldName);
 
-                            if (mobSpawningList != null)
+                            EditorGUI.indentLevel++;
+
+                            EditorGUILayout.PropertyField(spawnerNameProp, TempLabel("Spawner Name"));
+                            EditorGUILayout.PropertyField(spawnerIdProp, TempLabel("Spawner ID"));
+                            EditorGUILayout.PropertyField(mobSpawningList, TempLabel("Mob Spawning List"));
+
+                            if (mobSpawningList.objectReferenceValue != null)
                             {
-                                EditorGUI.indentLevel++;
+                                var listSO = GetCachedSO(mobSpawningList.objectReferenceValue);
+                                listSO.Update();
 
-                                EditorGUILayout.PropertyField(spawnerNameProp, new GUIContent("Spawner Name"));
-                                EditorGUILayout.PropertyField(spawnerIdProp, new GUIContent("Spawner ID"));
-                                EditorGUILayout.PropertyField(mobSpawningList, new GUIContent("Mob Spawning List"), false);
+                                var mobSpawnDatas = listSO.FindProperty("_mobSpawnDatas");
 
-                                if (mobSpawningList.isExpanded)
+                                if (mobSpawnDatas != null)
                                 {
-                                    EditorGUI.indentLevel++;
+                                    mobSpawnDatas.arraySize = EditorGUILayout.IntField("Size", mobSpawnDatas.arraySize);
 
-                                    mobSpawningList.arraySize = EditorGUILayout.IntField("Size", mobSpawningList.arraySize);
+                                    _showMobDataElements = EditorGUILayout.Foldout(
+                                        _showMobDataElements, "Mob List", true);
 
-                                    for (int j = 0; j < mobSpawningList.arraySize; j++)
+                                    if (_showMobDataElements)
                                     {
-                                        var mobElement = mobSpawningList.GetArrayElementAtIndex(j);
+                                        EditorGUI.indentLevel++;
 
-                                        EditorGUILayout.BeginVertical("box");
-
-                                        // Draw the ScriptableObject reference field
-                                        EditorGUILayout.PropertyField(mobElement, new GUIContent($"Mob [{j}]"));
-
-                                        // If a MobSpawningSO is assigned, draw its fields inline
-                                        if (mobElement.objectReferenceValue != null)
+                                        for (int j = 0; j < mobSpawnDatas.arraySize; j++)
                                         {
-                                            var mobDataSO = new SerializedObject(mobElement.objectReferenceValue);
-                                            mobDataSO.Update();
+                                            var mobElement = mobSpawnDatas.GetArrayElementAtIndex(j);
 
-                                            EditorGUI.indentLevel++;
+                                            EditorGUILayout.BeginVertical("box");
+                                            EditorGUILayout.PropertyField(mobElement, TempLabel($"Mob [{j}]"));
 
-                                            var iterator = mobDataSO.GetIterator();
-                                            iterator.NextVisible(true); // Skip the script field
-
-                                            while (iterator.NextVisible(false))
+                                            if (mobElement.objectReferenceValue != null)
                                             {
-                                                EditorGUILayout.PropertyField(iterator, true);
+                                                var mobDataSO = GetCachedSO(mobElement.objectReferenceValue);
+                                                mobDataSO.Update();
+
+                                                EditorGUI.indentLevel++;
+
+                                                var iterator = mobDataSO.GetIterator();
+                                                iterator.NextVisible(true); // Skip the script field
+
+                                                while (iterator.NextVisible(false))
+                                                {
+                                                    EditorGUILayout.PropertyField(iterator, true);
+                                                }
+
+                                                EditorGUI.indentLevel--;
+
+                                                mobDataSO.ApplyModifiedProperties();
                                             }
 
-                                            EditorGUI.indentLevel--;
-
-                                            mobDataSO.ApplyModifiedProperties();
+                                            EditorGUILayout.EndVertical();
                                         }
 
-                                        EditorGUILayout.EndVertical();
+                                        EditorGUI.indentLevel--;
                                     }
-
-                                    EditorGUI.indentLevel--;
                                 }
 
-                                EditorGUI.indentLevel--;
+                                listSO.ApplyModifiedProperties();
                             }
 
+                            EditorGUI.indentLevel--;
                             spawnerSO.ApplyModifiedProperties();
                         }
 
@@ -134,7 +172,6 @@ namespace Assets.Scripts.Editor
 
                 EditorGUILayout.Space(5);
 
-                // Add button to create a new MobSpawner component and add it to the list
                 if (GUILayout.Button("+ Add Mob Spawner"))
                 {
                     var newSpawner = Undo.AddComponent<MobSpawner>(manager.gameObject);
@@ -149,8 +186,7 @@ namespace Assets.Scripts.Editor
                 EditorGUI.indentLevel--;
             }
 
-            // Draw waitlistMob
-            EditorGUILayout.PropertyField(_waitlistMobs, new GUIContent("Waitlist Mobs"), true);
+            EditorGUILayout.PropertyField(_waitlistMobs, TempLabel("Waitlist Mobs"), true);
 
             serializedObject.ApplyModifiedProperties();
         }

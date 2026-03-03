@@ -11,10 +11,10 @@ namespace Assets.Scripts.Systems.Spawners
     public class MobSpawner : MonoBehaviour, IObjectSpawner<CharacterBase>
     {
         [Header("Mob Spawner Settings")]
-        [SerializeField] private string SpawnerName;
-        [SerializeField] private string SpawnerId;
-        [SerializeField] private MobSpawnDataSO[] _mobSpawningList;
-        public const string MobSpawningFieldName = nameof(_mobSpawningList);
+        [SerializeField] private string _spawnerName;
+        [SerializeField] private string _spawnerId;
+        [SerializeField] private MobSpawnDataListSO _mobSpawnDataList;
+        public const string MobSpawningFieldName = nameof(_mobSpawnDataList);
 
         private int _currentSpawnIndex = 0;
         private ObjectPool<CharacterBase> _pool;
@@ -22,7 +22,7 @@ namespace Assets.Scripts.Systems.Spawners
 
         void Awake()
         {
-            int size = _mobSpawningList.Length;
+            int size = _mobSpawnDataList.Count;
 
             _activeObjects = new HashSet<GameObject>();
 
@@ -51,14 +51,14 @@ namespace Assets.Scripts.Systems.Spawners
 
         public CharacterBase OnCreateObject()
         {
-            if (_currentSpawnIndex >= _mobSpawningList.Length)
+            if (_currentSpawnIndex >= _mobSpawnDataList.Count)
             {
                 Debug.LogWarning("All mobs have been spawned from the spawning table.");
                 return null;
             }
 
             // Get mob data from the spawning table
-            var mobData = _mobSpawningList[_currentSpawnIndex];
+            var mobData = _mobSpawnDataList.GetMobSpawnData(_currentSpawnIndex);
 
             // Create a new instance of the Slime prefab
             var entity = Instantiate(mobData.MobPrefab, mobData.SpawnPosition, Quaternion.identity);
@@ -67,7 +67,7 @@ namespace Assets.Scripts.Systems.Spawners
             {
                 // assign the spawner reference
                 unitRespawner.RespawnId = _currentSpawnIndex;
-                unitRespawner.SpawnerId = SpawnerId;
+                unitRespawner.SpawnerId = _spawnerId;
                 unitRespawner.SetSpawner(this);
             }
 
@@ -89,7 +89,7 @@ namespace Assets.Scripts.Systems.Spawners
             if (obj.TryGetComponent<UnitRespawner>(out var unitRespawner))
             {
                 // re-initialize the mob's position based on its spawn data
-                var mobData = _mobSpawningList[unitRespawner.RespawnId];
+                var mobData = _mobSpawnDataList.GetMobSpawnData(unitRespawner.RespawnId);
                 obj.transform.position = mobData.SpawnPosition;
 
                 obj.gameObject.SetActive(true);
@@ -121,7 +121,7 @@ namespace Assets.Scripts.Systems.Spawners
             _currentSpawnIndex = 0;
             _activeObjects.Clear();
 
-            for (int i = 0; i < _mobSpawningList.Length; i++)
+            for (int i = 0; i < _mobSpawnDataList.Count; i++)
             {
                 _pool.Get();
             }
