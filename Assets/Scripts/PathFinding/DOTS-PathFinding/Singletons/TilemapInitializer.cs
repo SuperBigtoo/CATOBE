@@ -1,3 +1,4 @@
+using Assets.Scripts.Services;
 using Unity.Mathematics;
 using UnityEngine;
 using UnityEngine.Tilemaps;
@@ -47,7 +48,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
             else
                 InitializeTileNodes();
 
-            //Debug.Log($"TilemapSingleton Initialized. Origin: {OriginPosition}, Size: {GridSize.x}x{GridSize.y}, Total Nodes: {TileNodes.Length}");
+            LoggerManager.Instance.LoggerSystem.Log($"TilemapSingleton Initialized. Origin: {OriginPosition}, Size: {GridSize.x}x{GridSize.y}, Total Nodes: {TileNodes.Length}", this);
         }
 
         private void InitializeTileNodes()

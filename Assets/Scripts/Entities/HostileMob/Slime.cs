@@ -1,7 +1,7 @@
 using Assets.Scripts.AudioScripts;
 using Assets.Scripts.Entities.Player;
 using Assets.Scripts.Entities.UnitComponents;
-using Assets.Scripts.PathFinding.DOTS_PathFinding;
+using Assets.Scripts.Services;
 using UnityEngine;
 
 namespace Assets.Scripts.Entities.HostileMob
@@ -56,7 +56,7 @@ namespace Assets.Scripts.Entities.HostileMob
             var player = PlayerManager.Instance.PlayerCharacter;
             if (player == null)
             {
-                Debug.LogWarning("No PlayerCharacter found in the scene.");
+                LoggerManager.Instance.LoggerWarning.Log("No PlayerCharacter found in the scene.", this);
                 return;
             }
 

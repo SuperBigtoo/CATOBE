@@ -43,8 +43,6 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
                 pathSyncDataList[pathSynctId.ValueRO.Value] = pathData;
 
                 ecb.SetComponentEnabled<PathSyncRequestTag>(entity, false);
-
-                //Debug.Log($"PathResultDataSyncSystem: Synced PathResultData ID {pathSynctId.ValueRO.Value} with {pathData.PathPositions.Length} positions, Index {pathData.PathIndex}, IsReady {pathData.IsPathReady}");
             }
 
             ecb.Playback(EntityManager);

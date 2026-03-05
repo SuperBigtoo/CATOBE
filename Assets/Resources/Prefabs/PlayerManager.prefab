@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 504247338877596641}
   - component: {fileID: 8909710647008163039}
+  - component: {fileID: 5252265702127482231}
   m_Layer: 0
   m_Name: PlayerManager
   m_TagString: Manager
@@ -44,9 +45,25 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 815716adc1d981147a2e941e9b848978, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Assets.Scripts.Entities.Player.PlayerManager
+  _logger: {fileID: 0}
   _playerCharacter: {fileID: 0}
   _inputReader: {fileID: 0}
   _selectableLayerMask:
     serializedVersion: 2
     m_Bits: 576
   _selectedEntity: {fileID: 0}
+--- !u!114 &5252265702127482231
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7105608009435697745}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f969a8d7c58bb76438093964a537db27, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Assets.Scripts.Services.Logger
+  _enabledLogs: 1
+  _prefix: 
+  _prefixColor: {r: 0, g: 0.7490196, b: 1, a: 1}

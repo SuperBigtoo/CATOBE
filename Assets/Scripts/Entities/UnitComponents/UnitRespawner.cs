@@ -1,7 +1,7 @@
 ﻿using Assets.Scripts.PropertyDrawers;
+using Assets.Scripts.Services;
 using Assets.Scripts.Systems.Spawners;
 using UnityEngine;
-using UnityEngine.Pool;
 
 namespace Assets.Scripts.Entities.UnitComponents
 {
@@ -34,8 +34,7 @@ namespace Assets.Scripts.Entities.UnitComponents
         {
             if (_objectSpawner == null)
             {
-                Debug.LogWarning($"UnitRespawner on {gameObject.name} does not have a spawner reference. Adding to waitlistmob in SpawnerManager.");
-                e_Character.gameObject.SetActive(false);
+                LoggerManager.Instance.LoggerWarning.Log($"UnitRespawner on {gameObject.name} does not have a spawner reference. Adding to waitlistmob in SpawnerManager.", this);
                 SpawnerManager.Instance.AddToWaitlist(e_Character);
                 return;
             }

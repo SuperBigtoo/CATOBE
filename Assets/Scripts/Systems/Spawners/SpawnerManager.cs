@@ -1,11 +1,16 @@
 ﻿using Assets.Scripts.Entities;
 using System.Collections.Generic;
+using Logger = Assets.Scripts.Services.Logger;
 using UnityEngine;
 
 namespace Assets.Scripts.Systems.Spawners
 {
+    [RequireComponent(typeof(Logger))]
     public class SpawnerManager : MonoBehaviour
     {
+        [SerializeField, Header("Debugging")]
+        private Logger _logger;
+
         [SerializeField]
         private List<MobSpawner> _mobSpawnerList = new();
         public List<MobSpawner> MobSpawnerList { get => _mobSpawnerList; private set => _mobSpawnerList = value; }
@@ -29,6 +34,8 @@ namespace Assets.Scripts.Systems.Spawners
             }
             Instance = this;
 
+            _logger = GetComponent<Logger>();
+
             // Sync the HashSet with any editor-assigned entries
             _waitlistSet = new HashSet<CharacterBase>(_waitlistMobs);
         }
@@ -41,13 +48,19 @@ namespace Assets.Scripts.Systems.Spawners
         public void AddToWaitlist(CharacterBase mob)
         {
             if (_waitlistSet.Add(mob))
+            {
+                SetActiveMob(mob, false);
                 _waitlistMobs.Add(mob);
+            }
         }
 
         public void RemoveFromWaitlist(CharacterBase mob)
         {
             if (_waitlistSet.Remove(mob))
+            {
+                SetActiveMob(mob, true);
                 _waitlistMobs.Remove(mob);
+            }
         }
 
         public void ClearWaitlist()
@@ -56,9 +69,9 @@ namespace Assets.Scripts.Systems.Spawners
             _waitlistSet.Clear();
         }
 
-        public void DisableMob(CharacterBase mob)
+        public void SetActiveMob(CharacterBase mob, bool value)
         {
-            mob.gameObject.SetActive(false);
+            mob.gameObject.SetActive(value);
         }
     }
 }

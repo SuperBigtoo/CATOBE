@@ -2,11 +2,16 @@
 using Assets.Scripts.Systems;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using Logger = Assets.Scripts.Services.Logger;
 
 namespace Assets.Scripts.Entities.Player
 {
+    [RequireComponent(typeof(Logger))]
     public class PlayerManager : MonoBehaviour
     {
+        [SerializeField, Header("Debugging")]
+        private Logger _logger;
+
         [SerializeField, ReadOnly, Header("Player Object")]
         private PlayerCharacter _playerCharacter;
 
@@ -54,6 +59,9 @@ namespace Assets.Scripts.Entities.Player
             }
             Instance = this;
 
+            // Cache the Logger component
+            _logger = GetComponent<Logger>();
+
             // Load the GameInputReaderSO asset
             LoadGameInputReader();
 
@@ -96,7 +104,7 @@ namespace Assets.Scripts.Entities.Player
                     if (hit == entity.HitBoxCollider)
                     {
                         _selectedEntity = entity;
-                        Debug.Log($"Selected target: {entity.EntityName}");
+                        _logger.Log($"Selected target: {entity.EntityName}", this);
                         return true;
                     }
                 }
@@ -104,7 +112,7 @@ namespace Assets.Scripts.Entities.Player
 
             // Clicked on empty space — deselect
             _selectedEntity = null;
-            Debug.Log("Target deselected.");
+            _logger.Log("Target deselected.", this);
             return false;
         }
     }

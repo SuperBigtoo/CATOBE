@@ -1,8 +1,9 @@
+using Assets.Scripts.Services;
 using Assets.Scripts.Systems.TaskSetupCleanup.TaskHandlers;
 using System;
 using Unity.Entities;
-using Unity.Mathematics;
 using UnityEngine;
+using Logger = Assets.Scripts.Services.Logger;
 
 namespace Assets.Scripts.Systems
 {
@@ -19,14 +20,19 @@ namespace Assets.Scripts.Systems
         // Default EntityManager
         public static new EntityManager EntityManager { get => World.DefaultGameObjectInjectionWorld.EntityManager; }
 
+        // Logger settings
+        private bool _enabledLogs = true;
+        private readonly string _prefix = "GameGlobalsSystem";
+        private readonly string _hexColor = "#FF00FF"; // Magenta
+
         private TaskHandler _taskCleanupHandler;
 
         protected override void OnCreate()
         {
-            Debug.Log("GameGlobalsSystem created.");
-
             // Set the singleton instance
             Instance = this;
+
+            Log("GameGlobalsSystem created.", nameof(OnCreate)); 
 
             // Setup Task Cleanup Handler
             _taskCleanupHandler = new();
@@ -34,7 +40,7 @@ namespace Assets.Scripts.Systems
 
         protected override void OnStartRunning()
         {
-            Debug.Log("GameGlobalsSystem started running.");
+            Log("GameGlobalsSystem started running.", nameof(OnStartRunning));
         }
 
         protected override void OnUpdate() { }
@@ -44,16 +50,17 @@ namespace Assets.Scripts.Systems
         /// </summary>
         protected override void OnStopRunning()
         {
-            Debug.Log("GameGlobalsSystem stopping...");
+            Log("GameGlobalsSystem stopping...", nameof(OnStopRunning));
 
             // Dispose of Task Cleanup Handler
+            Log("Disposing Task Cleanup Handler...", nameof(OnStopRunning));
             _taskCleanupHandler.SetNext(new PathfindingCleanupHandler());
             _taskCleanupHandler.Handle();
         }
 
         protected override void OnDestroy()
         {
-            Debug.Log("GameGlobalsSystem destroyed.");
+            Log("GameGlobalsSystem destroyed.", nameof(OnDestroy));
         }
 
         /// <summary>
@@ -92,5 +99,13 @@ namespace Assets.Scripts.Systems
 
         //    //Debug.Log("PlayerMoveDirection singleton created.");
         //}
+
+        private void Log(object message, string sender)
+        {
+            if (!_enabledLogs)
+                return;
+
+            Debug.Log($"<color={_hexColor}>{_prefix}: {message} (Sender: {sender})");
+        }
     }
 }

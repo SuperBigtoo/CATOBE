@@ -87,7 +87,6 @@ namespace Assets.Scripts.Entities.Player
             // Update the player's linear velocity instead of the obsolete velocity property
             _rigidbody.linearVelocity = new Vector2(_moveInput.x, _moveInput.y) * movingSpeed;
         }
-
         #endregion
 
         #region Game Input Event Subscription

@@ -1,4 +1,5 @@
-﻿using Assets.Scripts.Systems.TaskSetupCleanup.TaskHandlers;
+﻿using Assets.Scripts.Services;
+using Assets.Scripts.Systems.TaskSetupCleanup.TaskHandlers;
 using UnityEngine;
 
 namespace Assets.Scripts.PathFinding.DOTS_PathFinding
@@ -20,6 +21,8 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
 
         void Start()
         {
+            LoggerManager.Instance.LoggerSystem.Log("PathfindingInitializer: Starting pathfinding setup.", this);
+
             _pathfindingSetupHandler.SetNext(new PathfindingSetupHandler());
             _pathfindingSetupHandler.Handle();
         }

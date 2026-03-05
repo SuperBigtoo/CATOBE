@@ -1,6 +1,7 @@
 ﻿using Assets.Scripts.Entities;
 using Assets.Scripts.Entities.UnitComponents;
 using Assets.Scripts.ScriptableObjects;
+using Assets.Scripts.Services;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Pool;
@@ -18,13 +19,13 @@ namespace Assets.Scripts.Systems.Spawners
 
         private int _currentSpawnIndex = 0;
         private ObjectPool<CharacterBase> _pool;
-        private HashSet<GameObject> _activeObjects; // The Registry: Only objects in this list are allowed back in
+        private HashSet<GameObject> _registryObjects; // The Registry: Only objects in this list are allowed back in
 
         void Awake()
         {
             int size = _mobSpawnDataList.Count;
 
-            _activeObjects = new HashSet<GameObject>();
+            _registryObjects = new HashSet<GameObject>();
 
             _pool = new ObjectPool<CharacterBase>(
                 createFunc: OnCreateObject,
@@ -46,14 +47,14 @@ namespace Assets.Scripts.Systems.Spawners
         {
             // Clean up the pool when the spawner is disabled
             _pool.Clear();
-            _activeObjects.Clear();
+            _registryObjects.Clear();
         }
 
         public CharacterBase OnCreateObject()
         {
             if (_currentSpawnIndex >= _mobSpawnDataList.Count)
             {
-                Debug.LogWarning("All mobs have been spawned from the spawning table.");
+                LoggerManager.Instance.LoggerWarning.Log("All mobs have been spawned from the spawning table.", this);
                 return null;
             }
 
@@ -81,7 +82,7 @@ namespace Assets.Scripts.Systems.Spawners
         {
             if (obj == null)
             {
-                //Debug.LogWarning("Attempted to get a null object from the pool.");
+                LoggerManager.Instance.LoggerWarning.Log("Attempted to get a null object from the pool.", this);
                 return;
             }
 
@@ -93,14 +94,12 @@ namespace Assets.Scripts.Systems.Spawners
                 obj.transform.position = mobData.SpawnPosition;
 
                 obj.gameObject.SetActive(true);
-                _activeObjects.Add(obj.gameObject);
+                _registryObjects.Add(obj.gameObject);
             }
         }
 
         public void OnReleaseObject(CharacterBase obj)
         {
-            //Debug.Log("Releasing mob back to pool: " + obj.GetAttackerName());
-
             obj.gameObject.SetActive(false);          
         }
 
@@ -108,7 +107,7 @@ namespace Assets.Scripts.Systems.Spawners
         {
             if (obj == null)
             {
-                //Debug.LogWarning("Attempted to destroy a null object from the pool.");
+                LoggerManager.Instance.LoggerWarning.Log("Attempted to destroy a null object from the pool.", this);
                 return;
             }
 
@@ -119,7 +118,7 @@ namespace Assets.Scripts.Systems.Spawners
         {
             // Pre-instantiate all mobs defined in the spawning table
             _currentSpawnIndex = 0;
-            _activeObjects.Clear();
+            _registryObjects.Clear();
 
             for (int i = 0; i < _mobSpawnDataList.Count; i++)
             {
@@ -134,15 +133,15 @@ namespace Assets.Scripts.Systems.Spawners
 
         public void Release(CharacterBase obj)
         {
-            if (_activeObjects.Contains(obj.gameObject))
+            if (_registryObjects.Contains(obj.gameObject))
             {
-                _activeObjects.Remove(obj.gameObject);
+                _registryObjects.Remove(obj.gameObject);
                 _pool.Release(obj);
             }
             else
             {
                 // Attempting to release an object not managed by this spawner
-                Debug.LogWarning("Attempted to release an object not managed by this spawner.");
+                LoggerManager.Instance.LoggerWarning.Log("Attempted to release an object not managed by this spawner.", this);
                 obj.gameObject.SetActive(false);
             }
         }

@@ -1,6 +1,6 @@
 ﻿using Assets.Scripts.AudioScripts;
 using Assets.Scripts.PropertyDrawers;
-using System;
+using Assets.Scripts.Services;
 using System.Collections;
 using UnityEngine;
 
@@ -77,7 +77,7 @@ namespace Assets.Scripts.Entities.UnitComponents
                     // Check if the hit collider is the entity's hitbox
                     if (hitCollider == entity.HitBoxCollider)
                     {
-                        //Debug.Log($"{gameObject.name} attack hit: {entity.GetAttackerName()}");
+                        LoggerManager.Instance.LoggerUnitAttacker.Log($"{gameObject.name} attack hit: {entity.EntityName}", this);
                         CalculateDamageTo(entity);
                     }
                 }
@@ -89,7 +89,7 @@ namespace Assets.Scripts.Entities.UnitComponents
 
         public void CalculateDamageTo(EntityBase target)
         {
-            //Debug.Log($"{gameObject.name} applies damage to {target.EntityName}");
+            LoggerManager.Instance.LoggerUnitAttacker.Log($"{gameObject.name} applies damage to {target.EntityName}", this);
 
             // Check if the target implements IDamageable and apply damage
             if (target is IDamageable damageableTarget)

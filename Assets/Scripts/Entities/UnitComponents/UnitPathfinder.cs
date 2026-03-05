@@ -1,10 +1,12 @@
-﻿using Assets.Scripts.PropertyDrawers;
+﻿using Assets.Scripts.PathFinding.DOTS_PathFinding;
+using Assets.Scripts.PropertyDrawers;
+using Assets.Scripts.Services;
 using System.Collections.Generic;
 using Unity.Entities;
 using Unity.Mathematics;
 using UnityEngine;
 
-namespace Assets.Scripts.PathFinding.DOTS_PathFinding
+namespace Assets.Scripts.Entities.UnitComponents
 {
     [RequireComponent(typeof(Rigidbody2D))]
     [RequireComponent(typeof(CapsuleCollider2D))]
@@ -58,9 +60,10 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
         void Awake()
         {
             _rigidbody = GetComponent<Rigidbody2D>();
-            _boxCollider = GetComponent<CapsuleCollider2D>();        
+            _boxCollider = GetComponent<CapsuleCollider2D>();
 
             // Initialize DOTS Pathfinding components
+            LoggerManager.Instance.LoggerUnitPathfinder.Log($"Initialize DOTS Pathfinding components", this);
             _checkTimer = _checkInterval;
             _localPath = new List<Vector2>();
             _pathSyncDataId = PathSyncDataBridge.Instance.EntityCount;
@@ -89,7 +92,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
             // If already requesting a path, do not send another request until the current one is resolved
             if (_isRequestingPath)
             {
-                //Debug.Log("Not currently requesting a path, sending new pathfinding request.");
+                LoggerManager.Instance.LoggerUnitPathfinder.Log("Not currently requesting a path, sending new pathfinding request.", this);
                 return;
             }
 
@@ -104,21 +107,21 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
                 if (AStarDOTSJobSystem.CalculateIndex((int)newStartPosition.x, (int)newStartPosition.y, gridSize.x)
                     == AStarDOTSJobSystem.CalculateIndex((int)newEndPosition.x, (int)newEndPosition.y, gridSize.x))
                 {
-                    //Debug.Log("Start and End positions have not changed.");
+                    LoggerManager.Instance.LoggerUnitPathfinder.Log("Start and End positions have not changed.", this);
                     return;
                 }
 
                 // If the unit is already at the target position, do nothing
                 if (math.distance(newStartPosition, newEndPosition) <= DISTANCE_THRESHOLE)
                 {
-                    //Debug.Log("Already at target position.");
+                    LoggerManager.Instance.LoggerUnitPathfinder.Log("Already at target position.", this);
                     return;
                 }
 
                 // Check if start position is inside the grid
                 if (!AStarDOTSJobSystem.IsPositionInsideGrid(newEndPosition, gridSize))
                 {
-                    //Debug.Log("Target position is outside the grid.");
+                    LoggerManager.Instance.LoggerUnitPathfinder.Log("Target position is outside the grid.", this);
                     return;
                 }
 
@@ -127,14 +130,14 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
                 if (tileNodeArray[AStarDOTSJobSystem.CalculateIndex((int)newStartPosition.x, (int)newStartPosition.y, gridSize.x)] == AStarDOTSJobSystem.NODE_BLOCK
                     || tileNodeArray[AStarDOTSJobSystem.CalculateIndex((int)newEndPosition.x, (int)newEndPosition.y, gridSize.x)] == AStarDOTSJobSystem.NODE_BLOCK)
                 {
-                    //Debug.Log("Start or End position is on a blocked node.");
+                    LoggerManager.Instance.LoggerUnitPathfinder.Log("Start or End position is on a blocked node.", this);
                     return;
                 }
 
                 // Enqueue pathfinding request via the PathSyncDataBridge to be processed by the DOTS pathfinding system
                 PathSyncDataBridge.Instance.EnqueuePathRequest(_pathSyncDataId, newStartPosition, newEndPosition);
                 _isRequestingPath = true;
-                //Debug.Log("Pathfinding request sent");
+                LoggerManager.Instance.LoggerUnitPathfinder.Log("Pathfinder request enqueued", this);
             }
         }
 
@@ -145,14 +148,14 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
         {
             if (!_isRequestingPath)
             {
-                //Debug.Log("Not requesting path.");
+                LoggerManager.Instance.LoggerUnitPathfinder.Log("Not currently requesting a path, skipping path copy.", this);
                 return;
             }
 
             var pathData = PathSyncDataBridge.Instance.PathSyncDataList[_pathSyncDataId];
             if (!pathData.PathPositions.IsCreated)
             {
-                //Debug.Log("Path not ready yet.");
+                LoggerManager.Instance.LoggerUnitPathfinder.Log("Path not ready yet.", this);
                 return;
             }        
 
@@ -165,8 +168,9 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
                     _localPath.Add(pathData.PathPositions[i]);
                 }
                 _currentPathIndex = pathData.PathIndex;
-                //Debug.Log("Copying path from DOTS to MonoBehaviour.");
                 _isRequestingPath = false;
+
+                LoggerManager.Instance.LoggerUnitPathfinder.Log($"Path copied from DOTS to MonoBehaviour. Path length: {_localPath.Count}", this);
             }
         }
 
@@ -219,6 +223,8 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
             _currentPathIndex = AStarDOTSJobSystem.PATH_POSITION_INDEX_INVALID;
             _rigidbody.linearVelocity = Vector2.zero;
             _isRequestingPath = false;
+
+            LoggerManager.Instance.LoggerUnitPathfinder.Log("Local path cleared.", this);
         }
     }
 }

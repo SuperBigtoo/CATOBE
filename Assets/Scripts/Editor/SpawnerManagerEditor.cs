@@ -8,6 +8,7 @@ namespace Assets.Scripts.Editor
     [CustomEditor(typeof(SpawnerManager))]
     public class SpawnerManagerEditor : UnityEditor.Editor
     {
+        private SerializedProperty _logger;
         private SerializedProperty _mobSpawnerList;
         private SerializedProperty _waitlistMobs;
         private bool _showSpawnerElements = true;
@@ -21,6 +22,7 @@ namespace Assets.Scripts.Editor
 
         void OnEnable()
         {
+            _logger = serializedObject.FindProperty("_logger");
             _mobSpawnerList = serializedObject.FindProperty("_mobSpawnerList");
             _waitlistMobs = serializedObject.FindProperty("_waitlistMobs");
             _soCache.Clear();
@@ -30,6 +32,7 @@ namespace Assets.Scripts.Editor
         {
             foreach (var so in _soCache.Values)
                 so.Dispose();
+
             _soCache.Clear();
         }
 
@@ -58,14 +61,14 @@ namespace Assets.Scripts.Editor
 
             var manager = (SpawnerManager)target;
 
+            EditorGUILayout.PropertyField(_logger, TempLabel("Logger"));
             EditorGUILayout.PropertyField(_mobSpawnerList, TempLabel("Mob Spawners"), false);
 
             if (_mobSpawnerList.isExpanded)
             {
                 EditorGUI.indentLevel++;
 
-                _showSpawnerElements = EditorGUILayout.Foldout(
-                    _showSpawnerElements, $"Size   {_mobSpawnerList.arraySize}", true);
+                _showSpawnerElements = EditorGUILayout.Foldout(_showSpawnerElements, $"Size   {_mobSpawnerList.arraySize}", true);
 
                 if (_showSpawnerElements)
                 {
