@@ -1,7 +1,6 @@
 ﻿using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
-using UnityEngine;
 
 namespace Assets.Scripts.PathFinding.DOTS_PathFinding
 {
@@ -47,6 +46,8 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
 
             ecb.Playback(EntityManager);
             ecb.Dispose();
+
+            //Debug.Log("PathSyncDataSystem: Synced pathfinding results from ECS entities back to bridge.");
         }
     }
 }

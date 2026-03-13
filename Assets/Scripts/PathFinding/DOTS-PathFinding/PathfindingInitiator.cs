@@ -10,7 +10,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
     /// <remarks>Attach this component to a GameObject to ensure that pathfinding setup is performed
     /// automatically during the scene's initialization phase. This class is intended to be used within Unity projects
     /// that require pathfinding functionality.</remarks>
-    public class PathfindingInitializer : MonoBehaviour
+    public class PathfindingInitiator : MonoBehaviour
     {
         private ITaskHandler _pathfindingSetupHandler;
 
@@ -19,12 +19,12 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
             _pathfindingSetupHandler = new TaskHandler();
         }
 
-        void Start()
+        public void Initialize()
         {
-            LoggerManager.Instance.LoggerSystem.Log("PathfindingInitializer: Starting pathfinding setup.", this);
-
             _pathfindingSetupHandler.SetNext(new PathfindingSetupHandler());
             _pathfindingSetupHandler.Handle();
+
+            LoggerManager.Instance.LoggerSystem.Log("PathfindingInitiator: Pathfinding setup completed.", this);
         }
     }
 }

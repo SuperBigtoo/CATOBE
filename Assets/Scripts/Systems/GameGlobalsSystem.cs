@@ -1,9 +1,7 @@
-using Assets.Scripts.Services;
 using Assets.Scripts.Systems.TaskSetupCleanup.TaskHandlers;
 using System;
 using Unity.Entities;
 using UnityEngine;
-using Logger = Assets.Scripts.Services.Logger;
 
 namespace Assets.Scripts.Systems
 {
@@ -20,10 +18,12 @@ namespace Assets.Scripts.Systems
         // Default EntityManager
         public static new EntityManager EntityManager { get => World.DefaultGameObjectInjectionWorld.EntityManager; }
 
-        // Logger settings
-        private bool _enabledLogs = true;
+        // Logger settings for GameGlobalsSystem only
+        private readonly bool _enabledLogs = true;
         private readonly string _prefix = "GameGlobalsSystem";
         private readonly string _hexColor = "#FF00FF"; // Magenta
+
+        private GameInitiator _gameInitiator;
 
         private TaskHandler _taskCleanupHandler;
 
@@ -32,7 +32,7 @@ namespace Assets.Scripts.Systems
             // Set the singleton instance
             Instance = this;
 
-            Log("GameGlobalsSystem created.", nameof(OnCreate)); 
+            Log("GameGlobalsSystem created.", nameof(OnCreate));
 
             // Setup Task Cleanup Handler
             _taskCleanupHandler = new();
@@ -41,6 +41,8 @@ namespace Assets.Scripts.Systems
         protected override void OnStartRunning()
         {
             Log("GameGlobalsSystem started running.", nameof(OnStartRunning));
+
+            _gameInitiator = GameObject.FindWithTag("GameInitiator").GetComponent<GameInitiator>();
         }
 
         protected override void OnUpdate() { }

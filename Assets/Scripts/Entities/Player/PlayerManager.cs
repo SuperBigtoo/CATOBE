@@ -14,6 +14,10 @@ namespace Assets.Scripts.Entities.Player
 
         [SerializeField, ReadOnly, Header("Player Object")]
         private PlayerCharacter _playerCharacter;
+        [SerializeField]
+        private PlayerCharacter _playerPrefab;
+        [SerializeField]
+        private Vector3 _playerSpawnPoint;
 
         public PlayerCharacter PlayerCharacter
         {
@@ -57,6 +61,8 @@ namespace Assets.Scripts.Entities.Player
                 Destroy(gameObject);
                 return;
             }
+
+            DontDestroyOnLoad(gameObject);
             Instance = this;
 
             // Cache the Logger component
@@ -70,6 +76,20 @@ namespace Assets.Scripts.Entities.Player
                 _mainCamera = Camera.main;
         }
 
+        public void InitializePlayer()
+        {
+            // Check if the player character already exists in the scene
+            if (_playerCharacter != null)
+            {
+                _logger.Log("Player character already exists. Moving to spawn point.", this);
+                _playerCharacter.EntityRigidbody.MovePosition(_playerSpawnPoint);
+                return;
+            }
+
+            // Spawn the player character at the specified spawn point
+            _playerCharacter = Instantiate(_playerPrefab, _playerSpawnPoint, Quaternion.identity);
+        }
+
         public void RegisterPlayer(PlayerCharacter playerCharacter)
         {
             _playerCharacter = playerCharacter;
@@ -81,10 +101,22 @@ namespace Assets.Scripts.Entities.Player
                 _playerCharacter = null;
         }
 
+        #region Input Reader Methods
         private void LoadGameInputReader()
         {
-            _inputReader = Resources.Load<GameInputReaderSO>("AssetsSO/InputReaderSO");
+            _inputReader = _inputReader != null ? _inputReader : Resources.Load<GameInputReaderSO>("AssetsSO/InputReaderSO");
         }
+
+        public void EnableGameInputReader()
+        {
+            _inputReader.EnableInput();
+        }
+
+        public void DisableGameInputReader()
+        {
+            _inputReader.DisableInput();
+        }
+        #endregion
 
         public bool TrySelectTargetEntity()
         {

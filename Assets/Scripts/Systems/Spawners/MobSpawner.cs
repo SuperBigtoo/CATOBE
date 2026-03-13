@@ -40,7 +40,7 @@ namespace Assets.Scripts.Systems.Spawners
 
         void Start()
         {
-            Initialize();
+            //Initialize();
         }
 
         void OnDisable()
@@ -100,7 +100,7 @@ namespace Assets.Scripts.Systems.Spawners
 
         public void OnReleaseObject(CharacterBase obj)
         {
-            obj.gameObject.SetActive(false);          
+            obj.gameObject.SetActive(false);
         }
 
         public void OnDestroyObject(CharacterBase obj)

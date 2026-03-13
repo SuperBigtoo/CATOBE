@@ -17,6 +17,11 @@ namespace Assets.Scripts.Services
 
         private string _hexColor;
 
+        void Awake()
+        {
+            _hexColor = "#" + ColorUtility.ToHtmlStringRGB(_prefixColor);
+        }
+
         void OnValidate()
         {
             _hexColor = "#" + ColorUtility.ToHtmlStringRGB(_prefixColor);

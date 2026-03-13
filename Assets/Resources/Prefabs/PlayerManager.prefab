@@ -45,8 +45,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 815716adc1d981147a2e941e9b848978, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Assets.Scripts.Entities.Player.PlayerManager
-  _logger: {fileID: 0}
+  _logger: {fileID: 5252265702127482231}
   _playerCharacter: {fileID: 0}
+  _playerPrefab: {fileID: 4090428827386893715, guid: 2f3e6777ec67efe4d80dc58f2edf09d8, type: 3}
+  _playerSpawnPoint: {x: 28, y: 20, z: 0}
   _inputReader: {fileID: 0}
   _selectableLayerMask:
     serializedVersion: 2
@@ -65,5 +67,5 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Assets.Scripts.Services.Logger
   _enabledLogs: 1
-  _prefix: 
+  _prefix: Player Manager
   _prefixColor: {r: 0, g: 0.7490196, b: 1, a: 1}

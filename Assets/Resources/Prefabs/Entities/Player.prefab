@@ -19,7 +19,7 @@ GameObject:
   - component: {fileID: 7359590696560894707}
   - component: {fileID: 5120369024978535576}
   m_Layer: 7
-  m_Name: PlayerObjectBase
+  m_Name: Player
   m_TagString: Player
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -109,7 +109,7 @@ Animator:
   m_Enabled: 1
   m_Avatar: {fileID: 0}
   m_Controller: {fileID: 9100000, guid: 4de662c993681c74cb0ebbd9c325937e, type: 2}
-  m_CullingMode: 0
+  m_CullingMode: 2
   m_UpdateMode: 0
   m_ApplyRootMotion: 0
   m_LinearVelocityBlending: 0
@@ -289,9 +289,7 @@ MonoBehaviour:
   isAllowedToMove: 1
   isMoving: 0
   movingSpeed: 5
-  GameInputReader: {fileID: 11400000, guid: cf5de187e16adc945859bdcf00bda384, type: 2}
   _unitAttacker: {fileID: 5120369024978535576}
-  SlimeSpawner: {fileID: 0}
 --- !u!58 &7359590696560894707
 CircleCollider2D:
   m_ObjectHideFlags: 0
@@ -349,4 +347,4 @@ MonoBehaviour:
   _soundFXAttackClip: {fileID: 8300000, guid: ecb04ab320a4f374f9c375cc419c17d7, type: 3}
   _soundFXAttackVolume: 0.7
   _attackDelayTime: 0.13
-  _attackCooldownInterval: 0.5
+  _attackCooldownInterval: 0.25

@@ -45,7 +45,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a9594f9557bbbb4e9d33c9c95373710, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Assets.Scripts.Systems.Spawners.SpawnerManager
-  _logger: {fileID: 0}
+  _logger: {fileID: 2172247802013309796}
   _mobSpawnerList: []
   _waitlistMobs: []
 --- !u!114 &2172247802013309796
@@ -61,5 +61,5 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Assets.Scripts.Services.Logger
   _enabledLogs: 1
-  _prefix: 
+  _prefix: Spawner Manager
   _prefixColor: {r: 0.4862745, g: 0.9882354, b: 0, a: 1}

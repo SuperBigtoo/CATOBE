@@ -1,5 +1,3 @@
-using Assets.Scripts.AudioScripts;
-using Assets.Scripts.Entities.HostileMob;
 using Assets.Scripts.Entities.UnitComponents;
 using Assets.Scripts.Systems;
 using Assets.Scripts.Systems.Spawners;
@@ -22,6 +20,8 @@ namespace Assets.Scripts.Entities.Player
         {
             base.Awake();
 
+            DontDestroyOnLoad(this);
+
             PlayerManager.Instance.RegisterPlayer(this);
 
             _inputReader = PlayerManager.Instance.InputReader;
@@ -41,7 +41,7 @@ namespace Assets.Scripts.Entities.Player
         // Start is called once before the first execution of Update after the MonoBehaviour is created
         void Start()
         {
-            _inputReader.EnableInput();
+            //_inputReader.EnableInput();
         }
 
         // Update is called once per frame
@@ -59,7 +59,7 @@ namespace Assets.Scripts.Entities.Player
         // FixedUpdate is called every fixed framerate frame, if the MonoBehaviour is enabled
         void FixedUpdate()
         {
-            UpdateMovementInput();
+            UpdateMovement();
         }
 
         #region Update Methods
@@ -73,7 +73,7 @@ namespace Assets.Scripts.Entities.Player
         }
 
         // This method handles player movement and animation
-        private void UpdateMovementInput()
+        private void UpdateMovement()
         {
             if (_unitAttacker.IsAttacking)
             {
@@ -122,7 +122,7 @@ namespace Assets.Scripts.Entities.Player
         private void OnTargetSelect()
         {
             PlayerManager.Instance.TrySelectTargetEntity();
-        }     
+        }
         #endregion
 
         #region IDamageable Implementation
@@ -134,7 +134,6 @@ namespace Assets.Scripts.Entities.Player
             // This could involve reducing health, playing hit animations, etc.
             //Debug.Log($"{EntityName} takes {damageAmount} damage.");
         }
-
         #endregion
 
         // This method is called when the collider attached to this GameObject collides with another collider

@@ -7,7 +7,7 @@ namespace Assets.Scripts.Systems.TaskSetupCleanup.Tasks
         public override void Execute()
         {
             // Initialize Path Sync Data Bridge after creating mobs that need pathfinding
-            PathSyncDataBridge.Instance.Initialze();
+            PathSyncDataBridge.Instance?.Initialze();
 
             // Call the next task
             base.Execute();
@@ -19,7 +19,7 @@ namespace Assets.Scripts.Systems.TaskSetupCleanup.Tasks
         public override void Execute()
         {
             // Dispose Path Sync Data Bridge to clean up resources
-            PathSyncDataBridge.Instance.Clear();
+            PathSyncDataBridge.Instance?.Clear();
 
             // Call the next task
             base.Execute();

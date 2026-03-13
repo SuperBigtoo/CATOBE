@@ -100,8 +100,9 @@ namespace Assets.Scripts.Entities.UnitComponents
             {
                 var newStartPosition = new float2(_boxCollider.bounds.center.x, _boxCollider.bounds.center.y);
                 var newEndPosition = new float2(targetPosX, targetPosY);
+                LoggerManager.Instance.LoggerUnitPathfinder.Log($"Attempting to calculate path from {newStartPosition} to {newEndPosition}", this);
 
-                var gridSize = TilemapInitializer.Instance.GridSize;
+                var gridSize = TilemapInitiator.Instance.GridSize;
 
                 // If start and end positions have not changed, do nothing
                 if (AStarDOTSJobSystem.CalculateIndex((int)newStartPosition.x, (int)newStartPosition.y, gridSize.x)
@@ -126,11 +127,12 @@ namespace Assets.Scripts.Entities.UnitComponents
                 }
 
                 // Check if start or end positions are on blocked nodes
-                var tileNodeArray = TilemapInitializer.Instance.TileNodes;
-                if (tileNodeArray[AStarDOTSJobSystem.CalculateIndex((int)newStartPosition.x, (int)newStartPosition.y, gridSize.x)] == AStarDOTSJobSystem.NODE_BLOCK
-                    || tileNodeArray[AStarDOTSJobSystem.CalculateIndex((int)newEndPosition.x, (int)newEndPosition.y, gridSize.x)] == AStarDOTSJobSystem.NODE_BLOCK)
+                var tileNodeArray = TilemapInitiator.Instance.TileNodes;
+                var startIndex = AStarDOTSJobSystem.CalculateIndex((int)newStartPosition.x, (int)newStartPosition.y, gridSize.x);
+                var endIndex = AStarDOTSJobSystem.CalculateIndex((int)newEndPosition.x, (int)newEndPosition.y, gridSize.x);
+                if (tileNodeArray[startIndex] == AStarDOTSJobSystem.NODE_BLOCK || tileNodeArray[endIndex] == AStarDOTSJobSystem.NODE_BLOCK)
                 {
-                    LoggerManager.Instance.LoggerUnitPathfinder.Log("Start or End position is on a blocked node.", this);
+                    LoggerManager.Instance.LoggerUnitPathfinder.Log($"Start:{startIndex} or End:{endIndex} position is on a blocked node on Total Nodes: {tileNodeArray.Length}.", this);
                     return;
                 }
 
@@ -157,7 +159,7 @@ namespace Assets.Scripts.Entities.UnitComponents
             {
                 LoggerManager.Instance.LoggerUnitPathfinder.Log("Path not ready yet.", this);
                 return;
-            }        
+            }
 
             if (pathData.IsPathReady)
             {

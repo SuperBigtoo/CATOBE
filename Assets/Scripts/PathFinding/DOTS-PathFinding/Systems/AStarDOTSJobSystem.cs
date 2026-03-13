@@ -1,11 +1,9 @@
-using Assets.Scripts.Systems;
 using System;
 using Unity.Burst;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Jobs;
 using Unity.Mathematics;
-using UnityEngine;
 
 namespace Assets.Scripts.PathFinding.DOTS_PathFinding
 {
@@ -65,6 +63,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
             if (entities.Length == 0)
             {
                 entities.Dispose();
+                //Debug.Log("No pathfinding requests found.");
                 return;
             }
 
@@ -89,11 +88,13 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
             //    This forces 1 entity per batch, spreading load across ALL workers
             state.Dependency = aStarJob.Schedule(entities.Length, 1, state.Dependency);
             state.Dependency = entities.Dispose(state.Dependency);
+
+            //Debug.Log($"A* Pathfinding Job scheduled for {entities.Length} entities.");
         }
 
         // Calculate the index in a 1D array from 2D coordinates
         public static int CalculateIndex(int x, int y, int gridWidth)
-        {       
+        {
             return x + y * gridWidth;
         }
 
@@ -102,7 +103,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
         {
             // Check if the position is outside the grid
             if (!IsPositionInsideGrid(gridPos, gridSize.x))
-            {              
+            {
                 int index = GetNearestNodeIndex(gridPos, gridSize);
                 return index;
             }
@@ -391,7 +392,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
 
             // Calculate the distance between two nodes
             private readonly float CalculateDistanceCost(float2 a, float2 b)
-            {            
+            {
                 float deltaX = math.abs(a.x - b.x);
                 float deltaY = math.abs(a.y - b.y);
                 float remaining = math.abs(deltaX - deltaY);

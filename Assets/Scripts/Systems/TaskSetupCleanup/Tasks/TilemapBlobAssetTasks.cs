@@ -1,4 +1,5 @@
 ﻿using Assets.Scripts.PathFinding.DOTS_PathFinding;
+using Assets.Scripts.Services;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -19,7 +20,7 @@ namespace Assets.Scripts.Systems.TaskSetupCleanup.Tasks
 
         private void CreatingTilemapBlobAssetReference()
         {
-            var tilemapSingleton = TilemapInitializer.Instance;
+            var tilemapSingleton = TilemapInitiator.Instance;
             var originPosition = tilemapSingleton.OriginPosition;
             var gridSize = tilemapSingleton.GridSize;
             var tileNodes = tilemapSingleton.TileNodes;

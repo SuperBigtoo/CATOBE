@@ -111,7 +111,7 @@ Animator:
   m_Enabled: 1
   m_Avatar: {fileID: 0}
   m_Controller: {fileID: 9100000, guid: 191745d8548d9f74bbf414aeab87b0df, type: 2}
-  m_CullingMode: 0
+  m_CullingMode: 2
   m_UpdateMode: 0
   m_ApplyRootMotion: 0
   m_LinearVelocityBlending: 0
@@ -321,7 +321,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 21535b618d23d884dab89563adc72752, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Assets.Scripts.Entities.UnitRespawner
-  <SpawnTableIndex>k__BackingField: -1
+  <RespawnId>k__BackingField: -1
+  <SpawnerId>k__BackingField: 
 --- !u!58 &3574129804237236275
 CircleCollider2D:
   m_ObjectHideFlags: 0

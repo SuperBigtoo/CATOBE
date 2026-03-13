@@ -1,17 +1,19 @@
-﻿using Assets.Scripts.PathFinding.DOTS_PathFinding;
+﻿using Assets.Scripts.Entities;
+using Assets.Scripts.PathFinding.DOTS_PathFinding;
 using System;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
 using UnityEngine;
 
-namespace Assets.Scripts
+namespace Assets.Scripts.Services
 {
     public static class UtilsClass
     {
         public const int sortingOrderDefault = 5000;
         public static EntityManager EntityManager { get => World.DefaultGameObjectInjectionWorld.EntityManager; }
 
+        #region Logging Text
         // Create Text in the World
         public static TextMesh CreateWorldText(string text, Transform parent = null, Vector3 localPosition = default, int fontSize = 40, float scale = 1f, Color? color = null, TextAnchor textAnchor = TextAnchor.UpperLeft, TextAlignment textAlignment = TextAlignment.Left, int sortingOrder = sortingOrderDefault)
         {
@@ -36,7 +38,9 @@ namespace Assets.Scripts
             textMesh.GetComponent<MeshRenderer>().sortingOrder = sortingOrder;
             return textMesh;
         }
+        #endregion
 
+        #region Mouse Position
         // Get Mouse Position in World with Z = 0f
         public static Vector3 GetMouseWorldPosition()
         {
@@ -60,8 +64,9 @@ namespace Assets.Scripts
             Vector3 worldPosition = worldCamera.ScreenToWorldPoint(screenPosition);
             return worldPosition;
         }
+        #endregion
 
-        // Entity Manager Helper
+        #region Entity Component Data Helper Methods
         /// <summary>
         /// Retrieves the component data of the specified type for a given entity.
         /// </summary>
@@ -192,7 +197,9 @@ namespace Assets.Scripts
             //Debug.Log($"Slime PathFing Entity Created: {entity.Index}");
             return entity;
         }
+        #endregion
 
+        #region Resource Loading
         /// <summary>
         /// Loads a resource of the specified type from the Resources folder at the given path.
         /// </summary>
@@ -210,5 +217,22 @@ namespace Assets.Scripts
             }
             return resource;
         }
+        #endregion
+
+        #region Entity Base Object Helper Methods
+        /// <summary>
+        /// Sets the active state of the specified entity base object's associated game object.
+        /// </summary>
+        /// <remarks>This method directly modifies the active state of the game object linked to the
+        /// provided entity base. Ensure that the entity base is properly initialized before calling this
+        /// method.</remarks>
+        /// <param name="entityBase">The entity base object whose active state is to be changed. Cannot be null.</param>
+        /// <param name="value">A value indicating whether to activate (<see langword="true"/>) or deactivate (<see langword="false"/>) the
+        /// entity base object.</param>
+        public static void SetActiveEntityBase(EntityBase entityBase, bool value)
+        {
+            entityBase.gameObject.SetActive(value);
+        }
+        #endregion
     }
 }

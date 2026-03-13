@@ -3,11 +3,13 @@
 namespace Assets.Scripts.CameraScripts
 {
     public class CameraTargetSingleton : MonoBehaviour
-    {    
+    {
         public static CameraTargetSingleton Instance { get; private set; }
 
         [SerializeField] private Vector3 _offSet;
-        [SerializeField] private Transform _cameraTargetTransform;
+        [SerializeField] private Transform _targetTransform;
+
+        public Transform TrackingTarget { get => transform; set => _targetTransform = value; }
 
         void Awake()
         {
@@ -23,16 +25,16 @@ namespace Assets.Scripts.CameraScripts
 
         void LateUpdate()
         {
-            if (_cameraTargetTransform == null)
+            if (_targetTransform == null)
             {
-                Debug.LogWarning("Camera traget is null", _cameraTargetTransform);
+                Debug.LogWarning("Camera traget is null", _targetTransform);
                 return;
             }
 
             transform.position = _offSet + new Vector3(
-                _cameraTargetTransform.position.x,
-                _cameraTargetTransform.position.y,
-                _cameraTargetTransform.position.z);
+                _targetTransform.position.x,
+                _targetTransform.position.y,
+                _targetTransform.position.z);
         }
     }
 }

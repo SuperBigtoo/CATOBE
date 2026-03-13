@@ -20,7 +20,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding.Systems
             foreach (var (
                 pathSyncId,
                 pathParams,
-                entity) 
+                entity)
                 in SystemAPI.Query<
                     RefRO<PathSyncDataId>,
                     RefRW<PathfindingParams>>()
@@ -48,6 +48,8 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding.Systems
 
             ecb.Playback(EntityManager);
             ecb.Dispose();
+
+            //Debug.Log("PathRequestSystem: Updated pathfinding requests from bridge to ECS entities.");
         }
     }
 }

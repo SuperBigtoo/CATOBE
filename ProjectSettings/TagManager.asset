@@ -10,6 +10,10 @@ TagManager:
   - CameraTarget
   - SoundObject
   - Tilemap
+  - TilemapNode
+  - GridBase
+  - Initiator
+  - GameInitiator
   layers:
   - Default
   - TransparentFX
