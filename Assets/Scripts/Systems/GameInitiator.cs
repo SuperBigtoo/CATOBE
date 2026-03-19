@@ -1,14 +1,17 @@
 ﻿using Assets.Scripts.CameraScripts;
 using Assets.Scripts.Entities.Player;
 using Assets.Scripts.PathFinding.DOTS_PathFinding;
+using Assets.Scripts.ScriptableObjects;
 using Assets.Scripts.Services;
 using Assets.Scripts.Systems.Spawners;
 using Cysharp.Threading.Tasks;
 using System;
+using System.Linq;
 using System.Threading;
 using Unity.Cinemachine;
-using UnityEngine;
 using UnityEngine.SceneManagement;
+using VContainer;
+using VContainer.Unity;
 
 namespace Assets.Scripts.Systems
 {
@@ -20,104 +23,136 @@ namespace Assets.Scripts.Systems
     /// setup, tilemap and pathfinding initialization, and player and spawner management. This class should be attached
     /// to a GameObject in the initial scene to ensure all core systems are properly configured before gameplay
     /// begins.</remarks>
-    public class GameInitiator : MonoBehaviour
+    public class GameInitiator : IAsyncStartable, IDisposable
     {
-        [Header("Camera References")]
+        // Game Configuration reference
+        private readonly GameConfigSO _gameConfig;
+        private readonly LoggerServiceConfigSO _loggerConfig;
+
+        // Logger reference for logging initialization steps and potential issues
+        private readonly ILoggerService _logger;
+
         // Camera and Cinemachine references for initialization
-        [SerializeField] private Camera _mainCamera;
-        [SerializeField] private CinemachineCamera _cinemachineCamera;
-        [SerializeField] private CameraTargetSingleton _cameraTargetSingleton;
+        private readonly CinemachineCamera _cinemachineCamera;
+        private readonly CameraTargetSingleton _cameraTargetSingleton;
 
-        [Header("Initiators & Managers")]
         // Pathfinding and tilemap initiators for setup
-        [SerializeField] private TilemapInitiator _tilemapInitiator;
-        [SerializeField] private bool _isInitializeTestTileNode = false;
-        [SerializeField] private PathfindingInitiator _pathFindingInitiator;
+        private readonly TilemapInitiator _tilemapInitiator;
+        private readonly PathfindingInitiator _pathFindingInitiator;
 
-        // Managers for spawners, players, and logging
-        [SerializeField] private SpawnerManager _spawnerManager;
-        [SerializeField] private PlayerManager _playerManager;
+        // Managers for spawners, players
+        private readonly SpawnerManager _spawnerManager;
+        private readonly PlayerManager _playerManager;
 
-        async void Start()
+        // Use the DI container to recursively inject into existing GameObjects
+        private readonly IObjectResolver _objectResolver;
+
+        [Inject]
+        // Dependencies are injected automatically by VContainer via the constructor
+        public GameInitiator(
+            GameConfigSO gameConfig,
+            LoggerServiceConfigSO loggerConfig,
+            ILoggerService logger,
+            CinemachineCamera cinemachineCamera,
+            CameraTargetSingleton cameraTargetSingleton,
+            TilemapInitiator tilemapInitiator,
+            PathfindingInitiator pathFindingInitiator,
+            SpawnerManager spawnerManager,
+            PlayerManager playerManager,
+            IObjectResolver objectResolver
+            )
         {
-            // Capture the cancellation token
-            CancellationToken token = this.GetCancellationTokenOnDestroy();
+            _gameConfig = gameConfig;
+            _loggerConfig = loggerConfig;
+            _logger = logger;
+            _cinemachineCamera = cinemachineCamera;
+            _cameraTargetSingleton = cameraTargetSingleton;
+            _tilemapInitiator = tilemapInitiator;
+            _pathFindingInitiator = pathFindingInitiator;
+            _spawnerManager = spawnerManager;
+            _playerManager = playerManager;
+            _objectResolver = objectResolver;
 
-            BindObjects();
-
-            try
-            {
-                await SceneManager.LoadSceneAsync("Battleground_Level", LoadSceneMode.Additive).ToUniTask(cancellationToken: token);
-                LoggerManager.Instance.LoggerEnvironment.Log("Scene loaded successfully. Starting game initialization.", this);
-
-                await InitializeObjects(token);
-                LoggerManager.Instance.LoggerEnvironment.Log("Objects initialized successfully. Creating game objects.", this);
-
-                await CreateObjects(token);
-                LoggerManager.Instance.LoggerEnvironment.Log("Game objects created successfully. Preparing game.", this);
-
-                await PrepareGame(token);
-                LoggerManager.Instance.LoggerEnvironment.Log("Game prepared successfully. Beginning game.", this);
-
-                await BeginGame(token);
-            }
-            catch (OperationCanceledException)
-            {
-                Debug.LogWarning("Game initialization was cancelled.", this);
-            }
-            catch (Exception ex)
-            {
-                Debug.LogError($"Game initialization failed: {ex.Message}", this);
-            }
+            // Ensure the camera target is inactive at the start to prevent any unintended tracking before initialization is complete
+            _cameraTargetSingleton.gameObject.SetActive(false);
         }
 
-        void OnDisable()
+        // The CancellationToken provided by VContainer for async operations
+        // and automatically cancelled when the scope is disposed
+        public async UniTask StartAsync(CancellationToken cancellation)
+        {
+            await SceneManager.LoadSceneAsync("Battleground_Level", LoadSceneMode.Additive).WithCancellation(cancellation);
+            _logger.Log(LoggerType.Environment, "Scene loaded successfully. Starting game initialization.", ToString());
+
+            await InitializeObjects(cancellation);
+
+            await CreateObjects(cancellation);
+
+            await PrepareGame(cancellation);
+
+            await BeginGame(cancellation);
+        }
+
+        public void Dispose()
         {
             _playerManager?.DisableGameInputReader();
         }
 
-        private void BindObjects()
+        private async UniTask InitializeObjects(CancellationToken cancellation)
         {
-            _mainCamera = Instantiate(_mainCamera);
-            _cinemachineCamera = Instantiate(_cinemachineCamera);
-            _tilemapInitiator = Instantiate(_tilemapInitiator);
-            _pathFindingInitiator = Instantiate(_pathFindingInitiator);
-            _spawnerManager = Instantiate(_spawnerManager);
-            _playerManager = Instantiate(_playerManager);
-        }
+            await UniTask.Yield(PlayerLoopTiming.Update, cancellation);
 
-        private async UniTask InitializeObjects(CancellationToken token)
-        {
-            await UniTask.Yield(PlayerLoopTiming.Update, cancellationToken: token);
-
-            _tilemapInitiator.Initialize(_isInitializeTestTileNode);
+            _tilemapInitiator.Initialize(_gameConfig.IsInitializeTestTileNode);
             _pathFindingInitiator.Initialize();
             _playerManager.EnableGameInputReader();
+
+            _logger.Log(LoggerType.Environment, "Objects initialized successfully. Creating game objects.", ToString());
         }
 
-        private UniTask CreateObjects(CancellationToken token)
+        private async UniTask CreateObjects(CancellationToken cancellation)
         {
+            await UniTask.Yield(PlayerLoopTiming.Update, cancellation);
+
             _playerManager.InitializePlayer();
             _spawnerManager.InitializeSpawners();
 
-            return UniTask.CompletedTask;
+            _logger.Log(LoggerType.Environment, "Game objects created successfully. Preparing game.", ToString());
         }
 
-        private UniTask PrepareGame(CancellationToken token)
+        private async UniTask PrepareGame(CancellationToken cancellation)
         {
-            _cameraTargetSingleton = Instantiate(_cameraTargetSingleton);
+            await UniTask.Yield(PlayerLoopTiming.Update, cancellation);
+
+            // Set the camera target to the player's transform to ensure the camera follows the player character during gameplay
             _cameraTargetSingleton.TrackingTarget = _playerManager.PlayerCharacter.transform;
             _cinemachineCamera.Target.TrackingTarget = _cameraTargetSingleton.TrackingTarget;
+            _cameraTargetSingleton.gameObject.SetActive(true);
 
-            return UniTask.CompletedTask;
+            _logger.Log(LoggerType.Environment, "Game prepared successfully. Beginning game.", ToString());
         }
 
-        private async UniTask BeginGame(CancellationToken token)
+        private async UniTask BeginGame(CancellationToken cancellation)
         {
-            await UniTask.Yield(PlayerLoopTiming.Update, cancellationToken: token);
-
             // Additional game start logic can be added here if needed
-            LoggerManager.Instance.LoggerEnvironment.Log("Game initialization complete. Starting the game.", this);
+
+            // Activate the loaded scene to ensure all objects are active and ready for gameplay
+            Scene battlegroundScene = SceneManager.GetSceneByName("Battleground_Level");
+
+            foreach (var rootObject in battlegroundScene.GetRootGameObjects())
+            {
+                // Let VContainer locate and construct all properties natively before executing unity messages.
+                _objectResolver.InjectGameObject(rootObject);
+                rootObject.SetActive(true);
+            }
+
+            _logger.Log(LoggerType.Environment, "Game initialization complete. Starting the game.", ToString());
+
+            await UniTask.CompletedTask;
+        }
+
+        public static new string ToString()
+        {
+            return $"{nameof(GameInitiator)}";
         }
     }
 }

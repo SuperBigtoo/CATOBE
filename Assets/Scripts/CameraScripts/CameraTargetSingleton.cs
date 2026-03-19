@@ -4,24 +4,10 @@ namespace Assets.Scripts.CameraScripts
 {
     public class CameraTargetSingleton : MonoBehaviour
     {
-        public static CameraTargetSingleton Instance { get; private set; }
-
         [SerializeField] private Vector3 _offSet;
         [SerializeField] private Transform _targetTransform;
 
         public Transform TrackingTarget { get => transform; set => _targetTransform = value; }
-
-        void Awake()
-        {
-            if (Instance != null && Instance != this)
-            {
-                Debug.LogWarning("Multiple instances of CameraTargetSingleton detected. Destroying the new instance.", Instance);
-                Destroy(gameObject);
-                return;
-            }
-
-            Instance = this;
-        }
 
         void LateUpdate()
         {

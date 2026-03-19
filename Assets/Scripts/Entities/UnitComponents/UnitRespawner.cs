@@ -2,6 +2,7 @@
 using Assets.Scripts.Services;
 using Assets.Scripts.Systems.Spawners;
 using UnityEngine;
+using VContainer;
 
 namespace Assets.Scripts.Entities.UnitComponents
 {
@@ -20,9 +21,20 @@ namespace Assets.Scripts.Entities.UnitComponents
         [field: SerializeField, ReadOnly]
         public string SpawnerId { get; set; }
 
+        // DI logger reference
+        private ILoggerService _logger;
+        private SpawnerManager _spawnerManager;
+
         void Awake()
         {
             e_Character = GetComponent<CharacterBase>();
+        }
+
+        [Inject]
+        public void Construct(ILoggerService logger, SpawnerManager spawnerManager)
+        {
+            _logger = logger;
+            _spawnerManager = spawnerManager;
         }
 
         public void SetSpawner(IObjectSpawner<CharacterBase> objectSpawner)
@@ -34,8 +46,8 @@ namespace Assets.Scripts.Entities.UnitComponents
         {
             if (_objectSpawner == null)
             {
-                LoggerManager.Instance.LoggerWarning.Log($"UnitRespawner on {gameObject.name} does not have a spawner reference. Adding to waitlistmob in SpawnerManager.", this);
-                SpawnerManager.Instance.AddToWaitlist(e_Character);
+                _logger.Log(LoggerType.UnitRespawner, $"UnitRespawner on {gameObject.name} does not have a spawner reference. Adding to waitlistmob in SpawnerManager.", this);
+                _spawnerManager.AddToWaitlist(e_Character);
                 return;
             }
 

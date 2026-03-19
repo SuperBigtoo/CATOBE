@@ -1,15 +1,14 @@
-using Assets.Scripts.AudioScripts;
 using Assets.Scripts.Entities.Player;
 using Assets.Scripts.Entities.UnitComponents;
 using Assets.Scripts.Services;
 using UnityEngine;
+using VContainer;
 
 namespace Assets.Scripts.Entities.HostileMob
 {
     public class Slime : CharacterBase, IDamageable
     {
         [Header("Slime Setting")]
-
         // Pathfindinr component
         [Header("Pathfinder Component")]
         [SerializeField] private UnitPathfinder _unitPathfinder;
@@ -22,6 +21,10 @@ namespace Assets.Scripts.Entities.HostileMob
         [Header("Attacker Component")]
         [SerializeField] private UnitAttacker _unitAttacker;
 
+        // DI references
+        private ILoggerService _logger;
+        private PlayerManager _playerManager;
+
         // Awake is called when the script instance is being loaded before any Start functions
         protected override void Awake()
         {
@@ -31,6 +34,14 @@ namespace Assets.Scripts.Entities.HostileMob
             _unitPathfinder = GetComponent<UnitPathfinder>();
             _unitRespawner = GetComponent<UnitRespawner>();
             _unitAttacker = GetComponent<UnitAttacker>();
+        }
+
+        // VContainer will automatically call this method and provide needed Managers
+        [Inject]
+        public void Construct(ILoggerService logger, PlayerManager playerManager)
+        {
+            _logger = logger;
+            _playerManager = playerManager;
         }
 
         void OnEnable()
@@ -53,10 +64,11 @@ namespace Assets.Scripts.Entities.HostileMob
         // Update is called once per frame
         void Update()
         {
-            var player = PlayerManager.Instance.PlayerCharacter;
+            var player = _playerManager?.PlayerCharacter;
+
             if (player == null)
             {
-                LoggerManager.Instance.LoggerWarning.Log("No PlayerCharacter found in the scene.", this);
+                _logger.Log(LoggerType.Entity, "No PlayerCharacter found in the scene.", this);
                 return;
             }
 
@@ -71,7 +83,7 @@ namespace Assets.Scripts.Entities.HostileMob
 
             if (!isAllowedToMove)
                 return;
-           
+
             _unitPathfinder.CalculatePathFinding(player.CollisionCollider.bounds.center.x, player.CollisionCollider.bounds.center.y);
             _unitPathfinder.CopyPathIfReady();
         }

@@ -23,8 +23,6 @@ namespace Assets.Scripts.Systems
         private readonly string _prefix = "GameGlobalsSystem";
         private readonly string _hexColor = "#FF00FF"; // Magenta
 
-        private GameInitiator _gameInitiator;
-
         private TaskHandler _taskCleanupHandler;
 
         protected override void OnCreate()
@@ -41,8 +39,6 @@ namespace Assets.Scripts.Systems
         protected override void OnStartRunning()
         {
             Log("GameGlobalsSystem started running.", nameof(OnStartRunning));
-
-            _gameInitiator = GameObject.FindWithTag("GameInitiator").GetComponent<GameInitiator>();
         }
 
         protected override void OnUpdate() { }

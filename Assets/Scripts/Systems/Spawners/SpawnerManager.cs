@@ -2,16 +2,12 @@
 using Assets.Scripts.Services;
 using System.Collections.Generic;
 using UnityEngine;
-using Logger = Assets.Scripts.Services.Logger;
+using VContainer;
 
 namespace Assets.Scripts.Systems.Spawners
 {
-    [RequireComponent(typeof(Logger))]
     public class SpawnerManager : MonoBehaviour
     {
-        [SerializeField, Header("Debugging")]
-        private Logger _logger;
-
         [SerializeField]
         private List<MobSpawner> _mobSpawnerList = new();
         public List<MobSpawner> MobSpawnerList { get => _mobSpawnerList; private set => _mobSpawnerList = value; }
@@ -23,22 +19,29 @@ namespace Assets.Scripts.Systems.Spawners
         // Fast O(1) lookup set kept in sync with the serialized list
         private HashSet<CharacterBase> _waitlistSet = new();
 
-        public static SpawnerManager Instance { get; private set; }
+        // DI logger reference
+        private ILoggerService _logger;
 
         void Awake()
         {
-            if (Instance != null && Instance != this)
-            {
-                Debug.LogWarning("Multiple SpawnerManager instances detected. Destroying duplicate.");
-                Destroy(gameObject);
-                return;
-            }
-            Instance = this;
-
-            _logger = GetComponent<Logger>();
-
             // Sync the HashSet with any editor-assigned entries
             _waitlistSet = new HashSet<CharacterBase>(_waitlistMobs);
+        }
+
+        [Inject]
+        public void Construct(ILoggerService logger, IObjectResolver resolver)
+        {
+            _logger = logger;
+
+            // Ensure all mob spawners get their dependencies injected 
+            // since they weren't explicitly registered in the scope.
+            foreach (var spawner in _mobSpawnerList)
+            {
+                if (spawner != null)
+                {
+                    resolver.Inject(spawner);
+                }
+            }
         }
 
         public void InitializeSpawners()
@@ -47,7 +50,7 @@ namespace Assets.Scripts.Systems.Spawners
             {
                 spawner.Initialize();
             }
-            _logger.Log("All spawners initialized.", this);
+            _logger.Log(LoggerType.System, "All spawners initialized.", context: this);
         }
 
         public bool IsInWaitlist(CharacterBase mob)

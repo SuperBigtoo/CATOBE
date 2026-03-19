@@ -1,4 +1,5 @@
-﻿using Assets.Scripts.Systems.TaskSetupCleanup.Tasks;
+﻿using Assets.Scripts.PathFinding.DOTS_PathFinding;
+using Assets.Scripts.Systems.TaskSetupCleanup.Tasks;
 
 namespace Assets.Scripts.Systems.TaskSetupCleanup.TaskHandlers
 {
@@ -6,11 +7,18 @@ namespace Assets.Scripts.Systems.TaskSetupCleanup.TaskHandlers
     {
         private ITask _pathFindingSetupTask;
 
+        private TilemapInitiator _tilemapInitiator;
+
+        public PathfindingSetupHandler(TilemapInitiator tilemapInitiator)
+        {
+            _tilemapInitiator = tilemapInitiator;
+        }
+
         public override void Handle()
         {
             // Initialize the pathfinding setup tasks
             _pathFindingSetupTask = new TaskRoot();
-            _pathFindingSetupTask.SetNext(new CreateTilemapBlobAssetTask());
+            _pathFindingSetupTask.SetNext(new CreateTilemapBlobAssetTask(_tilemapInitiator));
             _pathFindingSetupTask.SetNext(new InitializePathSyncDataTask());
             _pathFindingSetupTask.Execute();
 

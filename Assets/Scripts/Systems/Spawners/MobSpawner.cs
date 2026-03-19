@@ -5,6 +5,8 @@ using Assets.Scripts.Services;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Pool;
+using VContainer;
+using VContainer.Unity;
 
 namespace Assets.Scripts.Systems.Spawners
 {
@@ -20,6 +22,12 @@ namespace Assets.Scripts.Systems.Spawners
         private int _currentSpawnIndex = 0;
         private ObjectPool<CharacterBase> _pool;
         private HashSet<GameObject> _registryObjects; // The Registry: Only objects in this list are allowed back in
+
+        // The DI Container
+        private IObjectResolver _objectResolver;
+
+        // Logger for debugging and warnings
+        private ILoggerService _logger;
 
         void Awake()
         {
@@ -38,10 +46,14 @@ namespace Assets.Scripts.Systems.Spawners
             );
         }
 
-        void Start()
+        [Inject]
+        public void Construct(IObjectResolver objectResolver, ILoggerService logger)
         {
-            //Initialize();
+            _objectResolver = objectResolver;
+            _logger = logger;
         }
+
+        void Start() { }
 
         void OnDisable()
         {
@@ -54,7 +66,7 @@ namespace Assets.Scripts.Systems.Spawners
         {
             if (_currentSpawnIndex >= _mobSpawnDataList.Count)
             {
-                LoggerManager.Instance.LoggerWarning.Log("All mobs have been spawned from the spawning table.", this);
+                _logger.LogWarning(LoggerType.System, "All mobs have been spawned from the spawning table.", this);
                 return null;
             }
 
@@ -62,7 +74,7 @@ namespace Assets.Scripts.Systems.Spawners
             var mobData = _mobSpawnDataList.GetMobSpawnData(_currentSpawnIndex);
 
             // Create a new instance of the Slime prefab
-            var entity = Instantiate(mobData.MobPrefab, mobData.SpawnPosition, Quaternion.identity);
+            var entity = _objectResolver.Instantiate(mobData.MobPrefab, mobData.SpawnPosition, Quaternion.identity);
 
             if (entity.TryGetComponent<UnitRespawner>(out var unitRespawner))
             {
@@ -82,7 +94,7 @@ namespace Assets.Scripts.Systems.Spawners
         {
             if (obj == null)
             {
-                LoggerManager.Instance.LoggerWarning.Log("Attempted to get a null object from the pool.", this);
+                _logger.LogWarning(LoggerType.System, "Attempted to get a null object from the pool.", this);
                 return;
             }
 
@@ -107,7 +119,7 @@ namespace Assets.Scripts.Systems.Spawners
         {
             if (obj == null)
             {
-                LoggerManager.Instance.LoggerWarning.Log("Attempted to destroy a null object from the pool.", this);
+                _logger.LogWarning(LoggerType.System, "Attempted to destroy a null object from the pool.", this);
                 return;
             }
 
@@ -141,7 +153,7 @@ namespace Assets.Scripts.Systems.Spawners
             else
             {
                 // Attempting to release an object not managed by this spawner
-                LoggerManager.Instance.LoggerWarning.Log("Attempted to release an object not managed by this spawner.", this);
+                _logger.LogWarning(LoggerType.System, "Attempted to release an object not managed by this spawner.", this);
                 obj.gameObject.SetActive(false);
             }
         }

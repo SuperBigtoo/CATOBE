@@ -1,7 +1,9 @@
 using Assets.Scripts.Entities.UnitComponents;
+using Assets.Scripts.Services;
 using Assets.Scripts.Systems;
 using Assets.Scripts.Systems.Spawners;
 using UnityEngine;
+using VContainer;
 
 namespace Assets.Scripts.Entities.Player
 {
@@ -16,15 +18,27 @@ namespace Assets.Scripts.Entities.Player
         private GameInputReaderSO _inputReader;
         private Vector2 _moveInput = Vector2.zero;
 
+        // DI references
+        private ILoggerService _logger;
+        private PlayerManager _playerManager;
+        private SpawnerManager _spawnerManager;
+
         protected override void Awake()
         {
             base.Awake();
 
             DontDestroyOnLoad(this);
+        }
 
-            PlayerManager.Instance.RegisterPlayer(this);
+        [Inject]
+        public void Construct(ILoggerService logger, PlayerManager playerManager, SpawnerManager spawnerManager)
+        {
+            _logger = logger;
+            _playerManager = playerManager;
+            _spawnerManager = spawnerManager;
 
-            _inputReader = PlayerManager.Instance.InputReader;
+            _playerManager.RegisterPlayer(this);
+            _inputReader = _playerManager.InputReader;
         }
 
         void OnEnable()
@@ -32,16 +46,10 @@ namespace Assets.Scripts.Entities.Player
             SubscribeGameInputEvent();
         }
 
-        // Called once after OnApplicationQuit() but before OnDestroy()
-        void OnDisable()
-        {
-            UnsubscribeGameInputEvent();
-        }
-
         // Start is called once before the first execution of Update after the MonoBehaviour is created
         void Start()
         {
-            //_inputReader.EnableInput();
+            //SubscribeGameInputEvent();
         }
 
         // Update is called once per frame
@@ -52,7 +60,7 @@ namespace Assets.Scripts.Entities.Player
             // Temporary testing code to spawn a slime when space is pressed
             if (Input.GetKeyDown(KeyCode.Space))
             {
-                SpawnerManager.Instance.MobSpawnerList[0].Get();
+                _spawnerManager.MobSpawnerList[0].Get();
             }
         }
 
@@ -60,6 +68,12 @@ namespace Assets.Scripts.Entities.Player
         void FixedUpdate()
         {
             UpdateMovement();
+        }
+
+        // Called once after OnApplicationQuit() but before OnDestroy()
+        void OnDisable()
+        {
+            UnsubscribeGameInputEvent();
         }
 
         #region Update Methods
@@ -92,6 +106,8 @@ namespace Assets.Scripts.Entities.Player
         #region Game Input Event Subscription
         private void SubscribeGameInputEvent()
         {
+            if (_inputReader == null) return;
+
             _inputReader.OnMoveEvent += OnMove;
             _inputReader.OnAttackEvent += OnAttack;
             _inputReader.OntargetSelectEvent += OnTargetSelect;
@@ -99,6 +115,8 @@ namespace Assets.Scripts.Entities.Player
 
         private void UnsubscribeGameInputEvent()
         {
+            if (_inputReader == null) return;
+
             _inputReader.OnMoveEvent -= OnMove;
             _inputReader.OnAttackEvent -= OnAttack;
             _inputReader.OntargetSelectEvent -= OnTargetSelect;
@@ -121,7 +139,7 @@ namespace Assets.Scripts.Entities.Player
 
         private void OnTargetSelect()
         {
-            PlayerManager.Instance.TrySelectTargetEntity();
+            _playerManager.TrySelectTargetEntity();
         }
         #endregion
 

@@ -3,6 +3,7 @@ using Assets.Scripts.PropertyDrawers;
 using Assets.Scripts.Services;
 using System.Collections;
 using UnityEngine;
+using VContainer;
 
 namespace Assets.Scripts.Entities.UnitComponents
 {
@@ -13,9 +14,9 @@ namespace Assets.Scripts.Entities.UnitComponents
         private Animator _entityAnimator;
 
         [Header("Attacker")]
-        [SerializeField] private CircleCollider2D _attackRangeCollider;        
+        [SerializeField] private CircleCollider2D _attackRangeCollider;
         [SerializeField] private LayerMask _targetLayerMask;
-        [SerializeField, ReadOnly] private bool _isAttacking = false; 
+        [SerializeField, ReadOnly] private bool _isAttacking = false;
         private WaitForSeconds _attackDelayWait;
 
         [Header("Normal Attack")]
@@ -25,6 +26,9 @@ namespace Assets.Scripts.Entities.UnitComponents
         [SerializeField] private float _attackDelayTime = 0f;
         [SerializeField] private float _attackCooldownInterval = 0f;
 
+        // DI logger reference
+        private ILoggerService _logger;
+
         void Awake()
         {
             _entityAnimator = GetComponent<Animator>();
@@ -32,6 +36,12 @@ namespace Assets.Scripts.Entities.UnitComponents
 
             // Cache the WaitForSeconds object
             _attackDelayWait = new WaitForSeconds(_attackDelayTime);
+        }
+
+        [Inject]
+        public void Construct(ILoggerService logger)
+        {
+            _logger = logger;
         }
 
         public CircleCollider2D AttackRangeCollider
@@ -77,7 +87,7 @@ namespace Assets.Scripts.Entities.UnitComponents
                     // Check if the hit collider is the entity's hitbox
                     if (hitCollider == entity.HitBoxCollider)
                     {
-                        LoggerManager.Instance.LoggerUnitAttacker.Log($"{gameObject.name} attack hit: {entity.EntityName}", this);
+                        _logger.Log(LoggerType.UnitAttacker, $"{gameObject.name} attack hit: {entity.EntityName}", this);
                         CalculateDamageTo(entity);
                     }
                 }
@@ -89,7 +99,7 @@ namespace Assets.Scripts.Entities.UnitComponents
 
         public void CalculateDamageTo(EntityBase target)
         {
-            LoggerManager.Instance.LoggerUnitAttacker.Log($"{gameObject.name} applies damage to {target.EntityName}", this);
+            _logger.Log(LoggerType.UnitAttacker, $"{gameObject.name} applies damage to {target.EntityName}", this);
 
             // Check if the target implements IDamageable and apply damage
             if (target is IDamageable damageableTarget)

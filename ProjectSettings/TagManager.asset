@@ -13,7 +13,7 @@ TagManager:
   - TilemapNode
   - GridBase
   - Initiator
-  - GameInitiator
+  - GameLifetimeScope
   layers:
   - Default
   - TransparentFX

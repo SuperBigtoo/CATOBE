@@ -1,5 +1,4 @@
-﻿using Assets.Scripts.Services;
-using Unity.Collections;
+﻿using Unity.Collections;
 using Unity.Mathematics;
 using UnityEngine;
 
@@ -54,7 +53,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
         }
 
         /// <summary>
-        /// Initializes the PathSyncDataBridge with the current entity count
+        /// Initializes the PathSyncDataBridge with the current entity count, Being called in InitializePathSyncDataTask.Execute()
         /// </summary>
         public void Initialze()
         {
@@ -67,7 +66,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
                 _pathRequestDataList.Add(new PathRequestData());
             }
 
-            LoggerManager.Instance.LoggerSystem.Log($"PathSyncDataBridge initialized with {_entityCount} entities.", nameof(PathSyncDataBridge));
+            Debug.Log($"PathSyncDataBridge initialized with {_entityCount} entities.");
         }
 
         /// <summary>
@@ -89,7 +88,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
             if (_pathRequestDataList.IsCreated)
                 _pathRequestDataList.Dispose();
 
-            LoggerManager.Instance.LoggerSystem.Log("PathSyncDataBridge cleared and disposed.", nameof(PathSyncDataBridge));
+            Debug.Log("PathSyncDataBridge cleared and disposed.");
         }
 
         /// <summary>

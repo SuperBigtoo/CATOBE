@@ -64,7 +64,8 @@ PrefabInstance:
       propertyPath: '_mobSpawnerList.Array.data[0]'
       value: 
       objectReference: {fileID: 1305887791220942125}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 2172247802013309796, guid: 24679e307e81be344a364a36bf9a38f2, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents:

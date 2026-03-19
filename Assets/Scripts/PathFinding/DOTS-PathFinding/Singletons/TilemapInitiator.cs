@@ -2,6 +2,7 @@ using Assets.Scripts.Services;
 using Unity.Mathematics;
 using UnityEngine;
 using UnityEngine.Tilemaps;
+using VContainer;
 
 namespace Assets.Scripts.PathFinding.DOTS_PathFinding
 {
@@ -36,11 +37,13 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
                 NODE_OPEN, NODE_OPEN, NODE_OPEN, NODE_OPEN, NODE_OPEN,
             };
 
-        public static TilemapInitiator Instance { get; private set; }
+        // DI logger reference
+        private ILoggerService _logger;
 
-        void Awake()
+        [Inject]
+        public void Construct(ILoggerService logger)
         {
-            Instance = this;
+            _logger = logger;
         }
 
         public void Initialize(bool isInitializeTestTileNode)
@@ -50,27 +53,27 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
 
             if (_gridLayout == null)
             {
-                Debug.LogError("GridLayout component not found on GameObject with tag 'GridBase'. Please ensure it is set up correctly.");
+                _logger.LogError(LoggerType.System, "GridLayout component not found on GameObject with tag 'GridBase'. Please ensure it is set up correctly.", this);
             }
 
             if (_nodeGound == null)
             {
-                Debug.LogError("Tilemap component not found on GameObject with tag 'TilemapNode'. Please ensure it is set up correctly.");
+                _logger.LogError(LoggerType.System, "Tilemap component not found on GameObject with tag 'TilemapNode'. Please ensure it is set up correctly.", this);
             }
 
             if (_blockTile == null)
             {
-                Debug.LogError("_blockTile is not assigned in the TilemapInitiator inspector.");
+                _logger.LogError(LoggerType.System, "_blockTile is not assigned in the TilemapInitiator inspector.", this);
             }
 
             if (_openTile == null)
             {
-                Debug.LogError("_openTile is not assigned in the TilemapInitiator inspector.");
+                _logger.LogError(LoggerType.System, "_openTile is not assigned in the TilemapInitiator inspector.", this);
             }
 
             if (_allowableTile == null)
             {
-                Debug.LogError("_allowableTile is not assigned in the TilemapInitiator inspector.");
+                _logger.LogError(LoggerType.System, "_allowableTile is not assigned in the TilemapInitiator inspector.", this);
             }
 
             if (isInitializeTestTileNode)
@@ -78,8 +81,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
             else
                 InitializeTileNodes();
 
-            LoggerManager.Instance.LoggerSystem.Log(
-                $"TilemapSingleton Initialized. Origin: {OriginPosition}, Size: {GridSize.x}x{GridSize.y}, Total Nodes: {TileNodes.Length}", this);
+            _logger.Log(LoggerType.System, $"TilemapSingleton Initialized. Origin: {OriginPosition}, Size: {GridSize.x}x{GridSize.y}, Total Nodes: {TileNodes.Length}", this);
         }
 
         private void InitializeTileNodes()

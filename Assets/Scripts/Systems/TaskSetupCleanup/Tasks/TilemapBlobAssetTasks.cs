@@ -3,12 +3,18 @@ using Assets.Scripts.Services;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
-using UnityEngine;
 
 namespace Assets.Scripts.Systems.TaskSetupCleanup.Tasks
 {
     public class CreateTilemapBlobAssetTask : TaskRoot
     {
+        private readonly TilemapInitiator _tilemapInitiator;
+
+        public CreateTilemapBlobAssetTask(TilemapInitiator tilemapInitiator)
+        {
+            _tilemapInitiator = tilemapInitiator;
+        }
+
         public override void Execute()
         {
             // Create Tilemap Blob Asset Reference Singleton
@@ -20,7 +26,7 @@ namespace Assets.Scripts.Systems.TaskSetupCleanup.Tasks
 
         private void CreatingTilemapBlobAssetReference()
         {
-            var tilemapSingleton = TilemapInitiator.Instance;
+            var tilemapSingleton = _tilemapInitiator;
             var originPosition = tilemapSingleton.OriginPosition;
             var gridSize = tilemapSingleton.GridSize;
             var tileNodes = tilemapSingleton.TileNodes;
