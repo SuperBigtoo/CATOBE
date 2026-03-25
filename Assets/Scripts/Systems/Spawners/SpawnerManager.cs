@@ -50,7 +50,7 @@ namespace Assets.Scripts.Systems.Spawners
             {
                 spawner.Initialize();
             }
-            _logger.Log(LoggerType.System, "All spawners initialized.", context: this);
+            _logger.Log(LoggerType.System, "All spawners initialized.", this);
         }
 
         public bool IsInWaitlist(CharacterBase mob)

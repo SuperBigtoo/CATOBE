@@ -76,7 +76,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
                 _pathRequestDataList.Add(new PathRequestData());
             }
 
-            _logger.Log(LoggerType.System, $"PathSyncDataBridge initialized with {_entityCount} entities.", nameof(PathSyncDataBridge));
+            _logger.Log(LoggerType.Environment, $"PathSyncDataBridge initialized with {_entityCount} entities.", nameof(PathSyncDataBridge));
         }
 
         /// <summary>
@@ -84,7 +84,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
         /// </summary>
         public void Clear()
         {
-            int disposedCount = _pathSyncDataList.Length;
+            int disposedCount = _entityCount;
 
             _entityCount = 0;
             // Clear and dispose sub NativeArray in each PathSyncData
@@ -100,7 +100,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
             if (_pathRequestDataList.IsCreated)
                 _pathRequestDataList.Dispose();
 
-            _logger.Log(LoggerType.System, $"PathSyncDataBridge cleared and disposed {disposedCount} entities.", nameof(PathSyncDataBridge));
+            _logger.Log(LoggerType.Environment, $"PathSyncDataBridge cleared and disposed {disposedCount} entities.", nameof(PathSyncDataBridge));
         }
 
         /// <summary>

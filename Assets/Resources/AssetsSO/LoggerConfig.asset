@@ -12,6 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7492ea57475c8fe44a686d7bb61f2199, type: 3}
   m_Name: LoggerConfig
   m_EditorClassIdentifier: Assembly-CSharp::Assets.Scripts.ScriptableObjects.LoggerServiceConfigSO
+  EnableGameManagerDebugLogs: 1
+  GameManagerLoggerColor: {r: 1, g: 0, b: 1, a: 1}
   EnableSystemDebugLogs: 1
   SystemLoggerColor: {r: 1, g: 0.53494525, b: 0, a: 1}
   EnableEnvironmentDebugLogs: 1

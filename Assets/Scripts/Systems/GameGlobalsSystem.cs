@@ -21,7 +21,7 @@ namespace Assets.Scripts.Systems
         // Logger settings for GameGlobalsSystem only
         private readonly bool _enabledLogs = true;
         private readonly string _prefix = "GameGlobalsSystem";
-        private readonly string _hexColor = "#FF00FF"; // Magenta
+        private readonly string _hexColor = "#7FFFD4"; // Aquamarine color for logs
 
         private TaskHandler _taskCleanupHandler;
 

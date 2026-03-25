@@ -57,19 +57,19 @@ namespace Assets.Scripts.Systems.Spawners
         void Initialize();
 
         /// <summary>
-        /// Retrieves the current state of the resource.
+        /// Attempts to retrieve an object from the pool.
         /// </summary>
-        /// <remarks>This method does not return any value and is intended to be called to refresh or
-        /// update the state of the resource. Ensure that the resource is properly initialized before calling this
-        /// method.</remarks>
-        void Get();
+        /// <returns>true if an object was successfully retrieved from the pool; otherwise, false.</returns>
+        bool Get();
 
         /// <summary>
-        /// Releases the specified object, making it available for reuse or disposal as appropriate.
+        /// Releases the specified object back to the pool for reuse.
         /// </summary>
-        /// <remarks>Use this method to explicitly release objects when manual resource management is
-        /// required, such as when working with object pools or custom resource lifecycles.</remarks>
-        /// <param name="obj">The object to release. This parameter cannot be null and must be a valid instance of type T.</param>
-        void Release(T obj);
+        /// <remarks>If the object cannot be returned to the pool (for example, if it does not belong to
+        /// the pool or the pool is full), the method returns false. The caller should not use the object after it has
+        /// been released.</remarks>
+        /// <param name="obj">The object to release to the pool. Must not be null.</param>
+        /// <returns>true if the object was successfully released to the pool; otherwise, false.</returns>
+        bool Release(T obj);
     }
 }

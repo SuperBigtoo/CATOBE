@@ -6,6 +6,10 @@ namespace Assets.Scripts.ScriptableObjects
     public class LoggerServiceConfigSO : ScriptableObject
     {
         [Header("Logging Settings"), Tooltip("If false, normal logs will be ignored (Warnings and Errors will still show).")]
+        [Header("Game Manager Logs Settings")]
+        public bool EnableGameManagerDebugLogs = true;
+        public Color GameManagerLoggerColor;
+
         [Header("System Logs Settings")]
         public bool EnableSystemDebugLogs = true;
         public Color SystemLoggerColor;

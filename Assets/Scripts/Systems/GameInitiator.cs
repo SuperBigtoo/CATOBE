@@ -86,7 +86,7 @@ namespace Assets.Scripts.Systems
         public async UniTask StartAsync(CancellationToken cancellation)
         {
             await SceneManager.LoadSceneAsync(_sceneName, LoadSceneMode.Additive).WithCancellation(cancellation);
-            _logger.Log(LoggerType.Environment, "Scene loaded successfully. Starting game initialization.", ToString());
+            _logger.Log(LoggerType.GameManager, "Scene loaded successfully. Starting game initialization.", ToString());
 
             // Initialize core systems and managers in the correct order to ensure all dependencies are properly set up before gameplay begins
             await InitializeObjects(cancellation);
@@ -110,7 +110,7 @@ namespace Assets.Scripts.Systems
         private async UniTask InitializeObjects(CancellationToken cancellation)
         {
             // Initialize core systems and managers in the correct order to ensure all dependencies are properly set up before gameplay begins
-            await UniTask.Yield(PlayerLoopTiming.PreUpdate, cancellation);
+            //
 
             // Inject dependencies into None-GameObject classes like PathSyncDataBridge to ensure they have access to required services and configurations
             _objectResolver.Inject(PathSyncDataBridge.Instance);
@@ -118,23 +118,26 @@ namespace Assets.Scripts.Systems
             // Initialize the tilemap system first to ensure that any subsequent systems that rely on tilemap data (like pathfinding) have access to it during their initialization
             _tilemapInitiator.Initialize(_gameConfig.IsInitializeTestTileNode);
 
-            // Inject dependencies into all GameObjects in the loaded scene to ensure they are properly configured before any Unity messages (like Start or Awake) are called
+            // Inject dependencies into all GameObjects in the loaded scene to ensure they are properly configured before any Unity messages (like OnEnable or Start) are called
             InjectDependencyInScenceObjects();
+
+            await UniTask.Yield(PlayerLoopTiming.PreUpdate, cancellation);
 
             // Initialize the pathfinding system after the tilemap is set up to ensure it has access to the necessary tilemap data for path calculations
             _pathFindingInitiator.Initialize();
 
-            _logger.Log(LoggerType.Environment, "Objects initialized successfully. Creating game objects.", ToString());
+            _logger.Log(LoggerType.GameManager, "Objects initialized successfully. Creating game objects.", ToString());
         }
 
-        private async UniTask CreateObjects(CancellationToken cancellation)
+        private UniTask CreateObjects(CancellationToken cancellation)
         {
-            await UniTask.Yield(PlayerLoopTiming.PreUpdate, cancellation);
+            //await UniTask.Yield(PlayerLoopTiming.PreUpdate, cancellation);
 
             _playerManager.InitializePlayer();
             _spawnerManager.InitializeSpawners();
 
-            _logger.Log(LoggerType.Environment, "Game objects created successfully. Preparing game.", ToString());
+            _logger.Log(LoggerType.GameManager, "Game objects created successfully. Preparing game.", ToString());
+            return UniTask.CompletedTask;
         }
 
         private UniTask PrepareGame(CancellationToken cancellation)
@@ -144,8 +147,7 @@ namespace Assets.Scripts.Systems
             _cinemachineCamera.Target.TrackingTarget = _cameraTargetSingleton.TrackingTarget;
             _cameraTargetSingleton.gameObject.SetActive(true);
 
-            _logger.Log(LoggerType.Environment, "Game prepared successfully. Beginning game.", ToString());
-
+            _logger.Log(LoggerType.GameManager, "Game prepared successfully. Beginning game.", ToString());
             return UniTask.CompletedTask;
         }
 
@@ -155,8 +157,7 @@ namespace Assets.Scripts.Systems
             ActivateSceneObjects();
             _playerManager.EnableGameInputReader();
 
-            _logger.Log(LoggerType.Environment, "Game initialization complete. Starting the game.", ToString());
-
+            _logger.Log(LoggerType.GameManager, "Game initialization complete. Starting the game.", ToString());
             return UniTask.CompletedTask;
         }
 

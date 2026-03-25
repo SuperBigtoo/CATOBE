@@ -66,7 +66,7 @@ namespace Assets.Scripts.Systems.Spawners
         {
             if (_currentSpawnIndex >= _mobSpawnDataList.Count)
             {
-                _logger.LogWarning(LoggerType.System, "All mobs have been spawned from the spawning table.", this);
+                _logger.LogWarning(LoggerType.Environment, "Again!! All mobs have been spawned from the spawning table.", this);
                 return null;
             }
 
@@ -94,7 +94,7 @@ namespace Assets.Scripts.Systems.Spawners
         {
             if (obj == null)
             {
-                _logger.LogWarning(LoggerType.System, "Attempted to get a null object from the pool.", this);
+                _logger.LogWarning(LoggerType.Environment, "Attempted to get a null object from the pool.", this);
                 return;
             }
 
@@ -119,7 +119,7 @@ namespace Assets.Scripts.Systems.Spawners
         {
             if (obj == null)
             {
-                _logger.LogWarning(LoggerType.System, "Attempted to destroy a null object from the pool.", this);
+                _logger.LogWarning(LoggerType.Environment, "Attempted to destroy a null object from the pool.", this);
                 return;
             }
 
@@ -138,23 +138,32 @@ namespace Assets.Scripts.Systems.Spawners
             }
         }
 
-        public void Get()
+        public bool Get()
         {
+            if (_registryObjects.Count == _currentSpawnIndex)
+            {
+                _logger.LogWarning(LoggerType.Environment, "All mobs have been spawned from the spawning table.", this);
+                return false;
+            }
+
             _pool.Get();
+            return true;
         }
 
-        public void Release(CharacterBase obj)
+        public bool Release(CharacterBase obj)
         {
             if (_registryObjects.Contains(obj.gameObject))
             {
                 _registryObjects.Remove(obj.gameObject);
                 _pool.Release(obj);
+                return true;
             }
             else
             {
                 // Attempting to release an object not managed by this spawner
-                _logger.LogWarning(LoggerType.System, "Attempted to release an object not managed by this spawner.", this);
+                _logger.LogWarning(LoggerType.Environment, "Attempted to release an object not managed by this spawner.", this);
                 obj.gameObject.SetActive(false);
+                return false;
             }
         }
     }

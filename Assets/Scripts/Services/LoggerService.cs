@@ -6,6 +6,7 @@ namespace Assets.Scripts.Services
 {
     public enum LoggerType
     {
+        GameManager,
         System,
         Environment,
         Entity,
@@ -28,6 +29,9 @@ namespace Assets.Scripts.Services
         {
             return loggerType switch
             {
+                LoggerType.GameManager => (
+                    _loggerConfig.EnableGameManagerDebugLogs,
+                    _loggerConfig.GameManagerLoggerColor),
                 LoggerType.System => (
                     _loggerConfig.EnableSystemDebugLogs,
                     _loggerConfig.SystemLoggerColor),
