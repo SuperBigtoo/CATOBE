@@ -1,6 +1,7 @@
-﻿using Unity.Collections;
+﻿using Assets.Scripts.Services;
+using Unity.Collections;
 using Unity.Mathematics;
-using UnityEngine;
+using VContainer;
 
 namespace Assets.Scripts.PathFinding.DOTS_PathFinding
 {
@@ -52,6 +53,15 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
             }
         }
 
+        // DI injected reference
+        private ILoggerService _logger;
+
+        [Inject]
+        public void Construct(ILoggerService logger)
+        {
+            _logger = logger;
+        }
+
         /// <summary>
         /// Initializes the PathSyncDataBridge with the current entity count, Being called in InitializePathSyncDataTask.Execute()
         /// </summary>
@@ -66,7 +76,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
                 _pathRequestDataList.Add(new PathRequestData());
             }
 
-            Debug.Log($"PathSyncDataBridge initialized with {_entityCount} entities.");
+            _logger.Log(LoggerType.System, $"PathSyncDataBridge initialized with {_entityCount} entities.", nameof(PathSyncDataBridge));
         }
 
         /// <summary>
@@ -74,6 +84,8 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
         /// </summary>
         public void Clear()
         {
+            int disposedCount = _pathSyncDataList.Length;
+
             _entityCount = 0;
             // Clear and dispose sub NativeArray in each PathSyncData
             for (int i = 0; i < _pathSyncDataList.Length; i++)
@@ -88,7 +100,7 @@ namespace Assets.Scripts.PathFinding.DOTS_PathFinding
             if (_pathRequestDataList.IsCreated)
                 _pathRequestDataList.Dispose();
 
-            Debug.Log("PathSyncDataBridge cleared and disposed.");
+            _logger.Log(LoggerType.System, $"PathSyncDataBridge cleared and disposed {disposedCount} entities.", nameof(PathSyncDataBridge));
         }
 
         /// <summary>

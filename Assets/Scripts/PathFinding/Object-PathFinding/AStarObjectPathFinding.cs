@@ -16,11 +16,11 @@ namespace Assets.Scripts.PathFinding.ObjectPathFinding
             {
                 node.gCost = float.MaxValue;
 
-                if (node.instanceID.Equals(start.GetInstanceID()))
+                if (node.entityId.Equals(start.GetEntityId()))
                 {
                     newStart = node;
                 }
-                else if (node.instanceID.Equals(end.GetInstanceID()))
+                else if (node.entityId.Equals(end.GetEntityId()))
                 {
                     newEnd = node;
                 }
@@ -66,7 +66,7 @@ namespace Assets.Scripts.PathFinding.ObjectPathFinding
                 }
 
                 foreach (NodeData connectedNode in curNode.neighbors)
-                {                  
+                {
                     float heldgCost = curNode.gCost + Vector2.Distance(curNode.position, connectedNode.position);
 
                     if (heldgCost < connectedNode.gCost)
@@ -108,7 +108,7 @@ namespace Assets.Scripts.PathFinding.ObjectPathFinding
             Node foundNode = null;
             float maxDistance = default;
 
-            foreach (NodeData node in nodes )
+            foreach (NodeData node in nodes)
             {
                 float currentDistance = Vector2.Distance(pos, node.position);
                 if (currentDistance > maxDistance)
@@ -119,6 +119,6 @@ namespace Assets.Scripts.PathFinding.ObjectPathFinding
             }
 
             return foundNode;
-        }      
+        }
     }
 }

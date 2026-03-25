@@ -22,7 +22,7 @@ namespace Assets.Scripts.Entities.Player
             get
             {
                 if (_playerCharacter == null)
-                    _playerCharacter = FindFirstObjectByType<PlayerCharacter>();
+                    _playerCharacter = FindAnyObjectByType<PlayerCharacter>();
 
                 return _playerCharacter;
             }

@@ -49,16 +49,16 @@ namespace Assets.Scripts.Entities.HostileMob
             //Debug.Log($"{gameObject.name} spawned with SpawnIndexTable: {SpawnIndexTable} (OnEnable)");
         }
 
-        void OnDisable()
-        {
-            //Debug.Log($"{gameObject.name} spawned with SpawnIndexTable: {SpawnIndexTable} (OnEnable)");
-            ClearLocalPathfinder();
-        }
-
         // Start is called once before the first execution of Update after the MonoBehaviour is created
         void Start()
         {
             //Debug.Log($"{gameObject.name} spawned with SpawnIndexTable: {SpawnIndexTable} (Start)");
+        }
+
+        void OnDisable()
+        {
+            //Debug.Log($"{gameObject.name} spawned with SpawnIndexTable: {SpawnIndexTable} (OnEnable)");
+            ClearLocalPathfinder();
         }
 
         // Update is called once per frame

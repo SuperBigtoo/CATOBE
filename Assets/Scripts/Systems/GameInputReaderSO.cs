@@ -5,13 +5,13 @@ using UnityEngine.InputSystem;
 namespace Assets.Scripts.Systems
 {
     [CreateAssetMenu(fileName = "InputReaderSO", menuName = "Scriptable Objects/Input Reader")]
-    public class GameInputReaderSO : ScriptableObject, GameInput.IPlaySceneActions
+    public class GameInputReaderSO : ScriptableObject, GameInputSystem.IPlaySceneActions
     {
         public event UnityAction<Vector2> OnMoveEvent;
         public event UnityAction OnAttackEvent;
         public event UnityAction OntargetSelectEvent;
 
-        private GameInput _gameInput;
+        private GameInputSystem _gameInput;
 
         void OnEnable()
         {
@@ -40,7 +40,7 @@ namespace Assets.Scripts.Systems
         {
             if (_gameInput == null)
             {
-                _gameInput = new GameInput();
+                _gameInput = new GameInputSystem();
                 _gameInput.PlayScene.SetCallbacks(this);
             }
 

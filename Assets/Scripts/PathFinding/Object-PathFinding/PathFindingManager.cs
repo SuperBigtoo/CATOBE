@@ -7,7 +7,7 @@ namespace Assets.Scripts.PathFinding.ObjectPathFinding
     public class PathFindingManager
     {
         public Node curNode;
-        public Node targetNode;      
+        public Node targetNode;
         public AStarObjectPathFinding aStarPathFinding;
         public List<NodeData> curPath = new();
 
@@ -61,12 +61,12 @@ namespace Assets.Scripts.PathFinding.ObjectPathFinding
             curPath = aStarPathFinding.GeneratePath(
                 nearbyCenterNodes,
                 curNode,
-                aStarPathFinding.FindNearestNode(nearbyCenterNodes, targetNode.transform.position));          
+                aStarPathFinding.FindNearestNode(nearbyCenterNodes, targetNode.transform.position));
         }
 
         public static Node[] AllNodes()
         {
-            return Object.FindObjectsByType<Node>(FindObjectsSortMode.None);
+            return Object.FindObjectsByType<Node>();
         }
 
         public List<NodeData> CloneAllNode()
@@ -76,7 +76,7 @@ namespace Assets.Scripts.PathFinding.ObjectPathFinding
             {
                 NodeData clone = new()
                 {
-                    instanceID = node.GetInstanceID(),
+                    entityId = node.GetEntityId(),//node.GetInstanceID(),
                     position = node.transform.position,
                 };
                 clonedNodes.Add(clone);
@@ -111,7 +111,7 @@ namespace Assets.Scripts.PathFinding.ObjectPathFinding
                 {
                     NodeData clone = new()
                     {
-                        instanceID = current.GetInstanceID(),
+                        entityId = current.GetEntityId(),//current.GetInstanceID(),
                         position = current.transform.position,
                     };
 
@@ -145,7 +145,7 @@ namespace Assets.Scripts.PathFinding.ObjectPathFinding
 
             if (centerNode == null)
                 return clonedNodes;
-            
+
             Queue<Node> open = new();
             HashSet<Node> visited = new();
 
@@ -162,7 +162,7 @@ namespace Assets.Scripts.PathFinding.ObjectPathFinding
                 {
                     NodeData clone = new()
                     {
-                        instanceID = current.GetInstanceID(),
+                        entityId = current.GetEntityId(),//current.GetInstanceID(),
                         position = current.transform.position,
                     };
 

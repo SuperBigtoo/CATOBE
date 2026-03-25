@@ -4,10 +4,8 @@ using Assets.Scripts.PathFinding.DOTS_PathFinding;
 using Assets.Scripts.ScriptableObjects;
 using Assets.Scripts.Services;
 using Assets.Scripts.Systems.Spawners;
-using Assets.Scripts.Systems.TaskSetupCleanup.TaskHandlers;
 using Cysharp.Threading.Tasks;
 using System;
-using System.Linq;
 using System.Threading;
 using Unity.Cinemachine;
 using UnityEngine.SceneManagement;
@@ -26,6 +24,9 @@ namespace Assets.Scripts.Systems
     /// begins.</remarks>
     public class GameInitiator : IAsyncStartable, IDisposable
     {
+        // Scene name constant for loading the battleground level
+        private readonly string _sceneName;
+
         // Game Configuration reference
         private readonly GameConfigSO _gameConfig;
         private readonly LoggerServiceConfigSO _loggerConfig;
@@ -51,6 +52,7 @@ namespace Assets.Scripts.Systems
         [Inject]
         // Dependencies are injected automatically by VContainer via the constructor
         public GameInitiator(
+            string sceneName,
             GameConfigSO gameConfig,
             LoggerServiceConfigSO loggerConfig,
             ILoggerService logger,
@@ -63,6 +65,7 @@ namespace Assets.Scripts.Systems
             IObjectResolver objectResolver
             )
         {
+            _sceneName = sceneName;
             _gameConfig = gameConfig;
             _loggerConfig = loggerConfig;
             _logger = logger;
@@ -82,33 +85,44 @@ namespace Assets.Scripts.Systems
         // and automatically cancelled when the scope is disposed
         public async UniTask StartAsync(CancellationToken cancellation)
         {
-            await SceneManager.LoadSceneAsync("Battleground_Level", LoadSceneMode.Additive).WithCancellation(cancellation);
+            await SceneManager.LoadSceneAsync(_sceneName, LoadSceneMode.Additive).WithCancellation(cancellation);
             _logger.Log(LoggerType.Environment, "Scene loaded successfully. Starting game initialization.", ToString());
 
+            // Initialize core systems and managers in the correct order to ensure all dependencies are properly set up before gameplay begins
             await InitializeObjects(cancellation);
 
+            // Create necessary game objects like the player character and spawners after core systems are initialized
+            // to ensure they have access to required services and configurations
             await CreateObjects(cancellation);
 
+            // Prepare the game by setting up the camera target and any additional configurations needed before starting gameplay
             await PrepareGame(cancellation);
 
+            // Finally, activate all scene objects and enable player input to begin the game
             await BeginGame(cancellation);
         }
 
         public void Dispose()
         {
             // Clean up any resources or handlers when the GameInitiator is disposed, such as when the game is closed or restarted
-            TaskHandler taskCleanupHandler = new();
-            taskCleanupHandler.SetNext(new PathfindingCleanupHandler());
-            taskCleanupHandler.Handle();
         }
 
         private async UniTask InitializeObjects(CancellationToken cancellation)
         {
+            // Initialize core systems and managers in the correct order to ensure all dependencies are properly set up before gameplay begins
             await UniTask.Yield(PlayerLoopTiming.PreUpdate, cancellation);
 
+            // Inject dependencies into None-GameObject classes like PathSyncDataBridge to ensure they have access to required services and configurations
+            _objectResolver.Inject(PathSyncDataBridge.Instance);
+
+            // Initialize the tilemap system first to ensure that any subsequent systems that rely on tilemap data (like pathfinding) have access to it during their initialization
             _tilemapInitiator.Initialize(_gameConfig.IsInitializeTestTileNode);
+
+            // Inject dependencies into all GameObjects in the loaded scene to ensure they are properly configured before any Unity messages (like Start or Awake) are called
+            InjectDependencyInScenceObjects();
+
+            // Initialize the pathfinding system after the tilemap is set up to ensure it has access to the necessary tilemap data for path calculations
             _pathFindingInitiator.Initialize();
-            _playerManager.EnableGameInputReader();
 
             _logger.Log(LoggerType.Environment, "Objects initialized successfully. Creating game objects.", ToString());
         }
@@ -138,20 +152,34 @@ namespace Assets.Scripts.Systems
         private UniTask BeginGame(CancellationToken cancellation)
         {
             // Additional game start logic can be added here if needed
-
-            // Activate the loaded scene to ensure all objects are active and ready for gameplay
-            Scene battlegroundScene = SceneManager.GetSceneByName("Battleground_Level");
-
-            foreach (var rootObject in battlegroundScene.GetRootGameObjects())
-            {
-                // Let VContainer locate and construct all properties natively before executing unity messages.
-                _objectResolver.InjectGameObject(rootObject);
-                rootObject.SetActive(true);
-            }
+            ActivateSceneObjects();
+            _playerManager.EnableGameInputReader();
 
             _logger.Log(LoggerType.Environment, "Game initialization complete. Starting the game.", ToString());
 
             return UniTask.CompletedTask;
+        }
+
+        private void InjectDependencyInScenceObjects()
+        {
+            var scene = SceneManager.GetSceneByName(_sceneName);
+
+            foreach (var rootObject in scene.GetRootGameObjects())
+            {
+                // Let VContainer locate and construct all properties natively before executing unity messages.
+                _objectResolver.InjectGameObject(rootObject);
+                rootObject.SetActive(false);
+            }
+        }
+
+        private void ActivateSceneObjects()
+        {
+            var scene = SceneManager.GetSceneByName(_sceneName);
+
+            foreach (var rootObject in scene.GetRootGameObjects())
+            {
+                rootObject.SetActive(true);
+            }
         }
 
         public static new string ToString()

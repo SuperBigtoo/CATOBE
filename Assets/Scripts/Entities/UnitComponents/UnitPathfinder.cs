@@ -69,11 +69,6 @@ namespace Assets.Scripts.Entities.UnitComponents
 
             _checkTimer = _checkInterval;
             _localPath = new List<Vector2>();
-            _pathSyncDataId = PathSyncDataBridge.Instance.EntityCount;
-
-            // Create the pathfinding entity on the DOTS side and store the reference for future synchronization     
-            _pathfinderEntity = UtilsClass.CreatePathfindingEntity(gameObject, _pathSyncDataId, _boxCollider.bounds.center);
-            _logger.Log(LoggerType.UnitPathfinder, $"Created pathfinder entity for {gameObject.name}", this);
         }
 
         [Inject]
@@ -81,6 +76,14 @@ namespace Assets.Scripts.Entities.UnitComponents
         {
             _logger = logger;
             _tilemapInitiator = tilemapInitiator;
+
+            _rigidbody = _rigidbody != null ? _rigidbody : GetComponent<Rigidbody2D>();
+            _boxCollider = _boxCollider != null ? _boxCollider : GetComponent<CapsuleCollider2D>();
+
+            // Create the pathfinding entity on the DOTS side and store the reference for future synchronization
+            _pathSyncDataId = PathSyncDataBridge.Instance.EntityCount;
+            _pathfinderEntity = UtilsClass.CreatePathfindingEntity(gameObject, _pathSyncDataId, _boxCollider.bounds.center);
+            _logger.Log(LoggerType.UnitPathfinder, $"Created pathfinder entity for {gameObject.name}", this);
         }
 
         /// <summary>

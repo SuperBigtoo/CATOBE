@@ -21,6 +21,7 @@ namespace Assets.Scripts.Systems
     public class GameLifetimeScope : LifetimeScope
     {
         [Header("Configuration")]
+        [SerializeField] private string _sceneName;
         [SerializeField] private GameConfigSO _gameConfig;
         [SerializeField] private LoggerServiceConfigSO _loggerConfig;
 
@@ -58,7 +59,7 @@ namespace Assets.Scripts.Systems
             builder.Register<LoggerService>(Lifetime.Singleton).AsImplementedInterfaces();
 
             // Register async Entry Point
-            builder.RegisterEntryPoint<GameInitiator>();
+            builder.RegisterEntryPoint<GameInitiator>().WithParameter("sceneName", _sceneName);
         }
     }
 }

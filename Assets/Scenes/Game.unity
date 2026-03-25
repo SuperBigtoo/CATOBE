@@ -94,7 +94,7 @@ LightmapSettings:
     m_TrainingDataDestination: TrainingData
     m_LightProbeSampleCountMultiplier: 4
   m_LightingDataAsset: {fileID: 20201, guid: 0000000000000000f000000000000000, type: 0}
-  m_LightingSettings: {fileID: 0}
+  m_LightingSettings: {fileID: 4890085278179872738, guid: dac84882d0240f647b3aa7b2d9613610, type: 2}
 --- !u!196 &4
 NavMeshSettings:
   serializedVersion: 2
@@ -152,6 +152,7 @@ MonoBehaviour:
     TypeName: 
   autoRun: 1
   autoInjectGameObjects: []
+  _sceneName: Battleground_Level
   _gameConfig: {fileID: 11400000, guid: de070e52e9236c74ab5ca80cecbcfeb1, type: 2}
   _loggerConfig: {fileID: 11400000, guid: 03027460f752d294085257dbb2a8100c, type: 2}
   _mainCameraPrefab: {fileID: 4044880557546365582, guid: 2c7e3637ba9d1ad4e8ed33e448401a25, type: 3}

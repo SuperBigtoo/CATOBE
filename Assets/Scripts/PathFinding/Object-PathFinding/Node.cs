@@ -24,8 +24,8 @@ namespace Assets.Scripts.PathFinding.ObjectPathFinding
 
     [System.Serializable]
     public class NodeData
-    {        
-        public int instanceID;
+    {
+        public EntityId entityId;
         public Vector3 position;
         public NodeData cameFrom;
 
