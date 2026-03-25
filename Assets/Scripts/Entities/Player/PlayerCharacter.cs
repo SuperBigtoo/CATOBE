@@ -31,7 +31,10 @@ namespace Assets.Scripts.Entities.Player
         }
 
         [Inject]
-        public void Construct(ILoggerService logger, PlayerManager playerManager, SpawnerManager spawnerManager)
+        public void Construct(
+            ILoggerService logger,
+            PlayerManager playerManager,
+            SpawnerManager spawnerManager)
         {
             _logger = logger;
             _playerManager = playerManager;
@@ -47,10 +50,7 @@ namespace Assets.Scripts.Entities.Player
         }
 
         // Start is called once before the first execution of Update after the MonoBehaviour is created
-        void Start()
-        {
-            //SubscribeGameInputEvent();
-        }
+        void Start() { }
 
         // Update is called once per frame
         void Update()

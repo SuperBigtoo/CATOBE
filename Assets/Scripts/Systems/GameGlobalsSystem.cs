@@ -1,4 +1,3 @@
-using Assets.Scripts.Systems.TaskSetupCleanup.TaskHandlers;
 using System;
 using Unity.Entities;
 using UnityEngine;
@@ -23,7 +22,7 @@ namespace Assets.Scripts.Systems
         private readonly string _prefix = "GameGlobalsSystem";
         private readonly string _hexColor = "#FF00FF"; // Magenta
 
-        private TaskHandler _taskCleanupHandler;
+        //private TaskHandler _taskCleanupHandler;
 
         protected override void OnCreate()
         {
@@ -33,7 +32,7 @@ namespace Assets.Scripts.Systems
             Log("GameGlobalsSystem created.", nameof(OnCreate));
 
             // Setup Task Cleanup Handler
-            _taskCleanupHandler = new();
+            //_taskCleanupHandler = new();
         }
 
         protected override void OnStartRunning()
@@ -52,8 +51,8 @@ namespace Assets.Scripts.Systems
 
             // Dispose of Task Cleanup Handler
             Log("Disposing Task Cleanup Handler...", nameof(OnStopRunning));
-            _taskCleanupHandler.SetNext(new PathfindingCleanupHandler());
-            _taskCleanupHandler.Handle();
+            //_taskCleanupHandler.SetNext(new PathfindingCleanupHandler());
+            //_taskCleanupHandler.Handle();
         }
 
         protected override void OnDestroy()

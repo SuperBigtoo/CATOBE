@@ -59,6 +59,11 @@ namespace Assets.Scripts.Entities.Player
             LoadGameInputReader();
         }
 
+        void OnDisable()
+        {
+            DisableGameInputReader();
+        }
+
         [Inject]
         public void Construct(IObjectResolver objectResolver, ILoggerService logger, Camera mainCamera)
         {

@@ -59,6 +59,7 @@ namespace Assets.Scripts.Services
             return (hexColor, prefix);
         }
 
+        #region Log Functions
         public void Log(LoggerType loggerType, object message, Object context = null)
         {
             var (isEnabled, color) = GetLoggerConfig(loggerType);
@@ -83,7 +84,9 @@ namespace Assets.Scripts.Services
 
             Debug.Log($"<color={hexColor}>{sender}: {message}");
         }
+        #endregion
 
+        #region LogWarning Functions
         public void LogWarning(LoggerType loggerType, object message, Object context = null)
         {
             var (_, color) = GetLoggerConfig(loggerType);
@@ -104,7 +107,10 @@ namespace Assets.Scripts.Services
 
             Debug.LogWarning($"<color={hexColor}>{sender}: {message}");
         }
+        #endregion
 
+
+        #region LogError Functions
         public void LogError(LoggerType loggerType, object message, Object context = null)
         {
             var (_, color) = GetLoggerConfig(loggerType);
@@ -125,5 +131,6 @@ namespace Assets.Scripts.Services
 
             Debug.LogError($"<color={hexColor}>{sender}: {message}");
         }
+        #endregion
     }
 }

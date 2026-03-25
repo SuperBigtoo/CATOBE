@@ -18,9 +18,9 @@ MonoBehaviour:
   EnvironmentLoggerColor: {r: 0, g: 0.8078432, b: 0.8196079, a: 1}
   EnableEntityDebugLogs: 1
   EntityLoggerColor: {r: 0, g: 1, b: 0.4980392, a: 1}
-  EnableUnitAttackerDebugLogs: 1
+  EnableUnitAttackerDebugLogs: 0
   UnitAttackerLoggerColor: {r: 1, g: 0.3882353, b: 0.2784314, a: 1}
-  EnableUnitPathfinderDebugLogs: 1
+  EnableUnitPathfinderDebugLogs: 0
   UnitPathfinderLoggerColor: {r: 0.5764706, g: 0.4392157, b: 0.8588236, a: 1}
-  EnableUnitRespawnDebugLogs: 1
+  EnableUnitRespawnDebugLogs: 0
   UnitRespawnerLoggerColor: {r: 0.9333334, g: 0.509804, b: 0.9333334, a: 1}

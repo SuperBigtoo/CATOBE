@@ -4,6 +4,7 @@ using Assets.Scripts.PathFinding.DOTS_PathFinding;
 using Assets.Scripts.ScriptableObjects;
 using Assets.Scripts.Services;
 using Assets.Scripts.Systems.Spawners;
+using Assets.Scripts.Systems.TaskSetupCleanup.TaskHandlers;
 using Cysharp.Threading.Tasks;
 using System;
 using System.Linq;
@@ -95,12 +96,15 @@ namespace Assets.Scripts.Systems
 
         public void Dispose()
         {
-            _playerManager?.DisableGameInputReader();
+            // Clean up any resources or handlers when the GameInitiator is disposed, such as when the game is closed or restarted
+            TaskHandler taskCleanupHandler = new();
+            taskCleanupHandler.SetNext(new PathfindingCleanupHandler());
+            taskCleanupHandler.Handle();
         }
 
         private async UniTask InitializeObjects(CancellationToken cancellation)
         {
-            await UniTask.Yield(PlayerLoopTiming.Update, cancellation);
+            await UniTask.Yield(PlayerLoopTiming.PreUpdate, cancellation);
 
             _tilemapInitiator.Initialize(_gameConfig.IsInitializeTestTileNode);
             _pathFindingInitiator.Initialize();
@@ -111,7 +115,7 @@ namespace Assets.Scripts.Systems
 
         private async UniTask CreateObjects(CancellationToken cancellation)
         {
-            await UniTask.Yield(PlayerLoopTiming.Update, cancellation);
+            await UniTask.Yield(PlayerLoopTiming.PreUpdate, cancellation);
 
             _playerManager.InitializePlayer();
             _spawnerManager.InitializeSpawners();
@@ -119,19 +123,19 @@ namespace Assets.Scripts.Systems
             _logger.Log(LoggerType.Environment, "Game objects created successfully. Preparing game.", ToString());
         }
 
-        private async UniTask PrepareGame(CancellationToken cancellation)
+        private UniTask PrepareGame(CancellationToken cancellation)
         {
-            await UniTask.Yield(PlayerLoopTiming.Update, cancellation);
-
             // Set the camera target to the player's transform to ensure the camera follows the player character during gameplay
             _cameraTargetSingleton.TrackingTarget = _playerManager.PlayerCharacter.transform;
             _cinemachineCamera.Target.TrackingTarget = _cameraTargetSingleton.TrackingTarget;
             _cameraTargetSingleton.gameObject.SetActive(true);
 
             _logger.Log(LoggerType.Environment, "Game prepared successfully. Beginning game.", ToString());
+
+            return UniTask.CompletedTask;
         }
 
-        private async UniTask BeginGame(CancellationToken cancellation)
+        private UniTask BeginGame(CancellationToken cancellation)
         {
             // Additional game start logic can be added here if needed
 
@@ -147,7 +151,7 @@ namespace Assets.Scripts.Systems
 
             _logger.Log(LoggerType.Environment, "Game initialization complete. Starting the game.", ToString());
 
-            await UniTask.CompletedTask;
+            return UniTask.CompletedTask;
         }
 
         public static new string ToString()
