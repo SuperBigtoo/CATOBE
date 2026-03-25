@@ -47,14 +47,14 @@ namespace Assets.Scripts.Services
             };
         }
 
-        private string SetLogSettings(Color color)
+        private string SetLogColor(Color color)
         {
             return "#" + ColorUtility.ToHtmlStringRGB(color);
         }
 
         private (string hexColor, string prefix) SetLogSettings(Color color, Object context)
         {
-            var hexColor = SetLogSettings(color);
+            var hexColor = SetLogColor(color);
             var prefix = context != null ? context.GetType().Name : "LoggerManager";
             return (hexColor, prefix);
         }
@@ -80,7 +80,7 @@ namespace Assets.Scripts.Services
 
             if (!isEnabled) return;
 
-            var hexColor = SetLogSettings(color);
+            var hexColor = SetLogColor(color);
 
             Debug.Log($"<color={hexColor}>{sender}: {message}");
         }
@@ -103,7 +103,7 @@ namespace Assets.Scripts.Services
         {
             var (_, color) = GetLoggerConfig(loggerType);
 
-            var hexColor = SetLogSettings(color);
+            var hexColor = SetLogColor(color);
 
             Debug.LogWarning($"<color={hexColor}>{sender}: {message}");
         }
@@ -127,7 +127,7 @@ namespace Assets.Scripts.Services
         {
             var (_, color) = GetLoggerConfig(loggerType);
 
-            var hexColor = SetLogSettings(color);
+            var hexColor = SetLogColor(color);
 
             Debug.LogError($"<color={hexColor}>{sender}: {message}");
         }
