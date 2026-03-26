@@ -2,7 +2,7 @@ using Assets.Scripts.ScriptableObjects;
 using Assets.Scripts.Services;
 using UnityEngine;
 
-namespace Assets.Scripts.Grid
+namespace Assets.Scripts.Systems.Grid
 {
     public class Grid
     {

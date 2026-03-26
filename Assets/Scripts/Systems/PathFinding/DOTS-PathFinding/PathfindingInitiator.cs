@@ -3,7 +3,7 @@ using Assets.Scripts.Systems.TaskSetupCleanup.TaskHandlers;
 using UnityEngine;
 using VContainer;
 
-namespace Assets.Scripts.PathFinding.DOTS_PathFinding
+namespace Assets.Scripts.Systems.PathFinding.DOTS_PathFinding
 {
     /// <summary>
     /// Initializes and configures pathfinding components when the Unity scene starts.

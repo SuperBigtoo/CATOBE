@@ -1,5 +1,4 @@
-﻿using Assets.Scripts.Entities;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 
 namespace Assets.Scripts.ScriptableObjects

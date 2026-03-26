@@ -2,7 +2,7 @@
 using Unity.Entities;
 using Unity.Mathematics;
 
-namespace Assets.Scripts.PathFinding.DOTS_PathFinding
+namespace Assets.Scripts.Systems.PathFinding.DOTS_PathFinding
 {
     public struct TilemapBlobAssetReference : ICleanupComponentData, IDisposable
     {

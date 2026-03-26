@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.Tilemaps;
 using VContainer;
 
-namespace Assets.Scripts.PathFinding.DOTS_PathFinding
+namespace Assets.Scripts.Systems.PathFinding.DOTS_PathFinding
 {
     /// <summary>
     /// Provides initialization and configuration for a grid-based tilemap, including node states and grid dimensions,

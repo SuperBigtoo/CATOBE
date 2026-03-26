@@ -1,7 +1,7 @@
 ﻿using Unity.Collections;
 using Unity.Entities;
 
-namespace Assets.Scripts.PathFinding.DOTS_PathFinding.Systems
+namespace Assets.Scripts.Systems.PathFinding.DOTS_PathFinding.Systems
 {
     /// <summary>
     /// Reads pending pathfinding requests from <see cref="PathSyncDataBridge"/> and

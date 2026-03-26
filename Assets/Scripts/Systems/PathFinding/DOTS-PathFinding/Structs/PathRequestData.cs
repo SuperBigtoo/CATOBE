@@ -1,6 +1,6 @@
 ﻿using Unity.Mathematics;
 
-namespace Assets.Scripts.PathFinding.DOTS_PathFinding
+namespace Assets.Scripts.Systems.PathFinding.DOTS_PathFinding
 {
     /// <summary>
     /// Holds a pending pathfinding request written by MonoBehaviour code

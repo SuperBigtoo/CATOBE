@@ -15,7 +15,7 @@ namespace Assets.Scripts.Entities
         // Base components
         protected Rigidbody2D _rigidbody;
         protected CapsuleCollider2D _colisionCollider;
-        protected CapsuleCollider2D _hitBoxCollider;    
+        protected CapsuleCollider2D _hitBoxCollider;
 
         public Rigidbody2D EntityRigidbody => _rigidbody;
         public CapsuleCollider2D CollisionCollider => _colisionCollider;
@@ -24,7 +24,7 @@ namespace Assets.Scripts.Entities
 
         protected virtual void Awake()
         {
-            _rigidbody = GetComponent<Rigidbody2D>();        
+            _rigidbody = GetComponent<Rigidbody2D>();
 
             var CapsuleCollider = GetComponents<CapsuleCollider2D>();
             _colisionCollider = CapsuleCollider[0];

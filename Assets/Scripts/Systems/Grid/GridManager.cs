@@ -1,10 +1,10 @@
-using Assets.Scripts.PathFinding.DOTS_PathFinding;
 using Assets.Scripts.ScriptableObjects;
 using Assets.Scripts.Services;
+using Assets.Scripts.Systems.PathFinding.DOTS_PathFinding;
 using Unity.Collections;
 using UnityEngine;
 
-namespace Assets.Scripts.Grid
+namespace Assets.Scripts.Systems.Grid
 {
     public class GridManager : MonoBehaviour
     {

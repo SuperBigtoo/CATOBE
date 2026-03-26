@@ -1,8 +1,8 @@
 using Assets.Scripts.CameraScripts;
 using Assets.Scripts.Entities.Player;
-using Assets.Scripts.PathFinding.DOTS_PathFinding;
 using Assets.Scripts.ScriptableObjects;
 using Assets.Scripts.Services;
+using Assets.Scripts.Systems.PathFinding.DOTS_PathFinding;
 using Assets.Scripts.Systems.Spawners;
 using Unity.Cinemachine;
 using UnityEngine;

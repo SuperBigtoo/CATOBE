@@ -1,5 +1,4 @@
 ﻿using Assets.Scripts.Entities;
-using Assets.Scripts.Entities.UnitComponents;
 using UnityEngine;
 
 namespace Assets.Scripts.ScriptableObjects

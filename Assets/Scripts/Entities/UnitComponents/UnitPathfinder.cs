@@ -1,6 +1,6 @@
-﻿using Assets.Scripts.PathFinding.DOTS_PathFinding;
-using Assets.Scripts.PropertyDrawers;
+﻿using Assets.Scripts.PropertyDrawers;
 using Assets.Scripts.Services;
+using Assets.Scripts.Systems.PathFinding.DOTS_PathFinding;
 using System.Collections.Generic;
 using Unity.Entities;
 using Unity.Mathematics;

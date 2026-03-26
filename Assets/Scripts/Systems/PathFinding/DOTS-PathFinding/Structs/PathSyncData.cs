@@ -1,8 +1,7 @@
 ﻿using Unity.Collections;
 using Unity.Mathematics;
-using UnityEngine;
 
-namespace Assets.Scripts.PathFinding.DOTS_PathFinding
+namespace Assets.Scripts.Systems.PathFinding.DOTS_PathFinding
 {
     public struct PathSyncData
     {

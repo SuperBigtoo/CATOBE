@@ -1,5 +1,5 @@
 ﻿using Assets.Scripts.Entities;
-using Assets.Scripts.PathFinding.DOTS_PathFinding;
+using Assets.Scripts.Systems.PathFinding.DOTS_PathFinding;
 using System;
 using Unity.Collections;
 using Unity.Entities;

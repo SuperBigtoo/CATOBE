@@ -3,7 +3,7 @@ using Unity.Collections;
 using Unity.Mathematics;
 using VContainer;
 
-namespace Assets.Scripts.PathFinding.DOTS_PathFinding
+namespace Assets.Scripts.Systems.PathFinding.DOTS_PathFinding
 {
     public class PathSyncDataBridge
     {

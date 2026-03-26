@@ -1,7 +1,7 @@
 using System;
 using Unity.Collections;
 
-namespace Assets.Scripts.PathFinding.DOTS_PathFinding
+namespace Assets.Scripts.Systems.PathFinding.DOTS_PathFinding
 {
     /// <summary>
     /// A simple min-heap implementation using Unity's Native Collections.

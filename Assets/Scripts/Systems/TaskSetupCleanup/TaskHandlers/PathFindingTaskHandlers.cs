@@ -1,4 +1,4 @@
-﻿using Assets.Scripts.PathFinding.DOTS_PathFinding;
+﻿using Assets.Scripts.Systems.PathFinding.DOTS_PathFinding;
 using Assets.Scripts.Systems.TaskSetupCleanup.Tasks;
 
 namespace Assets.Scripts.Systems.TaskSetupCleanup.TaskHandlers

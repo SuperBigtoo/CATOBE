@@ -1,4 +1,4 @@
-﻿namespace Assets.Scripts.PathFinding.DOTS_PathFinding
+﻿namespace Assets.Scripts.Systems.PathFinding.DOTS_PathFinding
 {
     /// <summary>
     /// Represents a node used in pathfinding algorithms, containing position, cost metrics, and navigation metadata.
