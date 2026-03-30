@@ -89,7 +89,7 @@ public partial class @GameInputSystem: IInputActionCollection2, IDisposable
     ""name"": ""GameInputSystem"",
     ""maps"": [
         {
-            ""name"": ""PlayScene"",
+            ""name"": ""PlayerController"",
             ""id"": ""4d099802-19c1-454f-b943-f78cbf13288b"",
             ""actions"": [
                 {
@@ -254,20 +254,73 @@ public partial class @GameInputSystem: IInputActionCollection2, IDisposable
                     ""isPartOfComposite"": false
                 }
             ]
+        },
+        {
+            ""name"": ""DebugController"",
+            ""id"": ""447ffef1-78ca-4b8f-9095-ec7c90a8e840"",
+            ""actions"": [
+                {
+                    ""name"": ""Test_MobSpawn"",
+                    ""type"": ""Button"",
+                    ""id"": ""b2da04a9-394b-4271-812b-9795c00d0f5a"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false
+                },
+                {
+                    ""name"": ""Test_ItemSpawn"",
+                    ""type"": ""Button"",
+                    ""id"": ""64dce206-e3c1-4e7f-8bf7-df006414215b"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false
+                }
+            ],
+            ""bindings"": [
+                {
+                    ""name"": """",
+                    ""id"": ""f63882ee-ec9e-4f6d-9712-2e2fcdf7a6ae"",
+                    ""path"": ""<Keyboard>/f6"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Test_MobSpawn"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""170e4b48-3fbb-4e33-bbb6-843e5b2e2d1a"",
+                    ""path"": ""<Keyboard>/f7"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Test_ItemSpawn"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                }
+            ]
         }
     ],
     ""controlSchemes"": []
 }");
-        // PlayScene
-        m_PlayScene = asset.FindActionMap("PlayScene", throwIfNotFound: true);
-        m_PlayScene_Move = m_PlayScene.FindAction("Move", throwIfNotFound: true);
-        m_PlayScene_Attack = m_PlayScene.FindAction("Attack", throwIfNotFound: true);
-        m_PlayScene_TargetSelect = m_PlayScene.FindAction("TargetSelect", throwIfNotFound: true);
+        // PlayerController
+        m_PlayerController = asset.FindActionMap("PlayerController", throwIfNotFound: true);
+        m_PlayerController_Move = m_PlayerController.FindAction("Move", throwIfNotFound: true);
+        m_PlayerController_Attack = m_PlayerController.FindAction("Attack", throwIfNotFound: true);
+        m_PlayerController_TargetSelect = m_PlayerController.FindAction("TargetSelect", throwIfNotFound: true);
+        // DebugController
+        m_DebugController = asset.FindActionMap("DebugController", throwIfNotFound: true);
+        m_DebugController_Test_MobSpawn = m_DebugController.FindAction("Test_MobSpawn", throwIfNotFound: true);
+        m_DebugController_Test_ItemSpawn = m_DebugController.FindAction("Test_ItemSpawn", throwIfNotFound: true);
     }
 
     ~@GameInputSystem()
     {
-        UnityEngine.Debug.Assert(!m_PlayScene.enabled, "This will cause a leak and performance issues, GameInputSystem.PlayScene.Disable() has not been called.");
+        UnityEngine.Debug.Assert(!m_PlayerController.enabled, "This will cause a leak and performance issues, GameInputSystem.PlayerController.Disable() has not been called.");
+        UnityEngine.Debug.Assert(!m_DebugController.enabled, "This will cause a leak and performance issues, GameInputSystem.DebugController.Disable() has not been called.");
     }
 
     /// <summary>
@@ -340,39 +393,39 @@ public partial class @GameInputSystem: IInputActionCollection2, IDisposable
         return asset.FindBinding(bindingMask, out action);
     }
 
-    // PlayScene
-    private readonly InputActionMap m_PlayScene;
-    private List<IPlaySceneActions> m_PlaySceneActionsCallbackInterfaces = new List<IPlaySceneActions>();
-    private readonly InputAction m_PlayScene_Move;
-    private readonly InputAction m_PlayScene_Attack;
-    private readonly InputAction m_PlayScene_TargetSelect;
+    // PlayerController
+    private readonly InputActionMap m_PlayerController;
+    private List<IPlayerControllerActions> m_PlayerControllerActionsCallbackInterfaces = new List<IPlayerControllerActions>();
+    private readonly InputAction m_PlayerController_Move;
+    private readonly InputAction m_PlayerController_Attack;
+    private readonly InputAction m_PlayerController_TargetSelect;
     /// <summary>
-    /// Provides access to input actions defined in input action map "PlayScene".
+    /// Provides access to input actions defined in input action map "PlayerController".
     /// </summary>
-    public struct PlaySceneActions
+    public struct PlayerControllerActions
     {
         private @GameInputSystem m_Wrapper;
 
         /// <summary>
         /// Construct a new instance of the input action map wrapper class.
         /// </summary>
-        public PlaySceneActions(@GameInputSystem wrapper) { m_Wrapper = wrapper; }
+        public PlayerControllerActions(@GameInputSystem wrapper) { m_Wrapper = wrapper; }
         /// <summary>
-        /// Provides access to the underlying input action "PlayScene/Move".
+        /// Provides access to the underlying input action "PlayerController/Move".
         /// </summary>
-        public InputAction @Move => m_Wrapper.m_PlayScene_Move;
+        public InputAction @Move => m_Wrapper.m_PlayerController_Move;
         /// <summary>
-        /// Provides access to the underlying input action "PlayScene/Attack".
+        /// Provides access to the underlying input action "PlayerController/Attack".
         /// </summary>
-        public InputAction @Attack => m_Wrapper.m_PlayScene_Attack;
+        public InputAction @Attack => m_Wrapper.m_PlayerController_Attack;
         /// <summary>
-        /// Provides access to the underlying input action "PlayScene/TargetSelect".
+        /// Provides access to the underlying input action "PlayerController/TargetSelect".
         /// </summary>
-        public InputAction @TargetSelect => m_Wrapper.m_PlayScene_TargetSelect;
+        public InputAction @TargetSelect => m_Wrapper.m_PlayerController_TargetSelect;
         /// <summary>
         /// Provides access to the underlying input action map instance.
         /// </summary>
-        public InputActionMap Get() { return m_Wrapper.m_PlayScene; }
+        public InputActionMap Get() { return m_Wrapper.m_PlayerController; }
         /// <inheritdoc cref="UnityEngine.InputSystem.InputActionMap.Enable()" />
         public void Enable() { Get().Enable(); }
         /// <inheritdoc cref="UnityEngine.InputSystem.InputActionMap.Disable()" />
@@ -380,9 +433,9 @@ public partial class @GameInputSystem: IInputActionCollection2, IDisposable
         /// <inheritdoc cref="UnityEngine.InputSystem.InputActionMap.enabled" />
         public bool enabled => Get().enabled;
         /// <summary>
-        /// Implicitly converts an <see ref="PlaySceneActions" /> to an <see ref="InputActionMap" /> instance.
+        /// Implicitly converts an <see ref="PlayerControllerActions" /> to an <see ref="InputActionMap" /> instance.
         /// </summary>
-        public static implicit operator InputActionMap(PlaySceneActions set) { return set.Get(); }
+        public static implicit operator InputActionMap(PlayerControllerActions set) { return set.Get(); }
         /// <summary>
         /// Adds <see cref="InputAction.started"/>, <see cref="InputAction.performed"/> and <see cref="InputAction.canceled"/> callbacks provided via <param cref="instance" /> on all input actions contained in this map.
         /// </summary>
@@ -390,11 +443,11 @@ public partial class @GameInputSystem: IInputActionCollection2, IDisposable
         /// <remarks>
         /// If <paramref name="instance" /> is <c>null</c> or <paramref name="instance"/> have already been added this method does nothing.
         /// </remarks>
-        /// <seealso cref="PlaySceneActions" />
-        public void AddCallbacks(IPlaySceneActions instance)
+        /// <seealso cref="PlayerControllerActions" />
+        public void AddCallbacks(IPlayerControllerActions instance)
         {
-            if (instance == null || m_Wrapper.m_PlaySceneActionsCallbackInterfaces.Contains(instance)) return;
-            m_Wrapper.m_PlaySceneActionsCallbackInterfaces.Add(instance);
+            if (instance == null || m_Wrapper.m_PlayerControllerActionsCallbackInterfaces.Contains(instance)) return;
+            m_Wrapper.m_PlayerControllerActionsCallbackInterfaces.Add(instance);
             @Move.started += instance.OnMove;
             @Move.performed += instance.OnMove;
             @Move.canceled += instance.OnMove;
@@ -412,8 +465,8 @@ public partial class @GameInputSystem: IInputActionCollection2, IDisposable
         /// <remarks>
         /// Calling this method when <paramref name="instance" /> have not previously been registered has no side-effects.
         /// </remarks>
-        /// <seealso cref="PlaySceneActions" />
-        private void UnregisterCallbacks(IPlaySceneActions instance)
+        /// <seealso cref="PlayerControllerActions" />
+        private void UnregisterCallbacks(IPlayerControllerActions instance)
         {
             @Move.started -= instance.OnMove;
             @Move.performed -= instance.OnMove;
@@ -427,12 +480,12 @@ public partial class @GameInputSystem: IInputActionCollection2, IDisposable
         }
 
         /// <summary>
-        /// Unregisters <param cref="instance" /> and unregisters all input action callbacks via <see cref="PlaySceneActions.UnregisterCallbacks(IPlaySceneActions)" />.
+        /// Unregisters <param cref="instance" /> and unregisters all input action callbacks via <see cref="PlayerControllerActions.UnregisterCallbacks(IPlayerControllerActions)" />.
         /// </summary>
-        /// <seealso cref="PlaySceneActions.UnregisterCallbacks(IPlaySceneActions)" />
-        public void RemoveCallbacks(IPlaySceneActions instance)
+        /// <seealso cref="PlayerControllerActions.UnregisterCallbacks(IPlayerControllerActions)" />
+        public void RemoveCallbacks(IPlayerControllerActions instance)
         {
-            if (m_Wrapper.m_PlaySceneActionsCallbackInterfaces.Remove(instance))
+            if (m_Wrapper.m_PlayerControllerActionsCallbackInterfaces.Remove(instance))
                 UnregisterCallbacks(instance);
         }
 
@@ -442,27 +495,134 @@ public partial class @GameInputSystem: IInputActionCollection2, IDisposable
         /// <remarks>
         /// If <paramref name="instance" /> is <c>null</c>, calling this method will only unregister all existing callbacks but not register any new callbacks.
         /// </remarks>
-        /// <seealso cref="PlaySceneActions.AddCallbacks(IPlaySceneActions)" />
-        /// <seealso cref="PlaySceneActions.RemoveCallbacks(IPlaySceneActions)" />
-        /// <seealso cref="PlaySceneActions.UnregisterCallbacks(IPlaySceneActions)" />
-        public void SetCallbacks(IPlaySceneActions instance)
+        /// <seealso cref="PlayerControllerActions.AddCallbacks(IPlayerControllerActions)" />
+        /// <seealso cref="PlayerControllerActions.RemoveCallbacks(IPlayerControllerActions)" />
+        /// <seealso cref="PlayerControllerActions.UnregisterCallbacks(IPlayerControllerActions)" />
+        public void SetCallbacks(IPlayerControllerActions instance)
         {
-            foreach (var item in m_Wrapper.m_PlaySceneActionsCallbackInterfaces)
+            foreach (var item in m_Wrapper.m_PlayerControllerActionsCallbackInterfaces)
                 UnregisterCallbacks(item);
-            m_Wrapper.m_PlaySceneActionsCallbackInterfaces.Clear();
+            m_Wrapper.m_PlayerControllerActionsCallbackInterfaces.Clear();
             AddCallbacks(instance);
         }
     }
     /// <summary>
-    /// Provides a new <see cref="PlaySceneActions" /> instance referencing this action map.
+    /// Provides a new <see cref="PlayerControllerActions" /> instance referencing this action map.
     /// </summary>
-    public PlaySceneActions @PlayScene => new PlaySceneActions(this);
+    public PlayerControllerActions @PlayerController => new PlayerControllerActions(this);
+
+    // DebugController
+    private readonly InputActionMap m_DebugController;
+    private List<IDebugControllerActions> m_DebugControllerActionsCallbackInterfaces = new List<IDebugControllerActions>();
+    private readonly InputAction m_DebugController_Test_MobSpawn;
+    private readonly InputAction m_DebugController_Test_ItemSpawn;
     /// <summary>
-    /// Interface to implement callback methods for all input action callbacks associated with input actions defined by "PlayScene" which allows adding and removing callbacks.
+    /// Provides access to input actions defined in input action map "DebugController".
     /// </summary>
-    /// <seealso cref="PlaySceneActions.AddCallbacks(IPlaySceneActions)" />
-    /// <seealso cref="PlaySceneActions.RemoveCallbacks(IPlaySceneActions)" />
-    public interface IPlaySceneActions
+    public struct DebugControllerActions
+    {
+        private @GameInputSystem m_Wrapper;
+
+        /// <summary>
+        /// Construct a new instance of the input action map wrapper class.
+        /// </summary>
+        public DebugControllerActions(@GameInputSystem wrapper) { m_Wrapper = wrapper; }
+        /// <summary>
+        /// Provides access to the underlying input action "DebugController/Test_MobSpawn".
+        /// </summary>
+        public InputAction @Test_MobSpawn => m_Wrapper.m_DebugController_Test_MobSpawn;
+        /// <summary>
+        /// Provides access to the underlying input action "DebugController/Test_ItemSpawn".
+        /// </summary>
+        public InputAction @Test_ItemSpawn => m_Wrapper.m_DebugController_Test_ItemSpawn;
+        /// <summary>
+        /// Provides access to the underlying input action map instance.
+        /// </summary>
+        public InputActionMap Get() { return m_Wrapper.m_DebugController; }
+        /// <inheritdoc cref="UnityEngine.InputSystem.InputActionMap.Enable()" />
+        public void Enable() { Get().Enable(); }
+        /// <inheritdoc cref="UnityEngine.InputSystem.InputActionMap.Disable()" />
+        public void Disable() { Get().Disable(); }
+        /// <inheritdoc cref="UnityEngine.InputSystem.InputActionMap.enabled" />
+        public bool enabled => Get().enabled;
+        /// <summary>
+        /// Implicitly converts an <see ref="DebugControllerActions" /> to an <see ref="InputActionMap" /> instance.
+        /// </summary>
+        public static implicit operator InputActionMap(DebugControllerActions set) { return set.Get(); }
+        /// <summary>
+        /// Adds <see cref="InputAction.started"/>, <see cref="InputAction.performed"/> and <see cref="InputAction.canceled"/> callbacks provided via <param cref="instance" /> on all input actions contained in this map.
+        /// </summary>
+        /// <param name="instance">Callback instance.</param>
+        /// <remarks>
+        /// If <paramref name="instance" /> is <c>null</c> or <paramref name="instance"/> have already been added this method does nothing.
+        /// </remarks>
+        /// <seealso cref="DebugControllerActions" />
+        public void AddCallbacks(IDebugControllerActions instance)
+        {
+            if (instance == null || m_Wrapper.m_DebugControllerActionsCallbackInterfaces.Contains(instance)) return;
+            m_Wrapper.m_DebugControllerActionsCallbackInterfaces.Add(instance);
+            @Test_MobSpawn.started += instance.OnTest_MobSpawn;
+            @Test_MobSpawn.performed += instance.OnTest_MobSpawn;
+            @Test_MobSpawn.canceled += instance.OnTest_MobSpawn;
+            @Test_ItemSpawn.started += instance.OnTest_ItemSpawn;
+            @Test_ItemSpawn.performed += instance.OnTest_ItemSpawn;
+            @Test_ItemSpawn.canceled += instance.OnTest_ItemSpawn;
+        }
+
+        /// <summary>
+        /// Removes <see cref="InputAction.started"/>, <see cref="InputAction.performed"/> and <see cref="InputAction.canceled"/> callbacks provided via <param cref="instance" /> on all input actions contained in this map.
+        /// </summary>
+        /// <remarks>
+        /// Calling this method when <paramref name="instance" /> have not previously been registered has no side-effects.
+        /// </remarks>
+        /// <seealso cref="DebugControllerActions" />
+        private void UnregisterCallbacks(IDebugControllerActions instance)
+        {
+            @Test_MobSpawn.started -= instance.OnTest_MobSpawn;
+            @Test_MobSpawn.performed -= instance.OnTest_MobSpawn;
+            @Test_MobSpawn.canceled -= instance.OnTest_MobSpawn;
+            @Test_ItemSpawn.started -= instance.OnTest_ItemSpawn;
+            @Test_ItemSpawn.performed -= instance.OnTest_ItemSpawn;
+            @Test_ItemSpawn.canceled -= instance.OnTest_ItemSpawn;
+        }
+
+        /// <summary>
+        /// Unregisters <param cref="instance" /> and unregisters all input action callbacks via <see cref="DebugControllerActions.UnregisterCallbacks(IDebugControllerActions)" />.
+        /// </summary>
+        /// <seealso cref="DebugControllerActions.UnregisterCallbacks(IDebugControllerActions)" />
+        public void RemoveCallbacks(IDebugControllerActions instance)
+        {
+            if (m_Wrapper.m_DebugControllerActionsCallbackInterfaces.Remove(instance))
+                UnregisterCallbacks(instance);
+        }
+
+        /// <summary>
+        /// Replaces all existing callback instances and previously registered input action callbacks associated with them with callbacks provided via <param cref="instance" />.
+        /// </summary>
+        /// <remarks>
+        /// If <paramref name="instance" /> is <c>null</c>, calling this method will only unregister all existing callbacks but not register any new callbacks.
+        /// </remarks>
+        /// <seealso cref="DebugControllerActions.AddCallbacks(IDebugControllerActions)" />
+        /// <seealso cref="DebugControllerActions.RemoveCallbacks(IDebugControllerActions)" />
+        /// <seealso cref="DebugControllerActions.UnregisterCallbacks(IDebugControllerActions)" />
+        public void SetCallbacks(IDebugControllerActions instance)
+        {
+            foreach (var item in m_Wrapper.m_DebugControllerActionsCallbackInterfaces)
+                UnregisterCallbacks(item);
+            m_Wrapper.m_DebugControllerActionsCallbackInterfaces.Clear();
+            AddCallbacks(instance);
+        }
+    }
+    /// <summary>
+    /// Provides a new <see cref="DebugControllerActions" /> instance referencing this action map.
+    /// </summary>
+    public DebugControllerActions @DebugController => new DebugControllerActions(this);
+    /// <summary>
+    /// Interface to implement callback methods for all input action callbacks associated with input actions defined by "PlayerController" which allows adding and removing callbacks.
+    /// </summary>
+    /// <seealso cref="PlayerControllerActions.AddCallbacks(IPlayerControllerActions)" />
+    /// <seealso cref="PlayerControllerActions.RemoveCallbacks(IPlayerControllerActions)" />
+    public interface IPlayerControllerActions
     {
         /// <summary>
         /// Method invoked when associated input action "Move" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
@@ -485,5 +645,27 @@ public partial class @GameInputSystem: IInputActionCollection2, IDisposable
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnTargetSelect(InputAction.CallbackContext context);
+    }
+    /// <summary>
+    /// Interface to implement callback methods for all input action callbacks associated with input actions defined by "DebugController" which allows adding and removing callbacks.
+    /// </summary>
+    /// <seealso cref="DebugControllerActions.AddCallbacks(IDebugControllerActions)" />
+    /// <seealso cref="DebugControllerActions.RemoveCallbacks(IDebugControllerActions)" />
+    public interface IDebugControllerActions
+    {
+        /// <summary>
+        /// Method invoked when associated input action "Test_MobSpawn" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnTest_MobSpawn(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "Test_ItemSpawn" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnTest_ItemSpawn(InputAction.CallbackContext context);
     }
 }

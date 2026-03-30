@@ -31,7 +31,7 @@ namespace Assets.Scripts.ScriptableObjects
         public Color UnitPathfinderLoggerColor;
 
         [Header("Unit Respawner Logs Settings")]
-        public bool EnableUnitRespawnDebugLogs = true;
+        public bool EnableUnitRespawnerDebugLogs = true;
         public Color UnitRespawnerLoggerColor;
     }
 }

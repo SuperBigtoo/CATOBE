@@ -3,7 +3,7 @@
     "name": "GameInputSystem",
     "maps": [
         {
-            "name": "PlayScene",
+            "name": "PlayerController",
             "id": "4d099802-19c1-454f-b943-f78cbf13288b",
             "actions": [
                 {
@@ -164,6 +164,54 @@
                     "processors": "",
                     "groups": "",
                     "action": "TargetSelect",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                }
+            ]
+        },
+        {
+            "name": "DebugController",
+            "id": "447ffef1-78ca-4b8f-9095-ec7c90a8e840",
+            "actions": [
+                {
+                    "name": "Test_MobSpawn",
+                    "type": "Button",
+                    "id": "b2da04a9-394b-4271-812b-9795c00d0f5a",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "Test_ItemSpawn",
+                    "type": "Button",
+                    "id": "64dce206-e3c1-4e7f-8bf7-df006414215b",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                }
+            ],
+            "bindings": [
+                {
+                    "name": "",
+                    "id": "f63882ee-ec9e-4f6d-9712-2e2fcdf7a6ae",
+                    "path": "<Keyboard>/f6",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Test_MobSpawn",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "170e4b48-3fbb-4e33-bbb6-843e5b2e2d1a",
+                    "path": "<Keyboard>/f7",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Test_ItemSpawn",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

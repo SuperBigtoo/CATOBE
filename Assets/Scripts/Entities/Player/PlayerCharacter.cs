@@ -1,7 +1,6 @@
 using Assets.Scripts.Entities.UnitComponents;
 using Assets.Scripts.Services;
-using Assets.Scripts.Systems;
-using Assets.Scripts.Systems.Spawners;
+using Assets.Scripts.Systems.Input;
 using UnityEngine;
 using VContainer;
 
@@ -21,7 +20,6 @@ namespace Assets.Scripts.Entities.Player
         // DI references
         private ILoggerService _logger;
         private PlayerManager _playerManager;
-        private SpawnerManager _spawnerManager;
 
         protected override void Awake()
         {
@@ -33,12 +31,10 @@ namespace Assets.Scripts.Entities.Player
         [Inject]
         public void Construct(
             ILoggerService logger,
-            PlayerManager playerManager,
-            SpawnerManager spawnerManager)
+            PlayerManager playerManager)
         {
             _logger = logger;
             _playerManager = playerManager;
-            _spawnerManager = spawnerManager;
 
             _playerManager.RegisterPlayer(this);
             _inputReader = _playerManager.InputReader;
@@ -56,12 +52,6 @@ namespace Assets.Scripts.Entities.Player
         void Update()
         {
             UpdateAnimation();
-
-            // Temporary testing code to spawn a slime when space is pressed
-            if (Input.GetKeyDown(KeyCode.Space))
-            {
-                _spawnerManager.MobSpawnerList[0].Get();
-            }
         }
 
         // FixedUpdate is called every fixed framerate frame, if the MonoBehaviour is enabled
@@ -108,18 +98,18 @@ namespace Assets.Scripts.Entities.Player
         {
             if (_inputReader == null) return;
 
-            _inputReader.OnMoveEvent += OnMove;
-            _inputReader.OnAttackEvent += OnAttack;
-            _inputReader.OntargetSelectEvent += OnTargetSelect;
+            _inputReader.PlayerInput.OnMoveEvent += OnMove;
+            _inputReader.PlayerInput.OnAttackEvent += OnAttack;
+            _inputReader.PlayerInput.OnTargetSelectEvent += OnTargetSelect;
         }
 
         private void UnsubscribeGameInputEvent()
         {
             if (_inputReader == null) return;
 
-            _inputReader.OnMoveEvent -= OnMove;
-            _inputReader.OnAttackEvent -= OnAttack;
-            _inputReader.OntargetSelectEvent -= OnTargetSelect;
+            _inputReader.PlayerInput.OnMoveEvent -= OnMove;
+            _inputReader.PlayerInput.OnAttackEvent -= OnAttack;
+            _inputReader.PlayerInput.OnTargetSelectEvent -= OnTargetSelect;
         }
 
         private void OnMove(Vector2 direction)

@@ -1,6 +1,8 @@
 ﻿using Assets.Scripts.PropertyDrawers;
 using Assets.Scripts.Services;
-using Assets.Scripts.Systems;
+using Assets.Scripts.Systems.Input;
+using Assets.Scripts.Systems.Spawners;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using VContainer;
@@ -52,6 +54,7 @@ namespace Assets.Scripts.Entities.Player
         private IObjectResolver _objectResolver;
         private ILoggerService _logger;
         private Camera _mainCamera;
+        private SpawnerManager _spawnerManager;
 
         void Awake()
         {
@@ -59,17 +62,23 @@ namespace Assets.Scripts.Entities.Player
             LoadGameInputReader();
         }
 
-        void OnDisable()
-        {
-            DisableGameInputReader();
-        }
-
         [Inject]
-        public void Construct(IObjectResolver objectResolver, ILoggerService logger, Camera mainCamera)
+        public void Construct(
+            IObjectResolver objectResolver,
+            ILoggerService logger,
+            Camera mainCamera,
+            SpawnerManager spawnerManager)
         {
             _objectResolver = objectResolver;
             _logger = logger;
             _mainCamera = mainCamera;
+            _spawnerManager = spawnerManager;
+        }
+
+        void OnDisable()
+        {
+            UnsubscribeGameInputEvent();
+            DisableGameInputReader();
         }
 
         public void InitializePlayer()
@@ -105,12 +114,30 @@ namespace Assets.Scripts.Entities.Player
 
         public void EnableGameInputReader()
         {
-            _inputReader.EnableInput();
+            _inputReader.EnablePlayerInput();
+            _inputReader.EnableDebugInput();
         }
 
         public void DisableGameInputReader()
         {
-            _inputReader.DisableInput();
+            _inputReader.DisableAllInput();
+        }
+
+        public void SubcribeGameInputEvent()
+        {
+            _inputReader.DebugInput.OnTestMobSpawnEvent += OnTest_MobSpawn;
+        }
+
+        public void UnsubscribeGameInputEvent()
+        {
+            _inputReader.DebugInput.OnTestMobSpawnEvent -= OnTest_MobSpawn;
+        }
+
+        // Debug Controller
+        private void OnTest_MobSpawn()
+        {
+            // Temporary testing code to spawn a slime when space is pressed
+            _spawnerManager.MobSpawnerList.FirstOrDefault().Get();
         }
         #endregion
 

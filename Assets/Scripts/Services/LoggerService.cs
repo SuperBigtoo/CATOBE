@@ -47,6 +47,9 @@ namespace Assets.Scripts.Services
                 LoggerType.UnitPathfinder => (
                     _loggerConfig.EnableUnitPathfinderDebugLogs,
                     _loggerConfig.UnitPathfinderLoggerColor),
+                LoggerType.UnitRespawner => (
+                    _loggerConfig.EnableUnitRespawnerDebugLogs,
+                    _loggerConfig.UnitRespawnerLoggerColor),
                 _ => (true, Color.white)
             };
         }

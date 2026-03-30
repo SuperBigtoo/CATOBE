@@ -154,8 +154,13 @@ namespace Assets.Scripts.Systems
         private UniTask BeginGame(CancellationToken cancellation)
         {
             // Additional game start logic can be added here if needed
+
+            // activate all scene objects
             ActivateSceneObjects();
+
+            // Enable player input and subscribe to input events
             _playerManager.EnableGameInputReader();
+            _playerManager.SubcribeGameInputEvent();
 
             _logger.Log(LoggerType.GameManager, "Game initialization complete. Starting the game.", ToString());
             return UniTask.CompletedTask;

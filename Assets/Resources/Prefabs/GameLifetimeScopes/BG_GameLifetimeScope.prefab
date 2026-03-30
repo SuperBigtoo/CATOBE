@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &1044458712322900543
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4543820575698192590}
+  - component: {fileID: 3626184600253638561}
+  m_Layer: 0
+  m_Name: BG_GameLifetimeScope
+  m_TagString: GameLifetimeScope
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4543820575698192590
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1044458712322900543}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &3626184600253638561
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1044458712322900543}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3cede29e29bf80b49b10573b2dcc6263, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GameLifetimeScope
+  parentReference:
+    TypeName: 
+  autoRun: 1
+  autoInjectGameObjects: []
+  _sceneName: Battleground_Level
+  _gameConfig: {fileID: 11400000, guid: de070e52e9236c74ab5ca80cecbcfeb1, type: 2}
+  _loggerConfig: {fileID: 11400000, guid: 03027460f752d294085257dbb2a8100c, type: 2}
+  _mainCameraPrefab: {fileID: 4044880557546365582, guid: 2c7e3637ba9d1ad4e8ed33e448401a25, type: 3}
+  _cinemachineCameraPrefab: {fileID: 4637581013924582897, guid: 4c2bcbe9a046cf347906bc2282dad5d7, type: 3}
+  _cameraTargetPrefab: {fileID: 5114832045893458529, guid: 37496519d38c5d34c9225e963b7e84b9, type: 3}
+  _tilemapInitiatorPrefab: {fileID: 2895547920791803515, guid: 00a04ade0d587e846b9c13edcb6430a9, type: 3}
+  _pathFindingInitiatorPrefab: {fileID: 6958300776786705719, guid: 484fd07042fc817488317f9ffce9f6df, type: 3}
+  _spawnerManagerPrefab: {fileID: 8827893686523746561, guid: 3f3392b273836ff4fbf1ec51b7adbe5d, type: 3}
+  _playerManagerPrefab: {fileID: 8909710647008163039, guid: b2d0110c58a3d1147a8e17b9055fa7d1, type: 3}
